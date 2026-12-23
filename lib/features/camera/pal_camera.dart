@@ -1,0 +1,281 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:camera/camera.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/pal_theme.dart';
+
+enum CameraStatus {
+  starting,
+  ready,
+
+  /// The person said no, or a parent or company does not allow it.
+  denied,
+
+  /// No camera, or another app holds it.
+  unavailable,
+}
+
+/// A camera that lets go when the app is in the background and comes back
+/// with it.
+class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
+  PalCamera({required this.lens}) {
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(start());
+  }
+
+  CameraLensDirection lens;
+  CameraStatus status = CameraStatus.starting;
+  CameraController? controller;
+  bool torch = false;
+  bool canSwitch = false;
+  bool _gone = false;
+
+  /// Let go because the app went to the background.
+  bool _resting = false;
+
+  Future<void> start() async {
+    _set(CameraStatus.starting);
+    try {
+      final cameras = await availableCameras();
+      if (_gone) return;
+      if (cameras.isEmpty) return _set(CameraStatus.unavailable);
+      canSwitch = cameras.map((camera) => camera.lensDirection).toSet().length > 1;
+      final next = CameraController(
+        cameras.firstWhere(
+          (camera) => camera.lensDirection == lens,
+          orElse: () => cameras.first,
+        ),
+        ResolutionPreset.veryHigh,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg,
+      );
+      await next.initialize();
+      if (_gone) return await next.dispose();
+      lens = next.description.lensDirection;
+      controller = next;
+      torch = false;
+      _set(CameraStatus.ready);
+    } on CameraException catch (error) {
+      _set(error.code.startsWith('CameraAccess')
+          ? CameraStatus.denied
+          : CameraStatus.unavailable);
+    } on Exception {
+      _set(CameraStatus.unavailable);
+    }
+  }
+
+  void _set(CameraStatus next) {
+    status = next;
+    if (!_gone) notifyListeners();
+  }
+
+  Future<void> _release() async {
+    final old = controller;
+    controller = null;
+    _set(CameraStatus.starting);
+    await old?.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The permission question also makes the app inactive. Nothing is open yet
+    // then, so there is nothing to let go of or to start again.
+    if (state == AppLifecycleState.resumed) {
+      if (_resting || status == CameraStatus.denied) unawaited(start());
+      _resting = false;
+    } else if (controller != null) {
+      _resting = true;
+      unawaited(_release());
+    }
+  }
+
+  Future<void> switchLens() async {
+    lens = lens == CameraLensDirection.front
+        ? CameraLensDirection.back
+        : CameraLensDirection.front;
+    await _release();
+    await start();
+  }
+
+  Future<void> toggleTorch() async {
+    final camera = controller;
+    if (camera == null) return;
+    try {
+      await camera.setFlashMode(torch ? FlashMode.off : FlashMode.torch);
+      torch = !torch;
+      notifyListeners();
+    } on CameraException {
+      // This lens has no light.
+    }
+  }
+
+  /// Takes a picture, or returns null when that did not work.
+  Future<Uint8List?> take() async {
+    final camera = controller;
+    if (camera == null || camera.value.isTakingPicture) return null;
+    try {
+      if (!torch) await camera.setFlashMode(FlashMode.off);
+      final file = await camera.takePicture();
+      return await file.readAsBytes();
+    } on CameraException {
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _gone = true;
+    WidgetsBinding.instance.removeObserver(this);
+    final old = controller;
+    controller = null;
+    if (old != null) unawaited(old.dispose());
+    super.dispose();
+  }
+}
+
+/// The live picture, filling its box like a photo that is cut to fit.
+class CameraFill extends StatelessWidget {
+  const CameraFill({super.key, required this.camera, required this.onRetry});
+
+  final PalCamera camera;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: camera,
+        builder: (context, _) {
+          final controller = camera.controller;
+          if (camera.status == CameraStatus.ready && controller != null) {
+            final wide = MediaQuery.orientationOf(context) ==
+                Orientation.landscape;
+            final ratio = controller.value.aspectRatio;
+            return ClipRect(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: 1000 * (wide ? ratio : 1 / ratio),
+                  height: 1000,
+                  child: CameraPreview(controller),
+                ),
+              ),
+            );
+          }
+          if (camera.status == CameraStatus.starting) {
+            return const SizedBox.expand();
+          }
+          final denied = camera.status == CameraStatus.denied;
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.no_photography_outlined,
+                      color: Colors.white70, size: 40),
+                  const SizedBox(height: 14),
+                  Text(
+                    denied
+                        ? 'PAL may not use the camera'
+                        : 'The camera does not start',
+                    textAlign: TextAlign.center,
+                    style:
+                        context.text.titleLarge?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    denied
+                        ? 'Allow it in your phone\'s settings, under PAL, and '
+                            'come back. You can also pick a photo you already '
+                            'have.'
+                        : 'Close other apps that use it and try again, or pick '
+                            'a photo you already have.',
+                    textAlign: TextAlign.center,
+                    style: context.text.bodyMedium
+                        ?.copyWith(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 18),
+                  OutlinedButton(
+                    onPressed: onRetry,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white54),
+                      minimumSize: const Size(120, 48),
+                    ),
+                    child: const Text('Try again'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+}
+
+/// The big round button that takes the picture.
+class Shutter extends StatelessWidget {
+  const Shutter({super.key, required this.onTap, this.label = 'Take photo'});
+
+  final VoidCallback? onTap;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 150),
+            opacity: onTap == null ? .4 : 1,
+            child: Container(
+              width: 78,
+              height: 78,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: context.pal.accent,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// A round icon button that stays readable on top of a picture.
+class OnPhotoButton extends StatelessWidget {
+  const OnPhotoButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.on = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: label,
+        onPressed: onTap,
+        icon: Icon(icon),
+        style: IconButton.styleFrom(
+          backgroundColor: on ? Colors.white : Colors.black45,
+          foregroundColor: on ? Colors.black : Colors.white,
+          disabledForegroundColor: Colors.white38,
+          disabledBackgroundColor: Colors.black26,
+          fixedSize: const Size.square(50),
+        ),
+      );
+}

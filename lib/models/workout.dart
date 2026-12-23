@@ -93,6 +93,30 @@ class LoggedSet {
   final DateTime? doneAt;
 
   bool get done => doneAt != null;
+
+  LoggedSet withReps(int reps) => LoggedSet(
+        id: id,
+        reps: reps,
+        weightKg: weightKg,
+        warmup: warmup,
+        doneAt: doneAt,
+      );
+
+  LoggedSet withWeight(double? weightKg) => LoggedSet(
+        id: id,
+        reps: reps,
+        weightKg: weightKg,
+        warmup: warmup,
+        doneAt: doneAt,
+      );
+
+  LoggedSet withDoneAt(DateTime? doneAt) => LoggedSet(
+        id: id,
+        reps: reps,
+        weightKg: weightKg,
+        warmup: warmup,
+        doneAt: doneAt,
+      );
 }
 
 class WorkoutExercise {
@@ -115,6 +139,9 @@ class WorkoutExercise {
       sets.where((set) => set.done && !set.warmup).toList();
 
   bool get finished => sets.isNotEmpty && sets.every((set) => set.done);
+
+  /// The first set that is still to do.
+  LoggedSet? get nextSet => sets.where((set) => !set.done).firstOrNull;
 }
 
 class Workout {
@@ -139,19 +166,30 @@ class Workout {
   Duration get duration =>
       (finishedAt ?? startedAt).difference(startedAt);
 
+  /// The same workout with one set replaced.
+  Workout withSet(LoggedSet changed) => Workout(
+        id: id,
+        name: name,
+        startedAt: startedAt,
+        finishedAt: finishedAt,
+        planDayId: planDayId,
+        exercises: [
+          for (final exercise in exercises)
+            WorkoutExercise(
+              id: exercise.id,
+              exerciseId: exercise.exerciseId,
+              target: exercise.target,
+              effort: exercise.effort,
+              sets: [
+                for (final set in exercise.sets)
+                  set.id == changed.id ? changed : set,
+              ],
+            ),
+        ],
+      );
+
   int get setsDone => exercises.fold(
       0, (total, exercise) => total + exercise.workingSets.length);
-
-  /// Weight times reps over every working set, in kg.
-  double get volumeKg => exercises.fold(
-        0,
-        (total, exercise) =>
-            total +
-            exercise.workingSets.fold(
-              0,
-              (sum, set) => sum + (set.weightKg ?? 0) * set.reps,
-            ),
-      );
 }
 
 /// One finished session of a single exercise. Newest first when in a list.

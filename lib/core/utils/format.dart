@@ -25,6 +25,9 @@ String shortDate(DateTime date, {DateTime? now}) {
   return now != null && now.year == date.year ? base : '$base ${date.year}';
 }
 
+/// The day [date] falls on, without the time.
+DateTime dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
+
 /// Whole calendar days from [from] to [to], whatever the clock times are.
 int daysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day)
@@ -57,6 +60,12 @@ String number(double value, {int digits = 1}) {
   if (!text.contains('.')) return text;
   return text.replaceFirst(RegExp(r'\.?0+$'), '');
 }
+
+/// 12500 becomes "12,500".
+String thousands(num value) => value.round().toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+$)'),
+      (_) => ',',
+    );
 
 /// A weight in the person's own unit, without the unit.
 String weightNumber(double kg, WeightUnit unit) =>

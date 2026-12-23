@@ -132,7 +132,6 @@ void main() {
       final saved = (await workouts.finished()).single;
       expect(saved.exercises.single.sets, hasLength(1));
       expect(saved.duration, const Duration(minutes: 40));
-      expect(saved.volumeKg, 400);
     });
 
     test('sets can be added, warm-ups go first, removed ones are gone',

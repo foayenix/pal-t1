@@ -1,4 +1,5 @@
 import '../../core/utils/format.dart';
+import '../../models/exercise.dart';
 import '../../models/library.dart';
 import '../../models/muscle.dart';
 import '../../models/plan.dart';
@@ -42,6 +43,26 @@ MuscleSets loggedSets(Iterable<WorkoutExercise> exercises, Library library) {
     for (final muscle in exercise.muscles) {
       total[muscle] = (total[muscle] ?? 0) +
           exercise.creditFor(muscle) * logged.workingSets.length;
+    }
+  }
+  return total;
+}
+
+/// Everything that was lifted, in kg: weight times reps, with both dumbbells
+/// and both sides counted.
+double liftedKg(Workout workout, Library library) {
+  var total = 0.0;
+  for (final logged in workout.exercises) {
+    final exercise = library.exercise(logged.exerciseId);
+    if (exercise == null ||
+        exercise.measure != Measure.reps ||
+        exercise.load == LoadType.assisted) {
+      continue;
+    }
+    final times = (exercise.load == LoadType.dumbbell ? 2 : 1) *
+        (exercise.unilateral ? 2 : 1);
+    for (final set in logged.workingSets) {
+      total += (set.weightKg ?? 0) * set.reps * times;
     }
   }
   return total;

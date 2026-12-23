@@ -71,6 +71,7 @@ class Profile {
     this.appearance = AppearanceMode.system,
     this.steps = const {},
     this.restTimer = true,
+    this.photoReminder = true,
     this.onboarded = false,
     this.scanConsentAt,
     this.photoConsentAt,
@@ -94,6 +95,7 @@ class Profile {
           LoadType.byId(entry.key as String): (entry.value as num).toDouble(),
       },
       restTimer: json['restTimer'] as bool,
+      photoReminder: json['photoReminder'] as bool? ?? true,
       onboarded: json['onboarded'] as bool,
       scanConsentAt: date('scanConsentAt'),
       photoConsentAt: date('photoConsentAt'),
@@ -114,6 +116,9 @@ class Profile {
   /// Smallest weight jumps the person changed, in their own unit.
   final Map<LoadType, double> steps;
   final bool restTimer;
+
+  /// Ask for new progress photos every four weeks.
+  final bool photoReminder;
   final bool onboarded;
 
   /// When the person agreed to send equipment photos, or null.
@@ -147,6 +152,7 @@ class Profile {
     AppearanceMode? appearance,
     Map<LoadType, double>? steps,
     bool? restTimer,
+    bool? photoReminder,
     bool? onboarded,
     DateTime? Function()? scanConsentAt,
     DateTime? Function()? photoConsentAt,
@@ -162,6 +168,7 @@ class Profile {
         appearance: appearance ?? this.appearance,
         steps: steps ?? this.steps,
         restTimer: restTimer ?? this.restTimer,
+        photoReminder: photoReminder ?? this.photoReminder,
         onboarded: onboarded ?? this.onboarded,
         scanConsentAt:
             scanConsentAt == null ? this.scanConsentAt : scanConsentAt(),
@@ -182,6 +189,7 @@ class Profile {
           for (final entry in steps.entries) entry.key.id: entry.value,
         },
         'restTimer': restTimer,
+        'photoReminder': photoReminder,
         'onboarded': onboarded,
         'scanConsentAt': scanConsentAt?.millisecondsSinceEpoch,
         'photoConsentAt': photoConsentAt?.millisecondsSinceEpoch,
