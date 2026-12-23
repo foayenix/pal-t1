@@ -70,7 +70,7 @@ class ExercisePage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Text(logged.target.why, style: context.text.bodyMedium),
+        Text(unbroken(logged.target.why), style: context.text.bodyMedium),
         const SizedBox(height: 14),
         Wrap(
           spacing: 8,

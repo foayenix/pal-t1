@@ -1,0 +1,77 @@
+# Store listing
+
+Draft texts and where they go. Every sentence describes something the app does today. Keep it that way: no promises about results, and no "proven" or "accurate", because neither has been measured.
+
+## Both stores
+
+**Name** (30 characters at most)
+
+```
+Point and Lift: Gym Plan
+```
+
+**Description** (4,000 at most)
+
+```
+Point your camera at a machine. Point and Lift tells you what it is, how to use it, and how it fits into today's workout.
+
+A PLAN FOR YOUR DAYS
+Say which days you train and what each day is for, such as arms and shoulders on Monday and back and arms on Tuesday. You get exercises, sets, reps and rests that fit your equipment and your time. Compound lifts come first. When two days train the same muscles back to back, the app tells you.
+
+IT KNOWS WHAT TO LIFT NEXT
+Log your sets with one hand. After every workout the app works out the next weight and the next reps from what you did, and says why. If you get stuck or have been away, it takes some weight off so you can build back up.
+
+SEE YOUR YEAR
+Take progress photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year. Next to it you see how your lifts and your weight changed.
+
+CHECK YOUR PLAN
+After eight weeks you can compare your photos, by yourself or with AI. If an area stays behind, the app can suggest more sets for it. You decide.
+
+PRIVATE
+No account. No ads. No tracking. Your plan, your log and your photos stay on your phone. A photo leaves it only when you scan a machine or ask for an AI comparison, and only after you agreed to that. You can save everything in one file and move it to a new phone.
+
+GOOD TO KNOW
+The app uses AI to name equipment and compare photos. AI can be wrong, so check that the name fits before you load weight. For people of 18 and older. This is not medical advice. Ask your doctor first if you are pregnant, injured or have a health problem.
+```
+
+**Privacy policy:** `https://your-server/privacy`
+
+## Google Play only
+
+**Short description** (80 at most)
+
+```
+A gym plan that adapts to your lifts. Scan machines and see your year in photos.
+```
+
+**Pictures:** `play-icon.png`, `play-banner.png` and the five in `android/`.
+
+**Category:** Health and Fitness
+
+## App Store only
+
+**Subtitle** (30 at most)
+
+```
+Scan machines, lift smarter
+```
+
+**Keywords** (100 at most, the name already counts)
+
+```
+workout,log,tracker,strength,muscle,exercise,machine,scanner,progress,photo,sets,reps,split,compound
+```
+
+**Pictures:** the five in `iphone/`. App Store Connect says which sizes it wants now.
+
+**Category:** Health and Fitness
+
+**Notes for the reviewer**
+
+```
+No login is needed. The scan button is the orange one in the middle. It asks for permission before the first photo is sent and names the company that receives it (Anthropic). You can scan any photo of gym equipment from the photo library, and every scan can also be done from a list. AI photo comparison appears under Progress, Photos, once there are photos from two days that are at least four weeks apart. Photos can be added from the library with their own dates.
+```
+
+## About the pictures
+
+`flutter test tool/build_screenshots.dart` makes them from the real screens. The training data in them is made up, and the progress photo is a drawing. Photos of a real person would show the app better. Use them only with that person's written permission.

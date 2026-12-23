@@ -266,7 +266,7 @@ class _Next extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(target.why, style: context.text.bodySmall),
+          Text(unbroken(target.why), style: context.text.bodySmall),
           if (change != null && change.up)
             Padding(
               padding: const EdgeInsets.only(top: 7),

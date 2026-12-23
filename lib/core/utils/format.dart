@@ -74,6 +74,10 @@ String weightNumber(double kg, WeightUnit unit) =>
 String weight(double kg, WeightUnit unit) =>
     '${weightNumber(kg, unit)} ${unit.label}';
 
+/// Keeps every weight in [text] on one line, never "50" here and "kg" there.
+String unbroken(String text) => text.replaceAllMapped(
+    RegExp(r'(\d) (kg|lb)\b'), (match) => '${match[1]}\u00A0${match[2]}');
+
 /// "6 to 10", or "10" when both ends are the same.
 String range(int min, int max) => min == max ? '$min' : '$min to $max';
 

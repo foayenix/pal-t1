@@ -218,7 +218,7 @@ class _ForToday extends ConsumerWidget {
           ),
           if (target != null && fit.fit != Fit.nowhere) ...[
             const SizedBox(height: 6),
-            Text(target.why, style: context.text.bodyMedium),
+            Text(unbroken(target.why), style: context.text.bodyMedium),
           ],
           if (text != null) ...[
             const SizedBox(height: 6),
