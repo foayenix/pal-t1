@@ -124,16 +124,21 @@ class Progression {
         reason: TargetReason.comeback,
       );
     }
-    final assisted = exercise.load == LoadType.assisted;
+    if (exercise.load == LoadType.assisted) {
+      return _target(
+        item,
+        weightKg: last.weightKg + step,
+        why: '$away, so this starts with a little more help.',
+        reason: TargetReason.comeback,
+      );
+    }
+    final next = _lighter(exercise, last.weightKg, percent / 100, step);
     return _target(
       item,
-      weightKg: assisted
-          ? last.weightKg + step
-          : _lighter(exercise, last.weightKg, percent / 100, step),
-      why: assisted
-          ? '$away, so this starts with a little more help.'
-          : '$away, so this starts $percent% lighter. Add weight again as soon '
-                'as every set reaches ${item.repMax}.',
+      weightKg: next,
+      why:
+          '$away, so this starts ${next == 0 ? 'without extra weight' : '$percent% lighter'}. '
+          'Add weight again as soon as every set reaches ${item.repMax}.',
       reason: TargetReason.comeback,
     );
   }
@@ -218,9 +223,9 @@ class Progression {
           weightKg: next,
           why: farOff
               ? 'You got ${last.reps.first} $word at $now and the goal starts '
-                    'at ${item.repMin}. Down to ${weight(next, profile.unit)}.'
+                    'at ${item.repMin}. Down to ${_added(next)}.'
               : 'Below ${item.repMin} $word two sessions in a row. Down to '
-                    '${weight(next, profile.unit)}, then build back up.',
+                    '${_added(next)}, then build back up.',
           reason: TargetReason.backOff,
         );
       }
@@ -254,7 +259,7 @@ class Progression {
         weightKg: next,
         why:
             'Three sessions at $now without an extra rep. Down to '
-            '${weight(next, profile.unit)}, then build back up past it.',
+            '${_added(next)}, then build back up past it.',
         reason: TargetReason.plateau,
       );
     }
@@ -433,6 +438,10 @@ class Progression {
     final next = min((less / step + 1e-6).floor() * step, kg - step);
     return max(exercise.load == LoadType.bodyweight ? 0 : step, next);
   }
+
+  /// A weight, or words for a bodyweight exercise with nothing added.
+  String _added(double kg) =>
+      kg == 0 ? 'no extra weight' : weight(kg, profile.unit);
 
   static bool _same(double a, double b) => (a - b).abs() < .01;
 

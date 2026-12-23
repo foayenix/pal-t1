@@ -322,6 +322,18 @@ void main() {
       );
       expect(target.reason, TargetReason.backOff);
       expect(target.weightKg, isNull);
+      expect(target.why, contains('Down to no extra weight'));
+
+      final back = _next(
+        'pull_up',
+        [
+          _session(21, 2.5, [8, 8, 8]),
+        ],
+        min: 5,
+        max: 10,
+      );
+      expect(back.weightKg, isNull);
+      expect(back.why, contains('starts without extra weight'));
     });
 
     test('keeps adding reps for someone who owns no weights', () {
@@ -428,6 +440,13 @@ void main() {
         ]) {
           for (final days in [2, 20, 40]) {
             final weighted = !exercise.load.weightOptional;
+            final added = _next(
+              exercise.id,
+              [for (var i = 0; i < 3; i++) _session(days + i * 3, 2.5, reps)],
+              min: 8,
+              max: 12,
+            );
+            expect(added.why, isNot(contains(' 0 kg')), reason: exercise.id);
             final target = _next(
               exercise.id,
               [_session(days, weighted ? kg : null, reps)],

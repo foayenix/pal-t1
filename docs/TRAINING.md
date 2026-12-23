@@ -25,7 +25,7 @@ PAL uses double progression. First you add reps. When every set reaches the top 
 | The next step is a jump of more than 10% | Up to 5 extra reps first | Rule of thumb |
 | Below the range once | Same weight | Rule of thumb |
 | Below the range twice in a row, or far below it | 10% lighter | Rule of thumb |
-| Three sessions at one weight without an extra rep | 10% lighter, then past it | Rule of thumb |
+| Three sessions at one weight without an extra rep | 10% lighter, then build back up past it | Rule of thumb |
 | More than 14 days away | 10% lighter | Rule of thumb |
 | More than 28 days away | 20% lighter | Rule of thumb |
 
