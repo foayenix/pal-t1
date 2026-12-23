@@ -1,152 +1,86 @@
-# PAL - Personal AI Lifter
+# PAL: Point and Lift
 
-A gym companion app that recognises equipment and shows exercise instructions.
+A gym app for Android and iPhone. It plans your week, tells you what to lift next, explains the machine you point your camera at, and keeps a private photo record of your progress.
 
-## Features
+## What it does
 
-- **Equipment Recognition**: Take a photo of gym equipment and get instant exercise guidance
-- **Exercise Details**: Step-by-step instructions, target muscles, safety tips
-- **Video Demos**: Watch animated exercise demonstrations
-- **Manual Browse**: Search and filter equipment manually
+- **Plans your week.** You say which days you train and what each day is for, such as Monday arms and shoulders, Tuesday back and arms. PAL picks the exercises, sets, reps and rests for your equipment and your time. It knows which lifts are compound and which muscles each one trains. It warns you when two days get in each other's way.
+- **Adapts from your log.** After every workout it works out the next weight and reps, and says why.
+- **Explains equipment.** Take a photo of a machine and PAL names it, shows how to use it, and says how it fits into today's workout: part of it, a swap for something, or better on another day.
+- **Shows your growth.** Take photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year.
+- **Checks your plan.** From 8 weeks on you can compare photos, by yourself or with AI. Together with your log they can suggest more sets for an area that stays behind. Photos never change your weights, because a photo cannot show how strong you are.
 
-## Tech Stack
+Everything stays on the phone. There are no accounts. A photo leaves the phone only for a scan or an AI comparison, and only after you agreed.
 
-- **Frontend**: Flutter 3.x
-- **State Management**: Riverpod
-- **Navigation**: go_router
-- **Backend**: Firebase (Firestore, Storage)
-- **Image Recognition**: Mock service (ready for Roboflow/TFLite integration)
+## Run it
 
-## Getting Started
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer.
 
-### Prerequisites
-
-- Flutter SDK 3.50 or newer (tested with 3.50.4)
-- Android Studio / Xcode
-- Firebase project (optional for MVP)
-
-### Installation
-
-1. Clone the repository
-2. Create the Android and iOS folders (first time only, they are not in this repository):
-   ```bash
-   flutter create --platforms=android,ios .
-   ```
-3. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-4. Run the app:
-   ```bash
-   flutter run
-   ```
-
-### Firebase Setup (Optional)
-
-1. Create a Firebase project
-2. Add Android/iOS apps
-3. Download config files:
-   - `google-services.json` for Android
-   - `GoogleService-Info.plist` for iOS
-4. Run FlutterFire CLI:
-   ```bash
-   flutterfire configure
-   ```
-
-## Project Structure
-
-```
-lib/
-├── main.dart
-├── app/
-│   ├── app.dart
-│   └── router.dart
-├── core/
-│   ├── constants/
-│   ├── theme/
-│   └── widgets/
-├── features/
-│   ├── splash/
-│   ├── home/
-│   ├── scan/
-│   ├── results/
-│   └── browse/
-├── models/
-├── repositories/
-└── services/
-    └── recognition/
+```bash
+flutter pub get
 ```
 
-## MVP Status
-
-- [x] Project scaffold
-- [x] Navigation setup (go_router)
-- [x] All screens implemented (Splash, Home, Scan, Results, Browse)
-- [x] Data models (Equipment, Exercise, RecognitionResult)
-- [x] Mock recognition service (ready for Roboflow/TFLite)
-- [x] Repositories with seed data (15 equipment, 15 exercises)
-- [x] Riverpod providers for state management
-- [x] Reusable widget library
-- [ ] Firebase integration (optional - uses local data for now)
-- [ ] Video player (placeholder ready)
-
-## How It Works
-
-1. **Splash Screen**: Animated logo, auto-navigates to Home
-2. **Home Screen**: "Scan Equipment" and "Browse Manually" CTAs
-3. **Scan Screen**: Take photo or pick from gallery
-4. **Recognition**: Mock service returns random equipment (swap for real ML later)
-5. **Results Screen**: Shows exercise name, muscles, steps, safety tips, common mistakes
-6. **Browse Screen**: Searchable/filterable list of all 15 equipment types
-
-## Equipment Included
-
-- Leg Press Machine
-- Lat Pulldown Machine
-- Chest Press Machine
-- Treadmill
-- Rowing Machine
-- Cable Crossover Machine
-- Dumbbells
-- Barbell Bench Press
-- Squat Rack
-- Smith Machine
-- Leg Curl Machine
-- Leg Extension Machine
-- Shoulder Press Machine
-- Seated Row Machine
-- Elliptical Trainer
-
-## Integration Points
-
-### Real Image Recognition
-
-Replace `MockEquipmentRecognitionService` in `lib/providers/providers.dart`:
-
-```dart
-// For HTTP API (Roboflow)
-final recognitionServiceProvider = Provider<EquipmentRecognitionService>((ref) {
-  return RoboflowRecognitionService(
-    apiKey: 'your-api-key',
-    modelEndpoint: 'your-endpoint',
-  );
-});
-
-// For on-device ML (TFLite)
-final recognitionServiceProvider = Provider<EquipmentRecognitionService>((ref) {
-  return TFLiteRecognitionService(
-    modelPath: 'assets/models/equipment.tflite',
-  );
-});
+```bash
+flutter run
 ```
 
-### Firebase
+Without a server address, the scanner offers a list to pick from and the photo comparison is up to you. All the rest works. To use the camera answers, start the [server](server/README.md) and pass its address:
 
-1. Uncomment Firebase dependencies in `pubspec.yaml`
-2. Run `flutterfire configure`
-3. Uncomment Firebase init in `main.dart`
-4. Update repositories to use Firestore instead of seed data
+```bash
+flutter run --dart-define=PAL_API_URL=http://10.0.2.2:8787
+```
 
-## License
+`10.0.2.2` is your computer as the Android emulator sees it. For a phone on a cable, run `adb reverse tcp:8787 tcp:8787` and use `http://localhost:8787`. Every other address must start with `https`, so that photos never travel unencrypted.
 
-MIT
+| Setting | What it is |
+| --- | --- |
+| `PAL_API_URL` | Address of the server |
+| `PAL_PUBLISHER` | Who publishes the app, shown in the privacy policy |
+| `PAL_CONTACT` | Email address for questions |
+
+For a build that goes to a store, put all three in one file. [docs/LAUNCH.md](docs/LAUNCH.md) explains that and everything else that is left to do.
+
+## Test it
+
+```bash
+flutter analyze
+```
+
+```bash
+flutter test
+```
+
+The tests in `test/screens` walk through the app in light, in dark and with large text. To see every screen, run the line below and open `test/screens/out/`. Git ignores that folder, and nothing compares the pictures.
+
+```bash
+flutter test --update-goldens test/screens
+```
+
+```bash
+cd server && npm install && npm run check && npm test
+```
+
+## Find your way
+
+| Folder | What is in it |
+| --- | --- |
+| `lib/features` | The screens, one folder per part of the app |
+| `lib/services/training` | The rules: plan, progression, weekly sets, check-ins. [docs/TRAINING.md](docs/TRAINING.md) explains them |
+| `lib/services/photos` | Keeps progress photos and lines them up over time |
+| `lib/services/vision` | Talks to the server |
+| `lib/services/backup` | Saves everything in one file and reads it back |
+| `lib/repositories` | The database on the phone |
+| `lib/core` | Design, shared widgets, formatting |
+| `assets/data` | 113 exercises, 47 pieces of equipment, the body drawing and the privacy policy |
+| `server` | Keeps the AI key off phones and asks Claude about photos |
+| `store` | Pictures for the store listing |
+| `tool` | Rebuilds the body drawing and the app icons |
+
+To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon.
+
+## Work by others
+
+- The body drawings come from [MuscleMap](https://github.com/melihcolpan/MuscleMap) by Melih Colpan, MIT licence.
+- The typeface is [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, SIL Open Font License.
+
+Both licences are in `assets/licenses` and in the app under You, Licences. PAL contains no code, pictures or texts from [openGym](https://github.com/DuarteSantos8/openGym). Its licence (AGPL-3.0) would oblige PAL to publish all its code under the same terms, its exception for app stores covers only its own author, and its exercise animations belong to another company.
