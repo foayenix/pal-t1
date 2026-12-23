@@ -50,7 +50,7 @@ npm test
 npm run check
 ```
 
-To measure how well it names equipment, put photos in `eval/photos/<equipment id>/` and run the line below. Every photo is a paid request. The number that matters most is "sure but WRONG": it should be close to zero, because that is when someone gets the wrong instructions.
+To measure how well it names equipment, put photos in `eval/photos/<equipment id>/` and run the line below. A machine that is two things at once goes into a folder with both ids, such as `leg_extension+seated_leg_curl`, and everything that is not in PAL's list into `none`. Every photo is a paid request. The number that matters most is "sure but WRONG": it should be close to zero, because that is when someone gets the wrong instructions.
 
 ```bash
 node --env-file=.env scripts/eval.ts eval/photos

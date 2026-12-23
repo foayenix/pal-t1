@@ -26,8 +26,11 @@ The scanner and the AI photo comparison need the small server in `server/`. Ever
 
 Nobody has tested yet how well the scanner names equipment. A wrong name sends someone to a machine with the wrong instructions, so do this before any tester gets the app.
 
-- [ ] Take about 100 photos in two or three gyms: different brands, bad light, people in the way, and some equipment that is not in PAL's list.
-- [ ] Sort them into `server/eval/photos/<equipment id>/` and run `node --env-file=.env scripts/eval.ts eval/photos` in `server/`.
+Run it on your own computer, so that the API key stays there.
+
+- [ ] For a first look, sort some photos from [this collection](https://huggingface.co/datasets/suc1dalspinach/Gym_machines_Image_dataset) into `server/eval/photos/<equipment id>/` and run `node --env-file=.env scripts/eval.ts eval/photos` in `server/`. Check its labels by eye, some are wrong. Use these photos for nothing but this test: they seem to come from shops and gym websites.
+- [ ] The Claude Console then shows what those requests cost. Divide it by the number of photos: that is the price of a scan.
+- [ ] Take about 100 photos of your own in two or three gyms: different brands, bad light, people in the way, and some equipment that is not in PAL's list. Pictures from shops are easier to name than these. Run it again with them.
 - [ ] Look at "sure but WRONG" first. Aim for 1 in 100 or fewer. If it is higher, improve the `looks` texts in `assets/data/equipment.json` for the pairs it mixes up, and run it again.
 - [ ] Run it again with a smaller model in `PAL_MODEL` and compare.
 
