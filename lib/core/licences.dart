@@ -6,6 +6,7 @@ void registerLicences() => LicenseRegistry.addLicense(() async* {
   for (final (name, file) in [
     ('MuscleMap (body drawings)', 'musclemap'),
     ('Barlow (typeface)', 'barlow'),
+    ('RepDB (exercise drawings)', 'repdb'),
   ]) {
     yield LicenseEntryWithLineBreaks([
       name,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/pal_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../models/exercise.dart';
+import 'exercise_pictures.dart';
 
 /// Numbered steps.
 class Steps extends StatelessWidget {
@@ -39,7 +40,7 @@ class Steps extends StatelessWidget {
   );
 }
 
-/// Steps, where to feel it and what goes wrong most.
+/// Drawings, steps, where to feel it and what goes wrong most.
 class HowTo extends StatelessWidget {
   const HowTo(this.exercise, {super.key, this.top = 32});
 
@@ -52,6 +53,10 @@ class HowTo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionTitle('How to do it', top: top),
+        if (exercise.pictures > 0) ...[
+          ExercisePictures(exercise),
+          const SizedBox(height: 16),
+        ],
         Steps(exercise.steps),
         const SectionTitle('Where you should feel it', top: 16),
         Text(exercise.feel, style: context.text.bodyMedium),

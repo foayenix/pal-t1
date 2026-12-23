@@ -92,6 +92,7 @@ class Exercise {
     required this.unilateral,
     required this.measure,
     required this.harder,
+    required this.pictures,
     required this.steps,
     required this.mistakes,
     required this.feel,
@@ -119,6 +120,7 @@ class Exercise {
       unilateral: json['unilateral'] as bool? ?? false,
       measure: Measure.values.byName(json['measure'] as String? ?? 'reps'),
       harder: json['harder'] as String?,
+      pictures: json['pictures'] as int? ?? 0,
       steps: List<String>.from(json['steps'] as List),
       mistakes: List<String>.from(json['mistakes'] as List),
       feel: json['feel'] as String,
@@ -155,6 +157,10 @@ class Exercise {
 
   /// The next step up once a bodyweight or assisted exercise gets easy.
   final String? harder;
+
+  /// How many drawings assets/exercises has: none, one, or two with the start
+  /// and the end of the movement.
+  final int pictures;
   final List<String> steps;
   final List<String> mistakes;
   final String feel;

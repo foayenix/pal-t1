@@ -125,6 +125,7 @@ Never use a customer's progress photo in a listing or an ad without written perm
 
 - **Crash reports.** There are none, on purpose: PAL promises that nothing leaves the phone. Google Play and App Store Connect show crashes of people who agreed to share them with Google or Apple. If you want more, the privacy text and the store answers have to change first.
 - **Misuse of the server.** The daily limits stop ordinary overuse. Someone determined can fake installs and use up the day's requests. Play Integrity and App Attest would stop that.
+- **Exercise drawings.** 102 of the 113 exercises have them. They are RepDB's free set, made with the help of AI, and some pictures in that set are wrong. The ones in PAL were compared with its steps one by one, but not by a trainer, so ask one to look through them. The licence wants the RepDB link under You to stay. RepDB also [sells](https://repdb.co/pricing) moving versions, without that link.
 - **Money.** The app is free and has no payment in it. Each scan costs you something, so decide how that gets paid before you advertise.
 - **Not built:** accounts and sync between phones, reminders, videos of the movements, iPad, other languages than English.
 
@@ -133,4 +134,5 @@ Never use a customer's progress photo in a listing or an ad without written perm
 1. Raise `version` in `pubspec.yaml` and `palVersion` in `lib/core/build.dart`. A test checks that they match. The number after the `+` must go up with every upload.
 2. When you change `assets/data/privacy.json`, set its `updated` date. The app then asks for permission again before the next photo is sent.
 3. Run `npm run sync` in `server/` after a change to `equipment.json` or `privacy.json`.
-4. Run the tests, then build as in step 4.
+4. When you change the steps of an exercise, check that its drawing still fits.
+5. Run the tests, then build as in step 4.

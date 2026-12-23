@@ -13,7 +13,7 @@ Point and Lift: Gym Plan
 **Description** (4,000 at most)
 
 ```
-Point your camera at a machine. Point and Lift tells you what it is, how to use it, and how it fits into today's workout.
+Point your camera at a machine. Point and Lift tells you what it is, shows you how to use it, and says what to do on it in today's workout.
 
 A PLAN FOR YOUR DAYS
 Say which days you train and what each day is for, such as arms and shoulders on Monday and back and arms on Tuesday. You get exercises, sets, reps and rests that fit your equipment and your time. Compound lifts come first. When two days train the same muscles back to back, the app tells you.

@@ -4,6 +4,8 @@ import 'package:archive/archive.dart';
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pal_app/models/profile.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'demo.dart';
 import 'fake_camera.dart';
@@ -59,6 +61,17 @@ void main() {
     expect((await saved()).scanConsentAt, isNull);
   });
 
+  inEveryLook('the credit that the drawings need', (tester, look) async {
+    final browser = _FakeBrowser();
+    UrlLauncherPlatform.instance = browser;
+    await tester.openPal(() => demo(now: now, weeks: 3, profile: look.person));
+    await tester.tap(find.text('You'));
+    await tester.work();
+    // RepDB's licence sets these words.
+    await tester.go(find.text('Exercise data by RepDB (repdb.co)'));
+    expect(browser.opened, ['https://repdb.co']);
+  });
+
   inEveryLook('save a backup to a folder', (tester, look) async {
     final picker = _FakePicker();
     FilePickerPlatform.instance = picker;
@@ -97,6 +110,20 @@ void main() {
     expect(await tester.runAsync(services.progress.photos), isEmpty);
     expect(await tester.runAsync(services.photos.files), isEmpty);
   });
+}
+
+/// Acts like the phone's browser.
+class _FakeBrowser extends UrlLauncherPlatform {
+  final opened = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    opened.add(url);
+    return true;
+  }
 }
 
 /// Acts like Android's window for saving a file.

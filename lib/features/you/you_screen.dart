@@ -197,6 +197,15 @@ class YouScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              // RepDB's licence asks for this link, in these words.
+              _Row(
+                title: 'Exercise data by RepDB (repdb.co)',
+                detail: 'The drawings that show how to do an exercise',
+                onTap: () => launchUrl(
+                  Uri.https('repdb.co'),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
               _Row(
                 title: 'Licences',
                 onTap: () => showLicensePage(

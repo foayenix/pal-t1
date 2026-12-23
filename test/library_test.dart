@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pal_app/models/exercise.dart';
 import 'package:pal_app/models/muscle.dart';
 import 'package:pal_app/models/profile.dart';
+import 'package:path/path.dart' as p;
 
 import 'helpers.dart';
 
@@ -65,6 +68,23 @@ void main() {
         expect(line, endsWith('.'), reason: '${exercise.id}: $line');
       }
     }
+  });
+
+  test('every drawing is there, and none is left over', () {
+    expect(
+      {
+        for (final file in Directory('assets/exercises').listSync())
+          if (p.extension(file.path) == '.webp') p.basename(file.path),
+      },
+      {
+        for (final exercise in library.exercises)
+          for (var i = 1; i <= exercise.pictures; i++) '${exercise.id}_$i.webp',
+      },
+    );
+    expect(
+      library.exercises.where((e) => e.pictures > 0).length,
+      greaterThan(100),
+    );
   });
 
   test('every muscle has at least one direct exercise', () {
