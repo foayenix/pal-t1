@@ -12,6 +12,9 @@ enum MuscleGroup {
 
   final String label;
 
+  /// "Your arms look", but "your chest looks".
+  bool get isPlural => label.endsWith('s');
+
   static MuscleGroup? byName(String name) =>
       values.where((group) => group.name == name).firstOrNull;
 

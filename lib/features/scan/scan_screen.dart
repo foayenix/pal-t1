@@ -4,7 +4,6 @@ import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
@@ -17,6 +16,7 @@ import '../../services/photos/photo_store.dart';
 import '../../services/vision/recognition_api.dart';
 import '../camera/pal_camera.dart';
 import '../camera/photo_consent.dart';
+import '../camera/photo_library.dart';
 import 'equipment_list.dart';
 
 /// Point at a machine and find out what it is.
@@ -55,10 +55,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final file = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
-    if (file == null) return;
-    await _look(await file.readAsBytes());
+    final bytes = await pickFromLibrary();
+    if (bytes != null) await _look(bytes);
   }
 
   Future<void> _look(Uint8List bytes) async {
@@ -246,14 +244,14 @@ class _Viewfinder extends StatelessWidget {
                     ),
                     const Spacer(),
                     if (ready)
-                      const _OnPhotoText('Get the whole machine in the frame'),
+                      const OnPhotoText('Get the whole machine in the frame'),
                     const SizedBox(height: 18),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _Side(
+                          CameraAction(
                             icon: Icons.photo_library_outlined,
                             label: 'Photos',
                             onTap: onPick,
@@ -262,7 +260,7 @@ class _Viewfinder extends StatelessWidget {
                             label: 'Scan',
                             onTap: ready ? onShoot : null,
                           ),
-                          _Side(
+                          CameraAction(
                             icon: Icons.format_list_bulleted,
                             label: 'By name',
                             onTap: onChoose,
@@ -276,66 +274,6 @@ class _Viewfinder extends StatelessWidget {
             ],
           );
         },
-      );
-}
-
-class _Side extends StatelessWidget {
-  const _Side({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 44,
-          child: SizedBox(
-            width: 76,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: const BoxDecoration(
-                    color: Colors.black45,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 26),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  textScaler: TextScaler.noScaling,
-                  style: context.text.labelSmall
-                      ?.copyWith(color: Colors.white, shadows: _shadow),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-}
-
-const _shadow = [Shadow(blurRadius: 6)];
-
-class _OnPhotoText extends StatelessWidget {
-  const _OnPhotoText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: context.text.titleMedium
-              ?.copyWith(color: Colors.white, shadows: _shadow),
-        ),
       );
 }
 
@@ -453,7 +391,7 @@ class _LookingState extends State<_Looking>
                   children: [
                     Semantics(
                       liveRegion: true,
-                      child: const _OnPhotoText('Looking at it…'),
+                      child: const OnPhotoText('Looking at it…'),
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton(

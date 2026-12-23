@@ -468,6 +468,10 @@ class WeightsNotifier extends AsyncNotifier<List<BodyWeight>> {
   }
 }
 
+/// The latest body weight in kg, or null when none was entered.
+final bodyWeightProvider = Provider<double?>(
+    (ref) => ref.watch(weightsProvider).value?.lastOrNull?.kg);
+
 /// Photo comparisons, newest first.
 final checkInsProvider =
     AsyncNotifierProvider<CheckInsNotifier, List<CheckIn>>(CheckInsNotifier.new);

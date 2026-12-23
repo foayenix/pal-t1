@@ -289,3 +289,77 @@ class OnPhotoButton extends StatelessWidget {
         ),
       );
 }
+
+/// Keeps white words readable on a bright picture.
+const onPhotoShadow = [Shadow(blurRadius: 6)];
+
+/// Says what to do, on top of a picture.
+class OnPhotoText extends StatelessWidget {
+  const OnPhotoText(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: context.text.titleMedium
+              ?.copyWith(color: Colors.white, shadows: onPhotoShadow),
+        ),
+      );
+}
+
+/// A choice next to the shutter.
+class CameraAction extends StatelessWidget {
+  const CameraAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 44,
+          child: SizedBox(
+            width: 76,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  // Shows up on a picture and on black.
+                  decoration: const BoxDecoration(
+                    color: Color(0xA62F343A),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: onTap == null ? Colors.white38 : Colors.white,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  textScaler: TextScaler.noScaling,
+                  style: context.text.labelSmall
+                      ?.copyWith(color: Colors.white, shadows: onPhotoShadow),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}

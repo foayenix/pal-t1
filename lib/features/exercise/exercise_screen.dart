@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +11,10 @@ import '../../core/widgets/body_map.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/trend_chart.dart';
 import '../../models/exercise.dart';
+import '../../models/profile.dart';
 import '../../models/workout.dart';
 import '../../providers/providers.dart';
+import '../../services/training/lifts.dart';
 import '../../services/training/strength.dart';
 import 'how_to.dart';
 
@@ -113,35 +117,35 @@ class _Progress extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unit = ref.watch(profileProvider.select((p) => p.unit));
     final today = ref.watch(todayProvider);
-    final maxes = <TrendPoint>[
-      for (final session in sessions.reversed)
-        if (sessionMax(session.sets) case final kg?)
-          (date: session.date, value: unit.fromKg(kg)),
-    ];
-    final best = <TrendPoint>[
-      for (final session in sessions.reversed)
-        (
-          date: session.date,
-          value: session.sets
-              .fold(0, (int top, set) => set.reps > top ? set.reps : top)
-              .toDouble(),
-        ),
-    ];
-    final weighted = maxes.length > 1 && exercise.load != LoadType.assisted;
-    final points = weighted ? maxes : best;
+    final body = ref.watch(bodyWeightProvider);
+    final progress = progressOf(exercise, sessions, bodyKg: body);
+    final estimated = progress.estimated && progress.values.length > 1;
     final word = measureWord(exercise.measure);
+    double? valueOf(ExerciseSession session) {
+      if (!estimated) {
+        return session.sets.map((set) => set.reps).reduce(max).toDouble();
+      }
+      final kg = sessionMax(exercise, session.sets, bodyKg: body);
+      return kg == null ? null : unit.fromKg(kg);
+    }
+
+    final points = <TrendPoint>[
+      for (final session in sessions.reversed)
+        if (valueOf(session) case final value?)
+          (date: session.date, value: value),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionTitle('Your progress'),
         if (points.length > 1) ...[
           Text(
-            weighted ? 'Estimated max' : 'Best set',
+            estimated ? 'Estimated max' : 'Best set',
             style: context.text.titleSmall,
           ),
           Text(
-            weighted
-                ? 'What you could probably lift once, worked out from your sets.'
+            estimated
+                ? _explain(exercise, body, unit)
                 : 'The most $word in one set.',
             style: context.text.bodySmall,
           ),
@@ -149,7 +153,7 @@ class _Progress extends ConsumerWidget {
           TrendChart(
             points: points,
             now: today,
-            format: (value) => weighted
+            format: (value) => estimated
                 ? '${number(value)} ${unit.label}'
                 : '${value.round()} $word',
           ),
@@ -184,5 +188,20 @@ class _Progress extends ConsumerWidget {
         ],
       ],
     );
+  }
+
+  static String _explain(Exercise exercise, double? body, WeightUnit unit) {
+    const once = 'What you could probably lift once, worked out from your sets';
+    if (exercise.load != LoadType.bodyweight &&
+        exercise.load != LoadType.assisted) {
+      return '$once.';
+    }
+    final counted = exercise.load == LoadType.bodyweight
+        ? 'with your body'
+        : 'with your body and without the help';
+    return body == null
+        ? '$once, $counted. Counted for ${weight(typicalBodyKg, unit)} until '
+            'you enter your weight under Progress.'
+        : '$once, $counted.';
   }
 }

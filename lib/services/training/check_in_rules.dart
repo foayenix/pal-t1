@@ -74,16 +74,16 @@ CheckInAdvice adviseFromPhotos({
     final area = group.label.toLowerCase();
     final gain = strength[group];
     if (gain != null && gain >= .05) {
-      notes.add('Your $area lifts went up ${(gain * 100).round()}%. Size '
+      notes.add('Your lifts for $area went up ${(gain * 100).round()}%. Size '
           'follows strength more slowly, so keep going as you are.');
       continue;
     }
     final muscle = _leastTrained(group, weekly);
     final sets = weekly[muscle] ?? 0;
     if (sets >= cap - 1) {
-      notes.add('Your $area already gets ${number(sets)} sets a week, which is '
-          'as much as is likely to help. Look at effort first: finish sets '
-          'with 1 to 3 reps left.');
+      notes.add('Your $area already ${group.isPlural ? 'get' : 'gets'} '
+          '${number(sets)} sets a week, which is as much as is likely to help. '
+          'Look at effort first: finish sets with 1 to 3 reps left.');
       continue;
     }
     if (proposals.length == 2) {
@@ -104,9 +104,10 @@ CheckInAdvice adviseFromPhotos({
       fromSets: item.sets,
       toSets: item.sets + 2,
       group: group,
-      why: 'Your $area looks the same after ${span(days)} and gets '
+      why: 'Your $area ${group.isPlural ? 'look' : 'looks'} the same after '
+          '${span(days)} and ${group.isPlural ? 'get' : 'gets'} '
           '${number(sets)} sets a week. Two more sets of ${exercise.name} on '
-          '${weekdayName(day.weekday)} takes it to ${number(sets + 2)}.',
+          '${weekdayName(day.weekday)} make it ${number(sets + 2)}.',
     ));
   }
   return CheckInAdvice(notes, proposals);

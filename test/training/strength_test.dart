@@ -58,8 +58,9 @@ void main() {
   });
 
   test('a trend needs four sessions and ignores one bad day', () {
-    expect(strengthTrend([_session(60, [5]), _session(55, [5])]), isNull);
-    final trend = strengthTrend([
+    final bench = library.exercise('barbell_bench_press')!;
+    expect(strengthTrend(bench, [_session(60, [5]), _session(55, [5])]), isNull);
+    final trend = strengthTrend(bench, [
       _session(50, [5]), // A bad day, newest first.
       _session(66, [5]),
       _session(62, [5]),
@@ -67,5 +68,57 @@ void main() {
       _session(58, [5]),
     ]);
     expect(trend, closeTo(.1, .001));
+  });
+
+  group('the body counts', () {
+    final pullUp = library.exercise('pull_up')!;
+    final assisted = library.exercise('assisted_pull_up')!;
+    final plank = library.exercise('plank')!;
+
+    test('in what moves', () {
+      LoggedSet set(double? kg) => LoggedSet(id: 0, reps: 8, weightKg: kg);
+      expect(movedKg(pullUp, set(null), bodyKg: 80), 80);
+      expect(movedKg(pullUp, set(10), bodyKg: 80), 90);
+      expect(movedKg(assisted, set(30), bodyKg: 80), 50);
+      expect(movedKg(assisted, set(90), bodyKg: 80), 0);
+      expect(movedKg(pullUp, set(null)), typicalBodyKg);
+    });
+
+    test('so a little extra weight is a little more strength', () {
+      final trend = strengthTrend(pullUp, bodyKg: 80, [
+        _session(15, [8]),
+        _session(15, [8]),
+        _session(5, [8]),
+        _session(5, [8]),
+      ]);
+      // 95 kg against 85 kg, not 15 against 5.
+      expect(trend, closeTo(95 / 85 - 1, .001));
+    });
+
+    test('and less help is more strength', () {
+      final trend = strengthTrend(assisted, bodyKg: 80, [
+        _session(20, [8]),
+        _session(20, [8]),
+        _session(40, [8]),
+        _session(40, [8]),
+      ]);
+      expect(trend, closeTo(.5, .001));
+    });
+
+    test('but holding still is not lifting', () {
+      expect(sessionMax(plank, _session(null, [10]).sets), isNull);
+    });
+
+    test('and records are reps with at least as much weight', () {
+      PersonalRecord? record(ExerciseSession now, ExerciseSession before) =>
+          newRecord(exercise: pullUp, sets: now.sets, earlier: [before]);
+      final first = record(_session(5, [5]), _session(null, [10]))!;
+      expect((first.kind, first.previous), (RecordKind.weight, 0));
+      final more = record(_session(5, [8, 6]), _session(5, [6, 6]))!;
+      expect((more.kind, more.set.reps, more.previous), (RecordKind.reps, 8, 6));
+      final easier = record(_session(5, [7]), _session(10, [6]))!;
+      expect((easier.kind, easier.previous), (RecordKind.reps, 6));
+      expect(record(_session(5, [6]), _session(10, [6])), isNull);
+    });
   });
 }

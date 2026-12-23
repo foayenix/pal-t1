@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/pal_theme.dart';
+import '../../core/utils/awake.dart';
 import '../../core/utils/exercise_text.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
@@ -42,18 +42,15 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
   @override
   void initState() {
     super.initState();
-    _keepAwake(true);
+    keepAwake(true);
   }
 
   @override
   void dispose() {
-    _keepAwake(false);
+    keepAwake(false);
     _pages?.dispose();
     super.dispose();
   }
-
-  void _keepAwake(bool on) =>
-      unawaited(WakelockPlus.toggle(enable: on).catchError((Object _) {}));
 
   PageController _controller(Workout workout) {
     if (_pages != null) return _pages!;

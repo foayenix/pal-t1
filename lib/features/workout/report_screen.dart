@@ -184,13 +184,16 @@ class _Record extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final exercise = ref.watch(libraryProvider).exercise(record.exerciseId)!;
     final detail = switch (record.kind) {
+      RecordKind.weight when record.previous == 0 =>
+        'Your first time with extra weight.',
       RecordKind.weight =>
         'Your heaviest so far. Before: ${weight(record.previous, unit)}.',
       RecordKind.strength => 'Your strongest set so far, for an estimated max '
-          'of ${weightNumber(estimatedMax(record.set.weightKg!, record.set.reps)!.roundToDouble(), unit)} '
+          'of ${unit.fromKg(estimatedMax(record.set.weightKg!, record.set.reps)!).round()} '
           '${unit.label}.',
       RecordKind.reps =>
-        'The most in one set so far. Before: ${record.previous.round()}.',
+        'The most ${(record.set.weightKg ?? 0) > 0 ? 'with this weight' : 'in one set'} '
+            'so far. Before: ${record.previous.round()}.',
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

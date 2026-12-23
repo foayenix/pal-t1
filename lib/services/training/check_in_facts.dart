@@ -13,13 +13,14 @@ class CheckInFacts {
     required this.strength,
   });
 
-  /// [workouts] is newest first.
+  /// [workouts] is newest first. [bodyKg] is the person's weight, if known.
   factory CheckInFacts.from({
     required Plan plan,
     required List<Workout> workouts,
     required Library library,
     required DateTime from,
     required DateTime to,
+    double? bodyKg,
   }) {
     final end = DateTime(to.year, to.month, to.day + 1);
     final start = DateTime(from.year, from.month, from.day);
@@ -48,10 +49,11 @@ class CheckInFacts {
     }
     final trends = <MuscleGroup, List<double>>{};
     for (final entry in sessions.entries) {
-      final trend = strengthTrend(entry.value);
+      final exercise = library.exercise(entry.key);
+      if (exercise == null) continue;
+      final trend = strengthTrend(exercise, entry.value, bodyKg: bodyKg);
       if (trend == null) continue;
-      for (final group
-          in library.exercise(entry.key)?.primaryGroups ?? <MuscleGroup>{}) {
+      for (final group in exercise.primaryGroups) {
         trends.putIfAbsent(group, () => []).add(trend);
       }
     }

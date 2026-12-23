@@ -18,7 +18,8 @@ Uint8List shrinkPhoto(Uint8List bytes, {required int longest, int quality = 85})
   img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
-  } on Exception {
+  } on Object {
+    // A damaged file can break the decoder in any way.
     decoded = null;
   }
   if (decoded == null) throw const UnreadablePhoto();

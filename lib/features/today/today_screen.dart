@@ -11,14 +11,12 @@ import '../../models/muscle.dart';
 import '../../models/plan.dart';
 import '../../models/workout.dart';
 import '../../providers/providers.dart';
+import '../../services/training/check_in_rules.dart';
 import '../../services/training/plan_builder.dart';
 import '../../services/training/schedule.dart';
 import '../../services/training/volume.dart';
 import '../exercise/exercise_row.dart';
 import 'week_strip.dart';
-
-/// Photos show little when they are taken more often than this.
-const photoEveryDays = 28;
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -259,7 +257,7 @@ class _PhotoReminder extends ConsumerWidget {
     if (photos == null || !wanted) return const SizedBox.shrink();
     final first = photos.isEmpty;
     final age = first ? 0 : daysBetween(photos.first.takenAt, today);
-    if (!first && age < photoEveryDays) return const SizedBox.shrink();
+    if (!first && age < minDaysToCompare) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: Panel(

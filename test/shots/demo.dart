@@ -6,8 +6,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/painting.dart';
-import 'package:image/image.dart' as img;
+import 'package:flutter/rendering.dart';
 import 'package:pal_app/core/widgets/body_map.dart';
 import 'package:pal_app/models/exercise.dart';
 import 'package:pal_app/models/muscle.dart';
@@ -23,6 +22,7 @@ import 'package:pal_app/services/training/trainer.dart';
 import 'package:pal_app/services/vision/recognition_api.dart';
 
 import '../helpers.dart';
+import 'fake_camera.dart';
 
 final drawings =
     BodyDrawings.parse(File('assets/data/body_map.json').readAsStringSync());
@@ -141,10 +141,16 @@ Future<void> _train(
         for (final (i, set) in logged.sets.indexed) {
           clock = clock.add(Duration(seconds: 45 + logged.target.rest));
           var reps = set.reps;
-          if (kg != null && kg > 0 && exercise.load != LoadType.assisted) {
-            final most = _startKg(exercise) == 0
-                ? 60 * growth * 1.3
-                : _startKg(exercise) * 1.38 * growth * form;
+          if (exercise.load == LoadType.bodyweight &&
+              exercise.measure == Measure.reps) {
+            // The body counts, with or without extra weight.
+            final most = 78 * 1.24 * growth * form;
+            final able =
+                (30 * (most / (78 + (kg ?? 0)) - 1)).floor() - (i * .7).round();
+            reps = max(3, min(able, set.reps + 1));
+            spare = able - reps;
+          } else if (kg != null && kg > 0 && exercise.load != LoadType.assisted) {
+            final most = _startKg(exercise) * 1.38 * growth * form;
             final able = (30 * (most / kg - 1)).floor() - (i * .7).round();
             reps = max(3, min(able - 1, set.reps + 1));
             spare = able - reps;
@@ -175,7 +181,10 @@ Future<void> _photograph(
             now.day, 8)
         .subtract(Duration(days: lastDays));
     for (final pose in [Pose.front, Pose.back]) {
-      final bytes = await _mannequin(pose, months == 1 ? 0 : i / (months - 1));
+      final bytes = await paintedJpeg(
+        MannequinScene(pose: pose, growth: months == 1 ? 0 : i / (months - 1)),
+        size: const Size(600, 800),
+      );
       final name = '${date.microsecondsSinceEpoch}_${pose.name}.jpg';
       services.photos.file(name).writeAsBytesSync(bytes);
       services.photos.small(name).writeAsBytesSync(bytes);
@@ -186,61 +195,65 @@ Future<void> _photograph(
 
 /// A drawn figure in a plain room, a little broader as [growth] goes to 1. It
 /// stands in for a photo of a real person.
-Future<List<int>> _mannequin(Pose pose, double growth) async {
-  const size = Size(600, 800);
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  canvas
-    ..drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = ui.Gradient.linear(Offset.zero, const Offset(0, 800),
-            const [Color(0xFFB9B4AA), Color(0xFF8E887D)]),
-    )
-    ..drawRect(const Rect.fromLTWH(0, 690, 600, 110),
-        Paint()..color = const Color(0xFF5B544B))
-    ..drawRect(const Rect.fromLTWH(396, 90, 130, 600),
-        Paint()..color = const Color(0xFF9D978C));
-  final body = drawings.outline(
-    BodyFigure.male,
-    const Size(420, 690),
-    back: pose == Pose.back,
-  );
-  final box = body.getBounds();
-  canvas.save();
-  canvas.translate(300, 745);
-  canvas.scale(1 + growth * .12, 1);
-  canvas.translate(-box.center.dx, -box.bottom);
-  canvas
-    ..drawPath(
-      body,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          box.topLeft,
-          box.bottomRight,
-          [
-            Color.lerp(const Color(0xFFC89B7B), const Color(0xFFBD8A68), growth)!,
-            const Color(0xFF8A5E45),
-          ],
-        ),
-    )
-    ..drawPath(
-      body,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1 + growth * .8
-        ..color = const Color(0xFF6E4733).withValues(alpha: .35 + growth * .4),
-    )
-    ..restore();
-  final picture = await recorder.endRecording().toImage(600, 800);
-  final data = await picture.toByteData(format: ui.ImageByteFormat.rawRgba);
-  return img.encodeJpg(
-    img.Image.fromBytes(
-      width: 600,
-      height: 800,
-      bytes: data!.buffer,
-      numChannels: 4,
-    ),
-    quality: 88,
-  );
+class MannequinScene extends CustomPainter {
+  const MannequinScene({this.pose = Pose.front, this.growth = 0});
+
+  final Pose pose;
+  final double growth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height)
+      ..scale(size.height / 800)
+      ..translate(-300, -800)
+      ..drawRect(
+        const Rect.fromLTWH(-300, 0, 1200, 800),
+        Paint()
+          ..shader = ui.Gradient.linear(Offset.zero, const Offset(0, 800),
+              const [Color(0xFFB9B4AA), Color(0xFF8E887D)]),
+      )
+      ..drawRect(const Rect.fromLTWH(-300, 690, 1200, 110),
+          Paint()..color = const Color(0xFF5B544B))
+      ..drawRect(const Rect.fromLTWH(396, 90, 130, 600),
+          Paint()..color = const Color(0xFF9D978C));
+    final body = drawings.outline(
+      BodyFigure.male,
+      const Size(420, 600),
+      back: pose == Pose.back,
+    );
+    final box = body.getBounds();
+    canvas
+      ..translate(300, 712)
+      // From the side the figure is simply narrower.
+      ..scale((1 + growth * .12) * (pose == Pose.side ? .5 : 1), 1)
+      ..translate(-box.center.dx, -box.bottom)
+      ..drawPath(
+        body,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            box.topLeft,
+            box.bottomRight,
+            [
+              Color.lerp(
+                  const Color(0xFFC89B7B), const Color(0xFFBD8A68), growth)!,
+              const Color(0xFF8A5E45),
+            ],
+          ),
+      )
+      ..drawPath(
+        body,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1 + growth * .8
+          ..color =
+              const Color(0xFF6E4733).withValues(alpha: .35 + growth * .4),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(MannequinScene old) =>
+      old.pose != pose || old.growth != growth;
 }

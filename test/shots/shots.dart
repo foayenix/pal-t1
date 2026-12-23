@@ -51,4 +51,22 @@ extension RealWork on WidgetTester {
       await pump(const Duration(milliseconds: 200));
     }
   }
+
+  /// Scrolls until [finder] is in the middle of the screen, where nothing
+  /// covers it.
+  Future<void> reach(Finder finder) async {
+    final list = find.byType(ListView).hitTestable().last;
+    for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
+      await drag(list, const Offset(0, -300));
+      await work(1);
+    }
+    await Scrollable.ensureVisible(finder.evaluate().first, alignment: .5);
+    await work();
+  }
+
+  Future<void> reachAndTap(Finder finder) async {
+    await reach(finder);
+    await tap(finder.first);
+    await work();
+  }
 }

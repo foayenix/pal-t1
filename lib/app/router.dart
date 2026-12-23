@@ -5,6 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../features/exercise/exercise_screen.dart';
 import '../features/plan/day_screen.dart';
 import '../features/plan/plan_screen.dart';
+import '../features/progress/check_in_screen.dart';
+import '../features/progress/compare_screen.dart';
+import '../features/progress/photo_camera_screen.dart';
+import '../features/progress/photo_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/scan/equipment_screen.dart';
 import '../features/scan/scan_screen.dart';
 import '../features/setup/setup_screen.dart';
@@ -46,7 +51,7 @@ GoRouter buildRouter(WidgetRef ref) {
         branches: [
           tab('/today', const TodayScreen()),
           tab('/plan', const PlanScreen()),
-          tab('/progress', const Scaffold()),
+          tab('/progress', const ProgressScreen()),
           tab('/you', const Scaffold()),
         ],
       ),
@@ -61,6 +66,16 @@ GoRouter buildRouter(WidgetRef ref) {
       full(
         '/plan/day/:id',
         (state) => DayScreen(id: state.pathParameters['id']!),
+      ),
+      full('/progress/camera', (_) => const PhotoCameraScreen()),
+      full(
+        '/progress/photo/:id',
+        (state) => PhotoScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
+      full('/progress/compare', (_) => const CompareScreen()),
+      full(
+        '/progress/check-in/:id',
+        (state) => CheckInScreen(id: int.parse(state.pathParameters['id']!)),
       ),
       full('/scan', (_) => const ScanScreen()),
       full(
