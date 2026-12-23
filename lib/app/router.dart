@@ -35,8 +35,8 @@ GoRouter buildRouter(WidgetRef ref) {
       );
 
   StatefulShellBranch tab(String path, Widget screen) => StatefulShellBranch(
-        routes: [GoRoute(path: path, builder: (_, _) => screen)],
-      );
+    routes: [GoRoute(path: path, builder: (_, _) => screen)],
+  );
 
   return GoRouter(
     navigatorKey: root,
@@ -44,10 +44,13 @@ GoRouter buildRouter(WidgetRef ref) {
     // Nobody gets past the first questions without a plan.
     redirect: (context, state) =>
         ref.read(profileProvider).onboarded ||
-                const {'/welcome', '/setup', '/you/privacy'}
-                    .contains(state.matchedLocation)
-            ? null
-            : '/welcome',
+            const {
+              '/welcome',
+              '/setup',
+              '/you/privacy',
+            }.contains(state.matchedLocation)
+        ? null
+        : '/welcome',
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => PalShell(shell: shell),
@@ -62,7 +65,8 @@ GoRouter buildRouter(WidgetRef ref) {
       full(
         '/setup',
         (state) => SetupScreen(
-          from: SetupStep.values.asNameMap()[state.uri.queryParameters['from']] ??
+          from:
+              SetupStep.values.asNameMap()[state.uri.queryParameters['from']] ??
               SetupStep.goal,
         ),
       ),
@@ -90,9 +94,8 @@ GoRouter buildRouter(WidgetRef ref) {
       ),
       full(
         '/workout',
-        (state) => WorkoutScreen(
-          exerciseId: state.uri.queryParameters['exercise'],
-        ),
+        (state) =>
+            WorkoutScreen(exerciseId: state.uri.queryParameters['exercise']),
       ),
       full(
         '/workout/done/:id',

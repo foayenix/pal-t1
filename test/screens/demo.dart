@@ -24,8 +24,9 @@ import 'package:pal_app/services/vision/recognition_api.dart';
 import '../helpers.dart';
 import 'fake_camera.dart';
 
-final drawings =
-    BodyDrawings.parse(File('assets/data/body_map.json').readAsStringSync());
+final drawings = BodyDrawings.parse(
+  File('assets/data/body_map.json').readAsStringSync(),
+);
 
 final privacy = PrivacyText.parse(
   File('assets/data/privacy.json').readAsStringSync(),
@@ -79,27 +80,29 @@ Future<PalServices> demo({
   for (var i = weeks; i > 0; i--) {
     final date = now.subtract(Duration(days: i * 7 - 1));
     await services.progress.saveWeight(
-        date, 78 + (weeks - i) * .09 + sin(i * 1.7) * .45);
+      date,
+      78 + (weeks - i) * .09 + sin(i * 1.7) * .45,
+    );
   }
   return services;
 }
 
 /// What the demo person can do on day one, in kg.
 double _startKg(Exercise exercise) => switch (exercise.load) {
-      LoadType.barbell => switch (exercise.pattern) {
-          MovePattern.squat || MovePattern.hinge => 70,
-          MovePattern.hipThrust => 60,
-          MovePattern.verticalPush => 35,
-          MovePattern.curl || MovePattern.tricepsExtension => 25,
-          _ => 52.5,
-        },
-      LoadType.dumbbell || LoadType.singleDumbbell => exercise.compound ? 18 : 8,
-      LoadType.plates => 60,
-      LoadType.cable => exercise.compound ? 40 : 15,
-      LoadType.machine => exercise.compound ? 45 : 30,
-      LoadType.assisted => 30,
-      _ => 0,
-    };
+  LoadType.barbell => switch (exercise.pattern) {
+    MovePattern.squat || MovePattern.hinge => 70,
+    MovePattern.hipThrust => 60,
+    MovePattern.verticalPush => 35,
+    MovePattern.curl || MovePattern.tricepsExtension => 25,
+    _ => 52.5,
+  },
+  LoadType.dumbbell || LoadType.singleDumbbell => exercise.compound ? 18 : 8,
+  LoadType.plates => 60,
+  LoadType.cable => exercise.compound ? 40 : 15,
+  LoadType.machine => exercise.compound ? 45 : 30,
+  LoadType.assisted => 30,
+  _ => 0,
+};
 
 Future<void> _train(
   PalServices services,
@@ -114,25 +117,38 @@ Future<void> _train(
   final log = services.workouts;
   for (var week = 0; week <= weeks; week++) {
     for (final day in plan.days) {
-      final at = DateTime(monday.year, monday.month,
-          monday.day + week * 7 + day.weekday - 1, 17, 40);
+      final at = DateTime(
+        monday.year,
+        monday.month,
+        monday.day + week * 7 + day.weekday - 1,
+        17,
+        40,
+      );
       if (!at.isBefore(today)) return;
       if (random.nextInt(14) == 0) continue; // life happens
       final targets = <(String, Target)>[
         for (final item in day.items)
           (
             item.exerciseId,
-            trainer.target(item, await log.sessions(item.exerciseId, limit: 4),
-                now: at),
+            trainer.target(
+              item,
+              await log.sessions(item.exerciseId, limit: 4),
+              now: at,
+            ),
           ),
       ];
       final id = await log.start(
-          name: day.name, planDayId: day.id, now: at, exercises: targets);
+        name: day.name,
+        planDayId: day.id,
+        now: at,
+        exercises: targets,
+      );
       final workout = (await log.active())!;
       var clock = at.add(const Duration(minutes: 6));
       for (final logged in workout.exercises) {
         final exercise = library.exercise(logged.exerciseId)!;
-        final kg = logged.target.weightKg ??
+        final kg =
+            logged.target.weightKg ??
             (exercise.load.weightOptional ? null : _startKg(exercise));
         // Strength grows fast at first, then slower, with good and bad days.
         final growth = 1 + .34 * (1 - exp(-week / 18));
@@ -149,20 +165,22 @@ Future<void> _train(
                 (30 * (most / (78 + (kg ?? 0)) - 1)).floor() - (i * .7).round();
             reps = max(3, min(able, set.reps + 1));
             spare = able - reps;
-          } else if (kg != null && kg > 0 && exercise.load != LoadType.assisted) {
+          } else if (kg != null &&
+              kg > 0 &&
+              exercise.load != LoadType.assisted) {
             final most = _startKg(exercise) * 1.38 * growth * form;
             final able = (30 * (most / kg - 1)).floor() - (i * .7).round();
             reps = max(3, min(able - 1, set.reps + 1));
             spare = able - reps;
           }
-          await log.saveSet(LoggedSet(
-              id: set.id, reps: reps, weightKg: kg, doneAt: clock));
+          await log.saveSet(
+            LoggedSet(id: set.id, reps: reps, weightKg: kg, doneAt: clock),
+          );
         }
         await log.setEffort(
-            logged.id,
-            spare >= 5
-                ? Effort.easy
-                : (spare < 1 ? Effort.hard : Effort.right));
+          logged.id,
+          spare >= 5 ? Effort.easy : (spare < 1 ? Effort.hard : Effort.right),
+        );
       }
       await log.finish(id, clock);
     }
@@ -177,9 +195,12 @@ Future<void> _photograph(
 ) async {
   await services.photos.folder.create(recursive: true);
   for (var i = 0; i < months; i++) {
-    final date = DateTime(now.year, now.month - (months - 1 - i),
-            now.day, 8)
-        .subtract(Duration(days: lastDays));
+    final date = DateTime(
+      now.year,
+      now.month - (months - 1 - i),
+      now.day,
+      8,
+    ).subtract(Duration(days: lastDays));
     for (final pose in [Pose.front, Pose.back]) {
       final bytes = await paintedJpeg(
         MannequinScene(pose: pose, growth: months == 1 ? 0 : i / (months - 1)),
@@ -211,13 +232,20 @@ class MannequinScene extends CustomPainter {
       ..drawRect(
         const Rect.fromLTWH(-300, 0, 1200, 800),
         Paint()
-          ..shader = ui.Gradient.linear(Offset.zero, const Offset(0, 800),
-              const [Color(0xFFB9B4AA), Color(0xFF8E887D)]),
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            const Offset(0, 800),
+            const [Color(0xFFB9B4AA), Color(0xFF8E887D)],
+          ),
       )
-      ..drawRect(const Rect.fromLTWH(-300, 690, 1200, 110),
-          Paint()..color = const Color(0xFF5B544B))
-      ..drawRect(const Rect.fromLTWH(396, 90, 130, 600),
-          Paint()..color = const Color(0xFF9D978C));
+      ..drawRect(
+        const Rect.fromLTWH(-300, 690, 1200, 110),
+        Paint()..color = const Color(0xFF5B544B),
+      )
+      ..drawRect(
+        const Rect.fromLTWH(396, 90, 130, 600),
+        Paint()..color = const Color(0xFF9D978C),
+      );
     final body = drawings.outline(
       BodyFigure.male,
       const Size(420, 600),
@@ -232,23 +260,22 @@ class MannequinScene extends CustomPainter {
       ..drawPath(
         body,
         Paint()
-          ..shader = ui.Gradient.linear(
-            box.topLeft,
-            box.bottomRight,
-            [
-              Color.lerp(
-                  const Color(0xFFC89B7B), const Color(0xFFBD8A68), growth)!,
-              const Color(0xFF8A5E45),
-            ],
-          ),
+          ..shader = ui.Gradient.linear(box.topLeft, box.bottomRight, [
+            Color.lerp(
+              const Color(0xFFC89B7B),
+              const Color(0xFFBD8A68),
+              growth,
+            )!,
+            const Color(0xFF8A5E45),
+          ]),
       )
       ..drawPath(
         body,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1 + growth * .8
-          ..color =
-              const Color(0xFF6E4733).withValues(alpha: .35 + growth * .4),
+          ..color = const Color(0xFF6E4733)
+              .withValues(alpha: .35 + growth * .4),
       )
       ..restore();
   }

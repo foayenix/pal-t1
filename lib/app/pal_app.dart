@@ -30,8 +30,9 @@ class _PalAppState extends ConsumerState<PalApp> {
 
   @override
   Widget build(BuildContext context) {
-    final appearance =
-        ref.watch(profileProvider.select((profile) => profile.appearance));
+    final appearance = ref.watch(
+      profileProvider.select((profile) => profile.appearance),
+    );
     return MaterialApp.router(
       title: 'Point and Lift',
       debugShowCheckedModeBanner: false,
@@ -48,11 +49,11 @@ class _PalAppState extends ConsumerState<PalApp> {
           // The camera plugin still draws with the old Material library.
           // ignore: deprecated_member_use
           MaterialUiCompatibilityBridge(
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: Theme.of(context).appBarTheme.systemOverlayStyle!,
-          child: _Fit(child: child!),
-        ),
-      ),
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+              child: _Fit(child: child!),
+            ),
+          ),
     );
   }
 }

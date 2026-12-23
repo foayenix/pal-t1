@@ -38,15 +38,15 @@ class Target {
   });
 
   factory Target.fromJson(Map<String, dynamic> json) => Target(
-        sets: json['sets'] as int,
-        repMin: json['repMin'] as int,
-        repMax: json['repMax'] as int,
-        aim: json['aim'] as int,
-        rest: json['rest'] as int,
-        weightKg: (json['weightKg'] as num?)?.toDouble(),
-        reason: TargetReason.values.byName(json['reason'] as String),
-        why: json['why'] as String,
-      );
+    sets: json['sets'] as int,
+    repMin: json['repMin'] as int,
+    repMax: json['repMax'] as int,
+    aim: json['aim'] as int,
+    rest: json['rest'] as int,
+    weightKg: (json['weightKg'] as num?)?.toDouble(),
+    reason: TargetReason.values.byName(json['reason'] as String),
+    why: json['why'] as String,
+  );
 
   final int sets;
   final int repMin;
@@ -62,15 +62,15 @@ class Target {
   final String why;
 
   Map<String, dynamic> toJson() => {
-        'sets': sets,
-        'repMin': repMin,
-        'repMax': repMax,
-        'aim': aim,
-        'rest': rest,
-        'weightKg': weightKg,
-        'reason': reason.name,
-        'why': why,
-      };
+    'sets': sets,
+    'repMin': repMin,
+    'repMax': repMax,
+    'aim': aim,
+    'rest': rest,
+    'weightKg': weightKg,
+    'reason': reason.name,
+    'why': why,
+  };
 }
 
 class LoggedSet {
@@ -95,28 +95,28 @@ class LoggedSet {
   bool get done => doneAt != null;
 
   LoggedSet withReps(int reps) => LoggedSet(
-        id: id,
-        reps: reps,
-        weightKg: weightKg,
-        warmup: warmup,
-        doneAt: doneAt,
-      );
+    id: id,
+    reps: reps,
+    weightKg: weightKg,
+    warmup: warmup,
+    doneAt: doneAt,
+  );
 
   LoggedSet withWeight(double? weightKg) => LoggedSet(
-        id: id,
-        reps: reps,
-        weightKg: weightKg,
-        warmup: warmup,
-        doneAt: doneAt,
-      );
+    id: id,
+    reps: reps,
+    weightKg: weightKg,
+    warmup: warmup,
+    doneAt: doneAt,
+  );
 
   LoggedSet withDoneAt(DateTime? doneAt) => LoggedSet(
-        id: id,
-        reps: reps,
-        weightKg: weightKg,
-        warmup: warmup,
-        doneAt: doneAt,
-      );
+    id: id,
+    reps: reps,
+    weightKg: weightKg,
+    warmup: warmup,
+    doneAt: doneAt,
+  );
 }
 
 class WorkoutExercise {
@@ -163,33 +163,34 @@ class Workout {
   final String? planDayId;
   final List<WorkoutExercise> exercises;
 
-  Duration get duration =>
-      (finishedAt ?? startedAt).difference(startedAt);
+  Duration get duration => (finishedAt ?? startedAt).difference(startedAt);
 
   /// The same workout with one set replaced.
   Workout withSet(LoggedSet changed) => Workout(
-        id: id,
-        name: name,
-        startedAt: startedAt,
-        finishedAt: finishedAt,
-        planDayId: planDayId,
-        exercises: [
-          for (final exercise in exercises)
-            WorkoutExercise(
-              id: exercise.id,
-              exerciseId: exercise.exerciseId,
-              target: exercise.target,
-              effort: exercise.effort,
-              sets: [
-                for (final set in exercise.sets)
-                  set.id == changed.id ? changed : set,
-              ],
-            ),
-        ],
-      );
+    id: id,
+    name: name,
+    startedAt: startedAt,
+    finishedAt: finishedAt,
+    planDayId: planDayId,
+    exercises: [
+      for (final exercise in exercises)
+        WorkoutExercise(
+          id: exercise.id,
+          exerciseId: exercise.exerciseId,
+          target: exercise.target,
+          effort: exercise.effort,
+          sets: [
+            for (final set in exercise.sets)
+              set.id == changed.id ? changed : set,
+          ],
+        ),
+    ],
+  );
 
   int get setsDone => exercises.fold(
-      0, (total, exercise) => total + exercise.workingSets.length);
+    0,
+    (total, exercise) => total + exercise.workingSets.length,
+  );
 }
 
 /// One finished session of a single exercise. Newest first when in a list.

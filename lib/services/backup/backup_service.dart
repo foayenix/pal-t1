@@ -36,15 +36,17 @@ class BackupService {
     final target = File(p.join(folder.path, 'pal-backup-$day.zip'));
     final encoder = ZipFileEncoder()..create(target.path);
     try {
-      encoder.addArchiveFile(ArchiveFile.string(
-        _dataFile,
-        jsonEncode({
-          'app': 'pal',
-          'format': _format,
-          'createdAt': now.toIso8601String(),
-          'tables': tables,
-        }),
-      ));
+      encoder.addArchiveFile(
+        ArchiveFile.string(
+          _dataFile,
+          jsonEncode({
+            'app': 'pal',
+            'format': _format,
+            'createdAt': now.toIso8601String(),
+            'tables': tables,
+          }),
+        ),
+      );
       for (final file in await _photos.files()) {
         // JPEGs do not get smaller, so store them as they are.
         await encoder.addFile(
@@ -106,8 +108,9 @@ class BackupService {
       }
       if ((data['format'] as int) > _format) {
         throw const BadBackup(
-            'This backup comes from a newer version of PAL. Update the app '
-            'first.');
+          'This backup comes from a newer version of PAL. Update the app '
+          'first.',
+        );
       }
       final tables = data['tables'] as Map<String, dynamic>;
       return {
@@ -134,7 +137,9 @@ class BackupService {
         }
         for (final table in userTables) {
           final columns = {
-            for (final column in await txn.rawQuery('PRAGMA table_info($table)'))
+            for (final column in await txn.rawQuery(
+              'PRAGMA table_info($table)',
+            ))
               column['name'] as String,
           };
           final batch = txn.batch();

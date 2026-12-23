@@ -28,7 +28,8 @@ class LiftsView extends ConsumerWidget {
         children: const [
           EmptyNote(
             title: 'No lifts yet',
-            text: 'After your first workout you see here how strong you are in '
+            text:
+                'After your first workout you see here how strong you are in '
                 'each exercise. After four, whether you are getting stronger.',
           ),
         ],
@@ -104,7 +105,8 @@ class _LiftRow extends StatelessWidget {
     final gained = lift.estimated || lift.values.length < 4
         ? 0
         : (lift.values.last - lift.values.first).round();
-    final plain = lift.exercise.load != LoadType.bodyweight &&
+    final plain =
+        lift.exercise.load != LoadType.bodyweight &&
         lift.exercise.load != LoadType.assisted;
     return InkWell(
       onTap: () => context.push('/exercise/${lift.exercise.id}'),
@@ -120,7 +122,7 @@ class _LiftRow extends StatelessWidget {
                   Text(
                     lift.estimated && plain
                         ? 'About ${unit.fromKg(lift.values.last).round()} '
-                            '${unit.label} once'
+                              '${unit.label} once'
                         : 'Last: ${setText(lift.exercise, lift.best, unit)}',
                     style: context.text.bodySmall,
                   ),
@@ -141,9 +143,13 @@ class _LiftRow extends StatelessWidget {
                 change != null
                     ? (change.abs() < .02 ? 'same' : changeText(change))
                     : gained == 0
-                        ? ''
-                        : '${gained > 0 ? '+' : ''}$gained '
-                            '${measure == Measure.reps ? 'reps' : measure == Measure.seconds ? 's' : 'min'}',
+                    ? ''
+                    : '${gained > 0 ? '+' : ''}$gained '
+                          '${measure == Measure.reps
+                              ? 'reps'
+                              : measure == Measure.seconds
+                              ? 's'
+                              : 'min'}',
                 textAlign: TextAlign.right,
                 style: context.text.column.copyWith(
                   color: (change ?? 0) >= .02 || gained > 0
@@ -172,12 +178,12 @@ class _Spark extends CustomPainter {
     // At least 10% from bottom to top, so small steps do not look like leaps.
     final high = max(values.reduce(max), low * 1.1);
     Offset at(int i) => Offset(
-          3 + (size.width - 6) * i / (values.length - 1),
-          size.height -
-              3 -
-              (size.height - 6) *
-                  (high == low ? 0 : (values[i] - low) / (high - low)),
-        );
+      3 + (size.width - 6) * i / (values.length - 1),
+      size.height -
+          3 -
+          (size.height - 6) *
+              (high == low ? 0 : (values[i] - low) / (high - low)),
+    );
     final path = Path()..moveTo(at(0).dx, at(0).dy);
     for (var i = 1; i < values.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);

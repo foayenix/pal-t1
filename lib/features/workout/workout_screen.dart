@@ -54,8 +54,9 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
 
   PageController _controller(Workout workout) {
     if (_pages != null) return _pages!;
-    var open = workout.exercises
-        .indexWhere((e) => e.exerciseId == widget.exerciseId);
+    var open = workout.exercises.indexWhere(
+      (e) => e.exerciseId == widget.exerciseId,
+    );
     if (open < 0) open = workout.exercises.indexWhere((e) => !e.finished);
     _page = open < 0 ? workout.exercises.length : open;
     return _pages = PageController(initialPage: _page);
@@ -63,11 +64,13 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
 
   void _goTo(int page) {
     if (!mounted) return;
-    unawaited(_pages!.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    ));
+    unawaited(
+      _pages!.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      ),
+    );
   }
 
   /// The next exercise with sets left, or the overview.
@@ -99,7 +102,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         !await confirm(
           context,
           title: 'Finish now?',
-          text: '${plural(open, 'set')} ${open == 1 ? 'is' : 'are'} not done. '
+          text:
+              '${plural(open, 'set')} ${open == 1 ? 'is' : 'are'} not done. '
               'PAL keeps the ones you did.',
           yes: 'Finish',
         )) {
@@ -167,8 +171,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             onSelected: (action) => action(),
             itemBuilder: (context) => [
               PopupMenuItem(value: _add, child: const Text('Add an exercise')),
-              if (current != null &&
-                  current.workingSets.isEmpty)
+              if (current != null && current.workingSets.isEmpty)
                 PopupMenuItem(
                   value: () =>
                       ref.read(activeWorkoutProvider.notifier).remove(current),
@@ -190,8 +193,10 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                     await _discard();
                   }
                 },
-                child: Text('Delete this workout',
-                    style: TextStyle(color: context.pal.danger)),
+                child: Text(
+                  'Delete this workout',
+                  style: TextStyle(color: context.pal.danger),
+                ),
               ),
             ],
           ),
@@ -238,10 +243,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const RestBar(),
-              _action(workout, current, library),
-            ],
+            children: [const RestBar(), _action(workout, current, library)],
           ),
         ),
       ),
@@ -273,7 +275,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
       return EffortPanel(logged: current, onNext: _goOn);
     }
     final after = workout.exercises.skip(_page + 1);
-    final following = after.where((e) => !e.finished).firstOrNull ??
+    final following =
+        after.where((e) => !e.finished).firstOrNull ??
         workout.exercises.where((e) => !e.finished).firstOrNull;
     return FilledButton(
       onPressed: _goOn,
@@ -302,8 +305,7 @@ class _ElapsedState extends ConsumerState<_Elapsed> {
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(
-        const Duration(seconds: 15), (_) => setState(() {}));
+    _tick = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
   }
 
   @override
@@ -314,9 +316,9 @@ class _ElapsedState extends ConsumerState<_Elapsed> {
 
   @override
   Widget build(BuildContext context) => Text(
-        duration(ref.read(servicesProvider).now().difference(widget.since)),
-        style: context.text.bodySmall,
-      );
+    duration(ref.read(servicesProvider).now().difference(widget.since)),
+    style: context.text.bodySmall,
+  );
 }
 
 /// One bar per exercise. Tap to jump.
@@ -336,37 +338,36 @@ class _Segments extends ConsumerWidget {
     final c = context.pal;
     final library = ref.watch(libraryProvider);
     Widget bar(int index, double done, String label) => Expanded(
-          child: Semantics(
-            button: true,
-            selected: index == page,
-            label: label,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onTap(index),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 2.5, vertical: 11),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: SizedBox(
-                    height: 6,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ColoredBox(color: index == page ? c.faint : c.line),
-                        FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: done,
-                          child: ColoredBox(color: done == 1 ? c.good : c.accent),
-                        ),
-                      ],
+      child: Semantics(
+        button: true,
+        selected: index == page,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onTap(index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 11),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: SizedBox(
+                height: 6,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(color: index == page ? c.faint : c.line),
+                    FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: done,
+                      child: ColoredBox(color: done == 1 ? c.good : c.accent),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-        );
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: pagePadding - 2.5),
       child: Row(
@@ -377,7 +378,7 @@ class _Segments extends ConsumerWidget {
               exercise.sets.isEmpty
                   ? 0
                   : exercise.sets.where((set) => set.done).length /
-                      exercise.sets.length,
+                        exercise.sets.length,
               library.exercise(exercise.exerciseId)?.name ?? '',
             ),
           SizedBox(

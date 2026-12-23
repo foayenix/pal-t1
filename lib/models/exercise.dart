@@ -67,8 +67,7 @@ enum LoadType {
   /// What the number next to an exercise means, such as "each hand".
   final String hint;
 
-  static LoadType byId(String id) =>
-      values.firstWhere((type) => type.id == id);
+  static LoadType byId(String id) => values.firstWhere((type) => type.id == id);
 
   /// True when the exercise can be done with nothing added.
   bool get weightOptional => this == bodyweight || this == band;
@@ -100,8 +99,8 @@ class Exercise {
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
     List<Muscle> muscles(String key) => [
-          for (final id in json[key] as List) Muscle.byId(id as String)!,
-        ];
+      for (final id in json[key] as List) Muscle.byId(id as String)!,
+    ];
     return Exercise(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -174,8 +173,8 @@ class Exercise {
   Iterable<Muscle> get muscles => primary.followedBy(secondary);
 
   Set<MuscleGroup> get primaryGroups => {
-        for (final muscle in primary) muscle.group,
-      };
+    for (final muscle in primary) muscle.group,
+  };
 
   bool canDoWith(Set<String> equipment) =>
       needs.every((options) => options.any(equipment.contains));
@@ -184,8 +183,8 @@ class Exercise {
       needs.any((options) => options.contains(equipmentId));
 
   bool matches(String query) => matchesWords(query, [
-        name,
-        ...aka,
-        for (final muscle in primary) ...[muscle.label, muscle.group.label],
-      ]);
+    name,
+    ...aka,
+    for (final muscle in primary) ...[muscle.label, muscle.group.label],
+  ]);
 }

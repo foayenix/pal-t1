@@ -34,8 +34,7 @@ Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
         bytes,
         cacheWidth: 480,
         fit: BoxFit.cover,
-        errorBuilder: (context, _, _) =>
-            ColoredBox(color: context.pal.control),
+        errorBuilder: (context, _, _) => ColoredBox(color: context.pal.control),
       ),
       pose: pose,
       date: dateTaken(bytes) ?? now,
@@ -59,7 +58,7 @@ Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
     context,
     unreadable == 0
         ? '${plural(added, 'photo')} added. The originals stay in your photo '
-            'library.'
+              'library.'
         : '${plural(unreadable, 'photo')} could not be read.',
   );
 }
@@ -74,19 +73,18 @@ Future<PhotoDetails?> askPhotoDetails(
   required DateTime now,
   required String yes,
   String? no,
-}) =>
-    showPalSheet<PhotoDetails>(
-      context,
-      title: title,
-      builder: (context) => _DetailsForm(
-        picture: picture,
-        pose: pose,
-        date: date,
-        now: now,
-        yes: yes,
-        no: no,
-      ),
-    );
+}) => showPalSheet<PhotoDetails>(
+  context,
+  title: title,
+  builder: (context) => _DetailsForm(
+    picture: picture,
+    pose: pose,
+    date: date,
+    now: now,
+    yes: yes,
+    no: no,
+  ),
+);
 
 class _DetailsForm extends StatefulWidget {
   const _DetailsForm({
@@ -111,8 +109,9 @@ class _DetailsForm extends StatefulWidget {
 
 class _DetailsFormState extends State<_DetailsForm> {
   late Pose _pose = widget.pose;
-  late DateTime _date =
-      widget.date.isAfter(widget.now) ? widget.now : widget.date;
+  late DateTime _date = widget.date.isAfter(widget.now)
+      ? widget.now
+      : widget.date;
 
   Future<void> _pickDate() async {
     final day = await showDatePicker(
@@ -123,49 +122,56 @@ class _DetailsFormState extends State<_DetailsForm> {
       helpText: 'When was it taken?',
     );
     if (day == null) return;
-    setState(() => _date =
-        DateTime(day.year, day.month, day.day, _date.hour, _date.minute));
+    setState(
+      () => _date = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        _date.hour,
+        _date.minute,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: SizedBox(
-              height: 240,
-              child: AspectRatio(
-                aspectRatio: photoShape,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: widget.picture,
-                ),
-              ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Center(
+        child: SizedBox(
+          height: 240,
+          child: AspectRatio(
+            aspectRatio: photoShape,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: widget.picture,
             ),
           ),
-          const SizedBox(height: 18),
-          Segmented(
-            values: Pose.values,
-            selected: _pose,
-            label: (pose) => pose.label,
-            onChanged: (pose) => setState(() => _pose = pose),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.calendar_today_outlined, size: 20),
-            label: Text(shortDate(_date)),
-          ),
-          const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, (pose: _pose, date: _date)),
-            child: Text(widget.yes),
-          ),
-          if (widget.no != null)
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(widget.no!),
-            ),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(height: 18),
+      Segmented(
+        values: Pose.values,
+        selected: _pose,
+        label: (pose) => pose.label,
+        onChanged: (pose) => setState(() => _pose = pose),
+      ),
+      const SizedBox(height: 10),
+      ElevatedButton.icon(
+        onPressed: _pickDate,
+        icon: const Icon(Icons.calendar_today_outlined, size: 20),
+        label: Text(shortDate(_date)),
+      ),
+      const SizedBox(height: 18),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, (pose: _pose, date: _date)),
+        child: Text(widget.yes),
+      ),
+      if (widget.no != null)
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.no!),
+        ),
+    ],
+  );
 }

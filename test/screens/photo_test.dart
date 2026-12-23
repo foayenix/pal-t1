@@ -10,7 +10,8 @@ void main() {
 
   inEveryLook('one photo', (tester, look) async {
     final services = await tester.openPal(
-        () => demo(now: now, photoMonths: 3, profile: look.person));
+      () => demo(now: now, photoMonths: 3, profile: look.person),
+    );
     await tester.tap(find.text('Progress'));
     await tester.work(8);
     final photos = (await tester.runAsync(services.progress.photos))!;
@@ -29,14 +30,19 @@ void main() {
     await tester.shot('photo_delete');
     await tester.tap(find.text('Delete').last);
     await tester.work();
-    expect(await tester.runAsync(services.progress.photos),
-        hasLength(photos.length - 1));
+    expect(
+      await tester.runAsync(services.progress.photos),
+      hasLength(photos.length - 1),
+    );
   });
 
   inEveryLook('photos that did not come along', (tester, look) async {
     final services = await tester.openPal(() async {
-      final services =
-          await demo(now: now, photoMonths: 3, profile: look.person);
+      final services = await demo(
+        now: now,
+        photoMonths: 3,
+        profile: look.person,
+      );
       // What a new Android phone holds after Google's own restore.
       await services.photos.folder.delete(recursive: true);
       return services;

@@ -31,12 +31,21 @@ Workout _workout(int day, Map<String, List<(double?, int)>> exercises) =>
 void main() {
   test('groups sessions by exercise, the last one done first', () {
     final lifts = liftProgress([
-      _workout(8, {'barbell_curl': [(25, 8)]}),
-      _workout(5, {'barbell_bench_press': [(60, 8)]}),
-      _workout(1, {'barbell_curl': [(20, 8)], 'something_removed': [(1, 1)]}),
+      _workout(8, {
+        'barbell_curl': [(25, 8)],
+      }),
+      _workout(5, {
+        'barbell_bench_press': [(60, 8)],
+      }),
+      _workout(1, {
+        'barbell_curl': [(20, 8)],
+        'something_removed': [(1, 1)],
+      }),
     ], library);
-    expect(lifts.map((lift) => lift.exercise.id),
-        ['barbell_curl', 'barbell_bench_press']);
+    expect(lifts.map((lift) => lift.exercise.id), [
+      'barbell_curl',
+      'barbell_bench_press',
+    ]);
     final curl = lifts.first;
     expect(curl.sessions.map((session) => session.workoutId), [8, 1]);
     expect(curl.estimated, isTrue);
@@ -45,12 +54,24 @@ void main() {
   });
 
   test('counts reps until weight is added, then estimates', () {
-    List<LiftProgress> after(double? kg) => liftProgress([
-          _workout(9, {'pull_up': [(kg, 6), (null, 9)]}),
-          _workout(6, {'pull_up': [(null, 10)]}),
-          _workout(3, {'pull_up': [(null, 8)]}),
-          _workout(1, {'pull_up': [(null, 7)]}),
-        ], library, bodyKg: 80);
+    List<LiftProgress> after(double? kg) => liftProgress(
+      [
+        _workout(9, {
+          'pull_up': [(kg, 6), (null, 9)],
+        }),
+        _workout(6, {
+          'pull_up': [(null, 10)],
+        }),
+        _workout(3, {
+          'pull_up': [(null, 8)],
+        }),
+        _workout(1, {
+          'pull_up': [(null, 7)],
+        }),
+      ],
+      library,
+      bodyKg: 80,
+    );
     final plain = after(null).single;
     expect(plain.estimated, isFalse);
     expect(plain.values, [7, 8, 10, 9]);
@@ -65,8 +86,12 @@ void main() {
 
   test('time gets compared as time', () {
     final plank = liftProgress([
-      _workout(2, {'plank': [(null, 45), (null, 60)]}),
-      _workout(1, {'plank': [(null, 30)]}),
+      _workout(2, {
+        'plank': [(null, 45), (null, 60)],
+      }),
+      _workout(1, {
+        'plank': [(null, 30)],
+      }),
     ], library).single;
     expect(plank.estimated, isFalse);
     expect(plank.values, [30, 60]);

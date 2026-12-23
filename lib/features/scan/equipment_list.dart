@@ -76,26 +76,26 @@ class _EquipmentListState extends ConsumerState<EquipmentList> {
   }
 
   Widget _row(Equipment equipment) => InkWell(
-        onTap: () => widget.onPick(equipment),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(equipment.name, style: context.text.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(equipment.looks, style: context.text.bodySmall),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: context.pal.faint),
-            ],
+    onTap: () => widget.onPick(equipment),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(equipment.name, style: context.text.titleMedium),
+                const SizedBox(height: 2),
+                Text(equipment.looks, style: context.text.bodySmall),
+              ],
+            ),
           ),
-        ),
-      );
+          Icon(Icons.chevron_right, color: context.pal.faint),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Opens the list as a page of its own and returns what was picked.

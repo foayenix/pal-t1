@@ -17,7 +17,11 @@ import 'package:sqflite/sqflite.dart';
 
 import '../helpers.dart';
 
-Uint8List _picture({int width = 300, int height = 400, void Function(img.Image)? edit}) {
+Uint8List _picture({
+  int width = 300,
+  int height = 400,
+  void Function(img.Image)? edit,
+}) {
   final image = img.Image(width: width, height: height);
   img.fill(image, color: img.ColorRgb8(200, 90, 40));
   edit?.call(image);
@@ -92,8 +96,8 @@ void main() {
 
   group('backup', () {
     Future<void> fill() async {
-      await SettingsRepository(db).saveProfile(
-          const Profile(onboarded: true, unit: WeightUnit.lb));
+      await SettingsRepository(db)
+          .saveProfile(const Profile(onboarded: true, unit: WeightUnit.lb));
       final file = await store.add(_picture(), pose: Pose.side);
       await ProgressRepository(db)
           .addPhoto(takenAt: now, pose: Pose.side, file: file);
@@ -114,12 +118,16 @@ void main() {
       final otherDb = await openTestDatabase();
       final otherStore = PhotoStore(Directory(p.join(folder.path, 'other')));
       await BackupService(otherDb, otherStore).restore(file);
-      expect((await SettingsRepository(otherDb).loadProfile()).unit,
-          WeightUnit.lb);
+      expect(
+        (await SettingsRepository(otherDb).loadProfile()).unit,
+        WeightUnit.lb,
+      );
       final photo = (await ProgressRepository(otherDb).photos()).single;
       expect(photo.pose, Pose.side);
-      expect(await otherStore.file(photo.file).readAsBytes(),
-          await store.file(photo.file).readAsBytes());
+      expect(
+        await otherStore.file(photo.file).readAsBytes(),
+        await store.file(photo.file).readAsBytes(),
+      );
       expect(await otherStore.small(photo.file).exists(), isTrue);
       final workout = (await WorkoutRepository(otherDb).active())!;
       expect(workout.exercises.single.sets, hasLength(3));
@@ -147,7 +155,9 @@ void main() {
       Future<File> zip(String name, Object data) async {
         final file = File(p.join(folder.path, name));
         final encoder = ZipFileEncoder()..create(file.path);
-        encoder.addArchiveFile(ArchiveFile.string('pal.json', jsonEncode(data)));
+        encoder.addArchiveFile(
+          ArchiveFile.string('pal.json', jsonEncode(data)),
+        );
         await encoder.close();
         return file;
       }
@@ -162,13 +172,21 @@ void main() {
           'tables': {
             // A set that belongs to no exercise.
             'sets': [
-              {'id': 1, 'workout_exercise_id': 7, 'position': 0, 'reps': 5, 'warmup': 0},
+              {
+                'id': 1,
+                'workout_exercise_id': 7,
+                'position': 0,
+                'reps': 5,
+                'warmup': 0,
+              },
             ],
           },
         },
       ]) {
         await expectLater(
-            backup.restore(await zip('bad.zip', data)), throwsA(isA<BadBackup>()));
+          backup.restore(await zip('bad.zip', data)),
+          throwsA(isA<BadBackup>()),
+        );
       }
       expect(await ProgressRepository(db).photos(), hasLength(1));
       expect((await store.files()).length, before.length);
@@ -178,8 +196,16 @@ void main() {
       final file = File(p.join(folder.path, 'evil.zip'));
       final encoder = ZipFileEncoder()..create(file.path);
       encoder
-        ..addArchiveFile(ArchiveFile.string('pal.json',
-            jsonEncode({'app': 'pal', 'format': 1, 'tables': <String, Object>{}})))
+        ..addArchiveFile(
+          ArchiveFile.string(
+            'pal.json',
+            jsonEncode({
+              'app': 'pal',
+              'format': 1,
+              'tables': <String, Object>{},
+            }),
+          ),
+        )
         ..addArchiveFile(ArchiveFile.string('photos/../../escaped.jpg', 'x'))
         ..addArchiveFile(ArchiveFile.string('photos/run.sh', 'x'))
         ..addArchiveFile(ArchiveFile.string('../1_front.jpg', 'x'));

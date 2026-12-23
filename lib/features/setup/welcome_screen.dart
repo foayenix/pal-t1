@@ -25,11 +25,7 @@ class WelcomeScreen extends ConsumerWidget {
                 children: [
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: PalMark(
-                      size: 116,
-                      corners: c.ink,
-                      plate: c.accent,
-                    ),
+                    child: PalMark(size: 116, corners: c.ink, plate: c.accent),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

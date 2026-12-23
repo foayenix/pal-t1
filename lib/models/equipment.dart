@@ -27,16 +27,16 @@ class Equipment {
   });
 
   factory Equipment.fromJson(Map<String, dynamic> json) => Equipment(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        aka: List<String>.from(json['aka'] as List? ?? const []),
-        kind: EquipmentKind.values.byName(json['kind'] as String),
-        home: json['home'] as bool? ?? false,
-        covers: List<String>.from(json['covers'] as List? ?? const []),
-        looks: json['looks'] as String,
-        setup: List<String>.from(json['setup'] as List),
-        safety: json['safety'] as String,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    aka: List<String>.from(json['aka'] as List? ?? const []),
+    kind: EquipmentKind.values.byName(json['kind'] as String),
+    home: json['home'] as bool? ?? false,
+    covers: List<String>.from(json['covers'] as List? ?? const []),
+    looks: json['looks'] as String,
+    setup: List<String>.from(json['setup'] as List),
+    safety: json['safety'] as String,
+  );
 
   final String id;
   final String name;

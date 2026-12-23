@@ -33,14 +33,16 @@ class ExercisePage extends ConsumerWidget {
     final warmUp = top?.weightKg == null || logged.sets.any((set) => set.warmup)
         ? const <({double? weightKg, int reps})>[]
         : ref.watch(trainerProvider).warmUp(exercise, top!.weightKg!);
-    final canWarmUp = warmUp.isNotEmpty &&
+    final canWarmUp =
+        warmUp.isNotEmpty &&
         logged.workingSets.isEmpty &&
         exercise.compound &&
         exercise.measure == Measure.reps &&
         exercise.load != LoadType.assisted &&
         exercise.load != LoadType.bodyweight;
-    final undone =
-        logged.sets.where((set) => !set.done && !set.warmup).toList();
+    final undone = logged.sets
+        .where((set) => !set.done && !set.warmup)
+        .toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(pagePadding, 10, pagePadding, 24),
@@ -86,9 +88,11 @@ class ExercisePage extends ConsumerWidget {
               label: 'Swap',
               // Finished sets belong to this exercise.
               onTap: logged.sets.any((set) => set.done)
-                  ? () => showNote(context,
+                  ? () => showNote(
+                      context,
                       'You already did sets here. Add another exercise from '
-                      'the overview instead.')
+                      'the overview instead.',
+                    )
                   : () => _swap(context, ref, exercise),
             ),
             _Tool(
@@ -119,8 +123,10 @@ class ExercisePage extends ConsumerWidget {
               if (canWarmUp)
                 TextButton.icon(
                   onPressed: () => log.addWarmup(logged, warmUp),
-                  icon: const Icon(Icons.local_fire_department_outlined,
-                      size: 20),
+                  icon: const Icon(
+                    Icons.local_fire_department_outlined,
+                    size: 20,
+                  ),
                   label: const Text('Add warm-up'),
                 ),
             ],
@@ -163,15 +169,15 @@ class _Tool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ElevatedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 20),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(48, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          textStyle: context.text.labelMedium,
-        ),
-      );
+    onPressed: onTap,
+    icon: Icon(icon, size: 20),
+    label: Text(label),
+    style: ElevatedButton.styleFrom(
+      minimumSize: const Size(48, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      textStyle: context.text.labelMedium,
+    ),
+  );
 }
 
 class _SetTable extends ConsumerWidget {
@@ -204,10 +210,10 @@ class _SetTable extends ConsumerWidget {
                     exercise.load == LoadType.assisted
                         ? '${unit.label} of help'
                         : exercise.load == LoadType.bodyweight
-                            ? '${unit.label} added'
-                            : exercise.load == LoadType.dumbbell
-                                ? '${unit.label} each'
-                                : unit.label,
+                        ? '${unit.label} added'
+                        : exercise.load == LoadType.dumbbell
+                        ? '${unit.label} each'
+                        : unit.label,
                     textAlign: TextAlign.center,
                     style: head,
                   ),
@@ -263,21 +269,21 @@ class _SetRow extends ConsumerWidget {
     );
     final missing = needsWeight(exercise, set);
     Widget cell(String text, String hint, VoidCallback onTap) => Expanded(
-          child: Semantics(
-            button: true,
-            label: hint,
-            excludeSemantics: true,
-            onTap: onTap,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(10),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
-                child: Center(child: Text(text, style: style)),
-              ),
-            ),
+      child: Semantics(
+        button: true,
+        label: hint,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Center(child: Text(text, style: style)),
           ),
-        );
+        ),
+      ),
+    );
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.only(left: 12),
@@ -304,8 +310,8 @@ class _SetRow extends ConsumerWidget {
               missing
                   ? '?'
                   : set.weightKg == null
-                      ? '0'
-                      : weightNumber(set.weightKg!, unit),
+                  ? '0'
+                  : weightNumber(set.weightKg!, unit),
               missing
                   ? 'Choose a weight'
                   : 'Weight ${weight(set.weightKg ?? 0, unit)}',

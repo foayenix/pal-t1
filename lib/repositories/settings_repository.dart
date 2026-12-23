@@ -43,9 +43,8 @@ class SettingsRepository {
     return rows.isEmpty ? null : rows.first['value'] as String;
   }
 
-  Future<void> _write(String key, String value) => _db.insert(
-        'kv',
-        {'key': key, 'value': value},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+  Future<void> _write(String key, String value) => _db.insert('kv', {
+    'key': key,
+    'value': value,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 }

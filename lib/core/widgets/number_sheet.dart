@@ -19,20 +19,19 @@ Future<double?> showNumberSheet(
   double min = 0,
   double max = 999,
   bool decimals = true,
-}) =>
-    showPalSheet<double>(
-      context,
-      title: title,
-      builder: (context) => _NumberForm(
-        value: value,
-        step: step,
-        unit: unit,
-        note: note,
-        min: min,
-        max: max,
-        decimals: decimals,
-      ),
-    );
+}) => showPalSheet<double>(
+  context,
+  title: title,
+  builder: (context) => _NumberForm(
+    value: value,
+    step: step,
+    unit: unit,
+    note: note,
+    min: min,
+    max: max,
+    decimals: decimals,
+  ),
+);
 
 class _NumberForm extends StatefulWidget {
   const _NumberForm({
@@ -96,71 +95,67 @@ class _NumberFormState extends State<_NumberForm> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              _StepButton(
-                icon: Icons.remove,
-                label: 'Less',
-                onStep: () => _add(-1),
-              ),
-              Expanded(
-                child: TextField(
-                  controller: _text,
-                  textAlign: TextAlign.center,
-                  style: context.text.displayLarge,
-                  keyboardType: TextInputType.numberWithOptions(
-                    decimal: widget.decimals,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(widget.decimals ? '[0-9.,]' : '[0-9]'),
-                    ),
-                    LengthLimitingTextInputFormatter(6),
-                  ],
-                  onTap: () => _text.selection = TextSelection(
-                    baseOffset: 0,
-                    extentOffset: _text.text.length,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _save(),
-                  decoration: const InputDecoration(
-                    filled: false,
-                    border: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-              ),
-              _StepButton(
-                icon: Icons.add,
-                label: 'More',
-                onStep: () => _add(1),
-              ),
-            ],
+          _StepButton(
+            icon: Icons.remove,
+            label: 'Less',
+            onStep: () => _add(-1),
           ),
-          Text(
-            widget.unit,
+          Expanded(
+            child: TextField(
+              controller: _text,
+              textAlign: TextAlign.center,
+              style: context.text.displayLarge,
+              keyboardType: TextInputType.numberWithOptions(
+                decimal: widget.decimals,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(
+                  RegExp(widget.decimals ? '[0-9.,]' : '[0-9]'),
+                ),
+                LengthLimitingTextInputFormatter(6),
+              ],
+              onTap: () => _text.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: _text.text.length,
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _save(),
+              decoration: const InputDecoration(
+                filled: false,
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          _StepButton(icon: Icons.add, label: 'More', onStep: () => _add(1)),
+        ],
+      ),
+      Text(
+        widget.unit,
+        textAlign: TextAlign.center,
+        style: context.text.bodySmall,
+      ),
+      if (widget.note != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(
+            widget.note!,
             textAlign: TextAlign.center,
             style: context.text.bodySmall,
           ),
-          if (widget.note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                widget.note!,
-                textAlign: TextAlign.center,
-                style: context.text.bodySmall,
-              ),
-            ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _value == null ? null : _save,
-            child: const Text('Save'),
-          ),
-        ],
-      );
+        ),
+      const SizedBox(height: 20),
+      FilledButton(
+        onPressed: _value == null ? null : _save,
+        child: const Text('Save'),
+      ),
+    ],
+  );
 }
 
 /// Repeats while it is held down.
@@ -195,27 +190,27 @@ class _StepButtonState extends State<_StepButton> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: widget.label,
-        excludeSemantics: true,
+    button: true,
+    label: widget.label,
+    excludeSemantics: true,
+    onTap: widget.onStep,
+    child: Material(
+      color: context.pal.control,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: widget.onStep,
-        child: Material(
-          color: context.pal.control,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onStep,
-            onLongPress: () => _repeat = Timer.periodic(
-              const Duration(milliseconds: 110),
-              (_) => widget.onStep(),
-            ),
-            onLongPressUp: _stop,
-            onTapCancel: _stop,
-            child: SizedBox.square(
-              dimension: 68,
-              child: Icon(widget.icon, size: 32),
-            ),
-          ),
+        onLongPress: () => _repeat = Timer.periodic(
+          const Duration(milliseconds: 110),
+          (_) => widget.onStep(),
         ),
-      );
+        onLongPressUp: _stop,
+        onTapCancel: _stop,
+        child: SizedBox.square(
+          dimension: 68,
+          child: Icon(widget.icon, size: 32),
+        ),
+      ),
+    ),
+  );
 }

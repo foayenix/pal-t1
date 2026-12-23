@@ -19,14 +19,14 @@ class PrivacyScreen extends ConsumerWidget {
     final onboarded = ref.watch(profileProvider.select((p) => p.onboarded));
 
     Widget permission(PhotoUse use, String title, String detail) => SwitchRow(
-          title: title,
-          detail: detail,
-          value: ref.watch(photoConsentProvider(use)),
-          // Agreeing always goes past the explanation. Taking it back does not.
-          onChanged: (on) => on
-              ? askPhotoConsent(context, ref, use, agreeLabel: 'I agree')
-              : setPhotoConsent(ref, use, on: false),
-        );
+      title: title,
+      detail: detail,
+      value: ref.watch(photoConsentProvider(use)),
+      // Agreeing always goes past the explanation. Taking it back does not.
+      onChanged: (on) => on
+          ? askPhotoConsent(context, ref, use, agreeLabel: 'I agree')
+          : setPhotoConsent(ref, use, on: false),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy')),

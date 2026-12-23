@@ -106,9 +106,7 @@ class _PlatePainter extends CustomPainter {
       ..drawRRect(box(0, collar, 7, 2), steel)
       ..drawRRect(box(collar, 8, 24, 2), steel);
     var x = collar + 11;
-    final edges = [
-      for (final plate in plates) _look(plate, unit),
-    ];
+    final edges = [for (final plate in plates) _look(plate, unit)];
     final used = edges.fold(0.0, (sum, look) => sum + look.$4 + 2);
     // Very heavy loads: draw the plates a little thinner.
     final room = size.width - x - 34;

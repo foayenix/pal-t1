@@ -34,9 +34,9 @@ class _PalShellState extends ConsumerState<PalShell> {
   }
 
   void _open(int index) => widget.shell.goBranch(
-        index,
-        initialLocation: index == widget.shell.currentIndex,
-      );
+    index,
+    initialLocation: index == widget.shell.currentIndex,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +65,15 @@ class _PalShellState extends ConsumerState<PalShell> {
             child: Row(
               children: [
                 tab(0, Icons.fitness_center, Icons.fitness_center, 'Today'),
-                tab(1, Icons.calendar_view_week_outlined,
-                    Icons.calendar_view_week, 'Plan'),
-                Expanded(child: _ScanButton(onTap: () => context.push('/scan'))),
+                tab(
+                  1,
+                  Icons.calendar_view_week_outlined,
+                  Icons.calendar_view_week,
+                  'Plan',
+                ),
+                Expanded(
+                  child: _ScanButton(onTap: () => context.push('/scan')),
+                ),
                 tab(2, Icons.insights, Icons.insights, 'Progress'),
                 tab(3, Icons.person_outline, Icons.person, 'You'),
               ],
@@ -146,11 +152,7 @@ class _ScanButton extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: PalMark(
-                size: 32,
-                corners: c.onAccent,
-                plate: c.onAccent,
-              ),
+              child: PalMark(size: 32, corners: c.onAccent, plate: c.onAccent),
             ),
           ),
         ),

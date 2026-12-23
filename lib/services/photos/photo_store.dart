@@ -14,7 +14,11 @@ class UnreadablePhoto implements Exception {
 
 /// Turns a picture upright, makes it smaller and drops everything else in the
 /// file, such as the place it was taken.
-Uint8List shrinkPhoto(Uint8List bytes, {required int longest, int quality = 85}) {
+Uint8List shrinkPhoto(
+  Uint8List bytes, {
+  required int longest,
+  int quality = 85,
+}) {
   img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
@@ -41,8 +45,7 @@ Uint8List shrinkPhoto(Uint8List bytes, {required int longest, int quality = 85})
 }
 
 /// A copy small enough to send for recognition, made off the main thread.
-Future<Uint8List> photoForUpload(Uint8List bytes) =>
-    compute(_forUpload, bytes);
+Future<Uint8List> photoForUpload(Uint8List bytes) => compute(_forUpload, bytes);
 
 Uint8List _forUpload(Uint8List bytes) =>
     shrinkPhoto(bytes, longest: 1024, quality: 80);
@@ -99,10 +102,7 @@ class PhotoStore {
   /// Deletes every file that does not belong to a photo in [names].
   Future<void> keepOnly(Set<String> names) async {
     final keep = {
-      for (final name in names) ...[
-        name,
-        p.basename(small(name).path),
-      ],
+      for (final name in names) ...[name, p.basename(small(name).path)],
     };
     for (final file in await files()) {
       if (!keep.contains(p.basename(file.path))) await file.delete();

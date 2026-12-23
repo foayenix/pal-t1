@@ -48,8 +48,8 @@ class WeekStrip extends StatelessWidget {
     final state = done
         ? 'done'
         : planned
-            ? 'training day'
-            : 'rest day';
+        ? 'training day'
+        : 'rest day';
     return Semantics(
       label: '${weekdayName(day.weekday)}, $state${isToday ? ', today' : ''}',
       excludeSemantics: true,
@@ -71,8 +71,8 @@ class WeekStrip extends StatelessWidget {
               color: done
                   ? c.good
                   : planned
-                      ? (isToday ? c.accentWash : c.surface)
-                      : null,
+                  ? (isToday ? c.accentWash : c.surface)
+                  : null,
               border: done || !planned
                   ? null
                   : Border.all(
@@ -83,17 +83,17 @@ class WeekStrip extends StatelessWidget {
             child: done
                 ? Icon(Icons.check, size: 19, color: c.background)
                 : planned
-                    ? null
-                    : Center(
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isToday ? c.ink : c.faint,
-                          ),
-                        ),
+                ? null
+                : Center(
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isToday ? c.ink : c.faint,
                       ),
+                    ),
+                  ),
           ),
         ],
       ),

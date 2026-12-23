@@ -44,7 +44,10 @@ class ExerciseRow extends StatelessWidget {
               width: 28,
               child: Text(
                 '$number',
-                style: context.text.column.copyWith(color: c.soft, height: 1.15),
+                style: context.text.column.copyWith(
+                  color: c.soft,
+                  height: 1.15,
+                ),
               ),
             ),
             Expanded(

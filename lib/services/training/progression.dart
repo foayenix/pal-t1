@@ -47,7 +47,9 @@ class Progression {
     final last = _Work.of(sessions.first, exercise);
     final step = profile.unit.toKg(profile.stepFor(exercise.load));
     final days = daysBetween(sessions.first.date, now);
-    if (days > _comebackDays) return _comeback(exercise, item, last, step, days);
+    if (days > _comebackDays) {
+      return _comeback(exercise, item, last, step, days);
+    }
 
     if (exercise.load == LoadType.assisted) {
       return _assisted(exercise, item, sessions, last, step, harder);
@@ -59,12 +61,17 @@ class Progression {
   }
 
   Target _first(Exercise exercise, PlanItem item) {
-    final goal = '${range(item.repMin, item.repMax)} '
+    final goal =
+        '${range(item.repMin, item.repMax)} '
         '${measureWord(exercise.measure)}';
     final why = switch (exercise) {
       Exercise(isCardio: true) =>
         'First time here. Keep a pace where you can still talk.',
-      Exercise(measure: Measure.seconds, usesWeight: true, load: LoadType.dumbbell) =>
+      Exercise(
+        measure: Measure.seconds,
+        usesWeight: true,
+        load: LoadType.dumbbell,
+      ) =>
         'First time here. Pick a weight you can carry for $goal without '
             'losing your grip.',
       Exercise(measure: Measure.seconds) =>
@@ -76,8 +83,9 @@ class Progression {
             'then change it until $goal feel hard.',
       Exercise(load: LoadType.bodyweight) =>
         'First time here. Stop each set with about 2 good reps left.',
-      _ => 'First time here, so PAL has no number for you yet. Start light and '
-          'add weight each set until $goal feel hard with 2 reps left.',
+      _ =>
+        'First time here, so PAL has no number for you yet. Start light and '
+            'add weight each set until $goal feel hard with 2 reps left.',
     };
     return _target(item, why: why, reason: TargetReason.first);
   }
@@ -90,7 +98,7 @@ class Progression {
       aim: aim,
       why: minutes >= item.repMax
           ? 'You did $minutes minutes last time. Add resistance or incline '
-              'instead of time.'
+                'instead of time.'
           : 'You did ${plural(minutes, 'minute')} last time. Add one more.',
       reason: TargetReason.addReps,
     );
@@ -110,7 +118,8 @@ class Progression {
       return _target(
         item,
         aim: max(1, (last.lowest * (1 - percent / 100)).floor()),
-        why: '$away. Start a little below your last set of ${last.lowest} and '
+        why:
+            '$away. Start a little below your last set of ${last.lowest} and '
             'build back up.',
         reason: TargetReason.comeback,
       );
@@ -124,7 +133,7 @@ class Progression {
       why: assisted
           ? '$away, so this starts with a little more help.'
           : '$away, so this starts $percent% lighter. Add weight again as soon '
-              'as every set reaches ${item.repMax}.',
+                'as every set reaches ${item.repMax}.',
       reason: TargetReason.comeback,
     );
   }
@@ -147,14 +156,16 @@ class Progression {
         : item.repMax;
     final reps = last.reps.join(', ');
     final now = weight(kg, profile.unit);
-    final previous =
-        sessions.length > 1 ? _Work.of(sessions[1], exercise) : null;
+    final previous = sessions.length > 1
+        ? _Work.of(sessions[1], exercise)
+        : null;
     final allSets = last.reps.length >= last.planned;
     final easy = last.effort == Effort.easy;
     final hard = last.effort == Effort.hard;
 
     if (allSets && last.lowest >= top) {
-      final heldBefore = previous != null &&
+      final heldBefore =
+          previous != null &&
           _same(previous.weightKg, kg) &&
           previous.lowest >= top;
       if (hard && !heldBefore) {
@@ -163,7 +174,8 @@ class Progression {
           max: top,
           aim: top,
           weightKg: kg,
-          why: 'You got every rep at $now, but it took everything. Do it once '
+          why:
+              'You got every rep at $now, but it took everything. Do it once '
               'more before adding weight.',
           reason: TargetReason.repeat,
         );
@@ -173,7 +185,8 @@ class Progression {
       return _target(
         item,
         weightKg: next,
-        why: '${easy ? 'Every set reached $top and felt easy' : 'Every set reached $top'}'
+        why:
+            '${easy ? 'Every set reached $top and felt easy' : 'Every set reached $top'}'
             ' at $now. Up to ${weight(next, profile.unit)}, back to '
             '${item.repMin} $word or more.',
         reason: TargetReason.addWeight,
@@ -185,14 +198,16 @@ class Progression {
       return _target(
         item,
         weightKg: next,
-        why: '$now felt easy at $reps $word. Up to '
+        why:
+            '$now felt easy at $reps $word. Up to '
             '${weight(next, profile.unit)}.',
         reason: TargetReason.addWeight,
       );
     }
 
     if (last.lowest < item.repMin) {
-      final missedBefore = previous != null &&
+      final missedBefore =
+          previous != null &&
           previous.weightKg <= kg + .01 &&
           previous.lowest < item.repMin;
       final farOff = last.reps.first < item.repMin * .7;
@@ -203,16 +218,17 @@ class Progression {
           weightKg: next,
           why: farOff
               ? 'You got ${last.reps.first} $word at $now and the goal starts '
-                  'at ${item.repMin}. Down to ${weight(next, profile.unit)}.'
+                    'at ${item.repMin}. Down to ${weight(next, profile.unit)}.'
               : 'Below ${item.repMin} $word two sessions in a row. Down to '
-                  '${weight(next, profile.unit)}, then build back up.',
+                    '${weight(next, profile.unit)}, then build back up.',
           reason: TargetReason.backOff,
         );
       }
       return _target(
         item,
         weightKg: kg,
-        why: 'You got $reps at $now. Same weight, and aim for at least '
+        why:
+            'You got $reps at $now. Same weight, and aim for at least '
             '${item.repMin} in every set.',
         reason: TargetReason.repeat,
       );
@@ -224,7 +240,8 @@ class Progression {
         max: top,
         aim: min(top, last.lowest),
         weightKg: kg,
-        why: 'You did ${last.reps.length} of ${last.planned} sets last time. '
+        why:
+            'You did ${last.reps.length} of ${last.planned} sets last time. '
             'Same weight, and finish all ${item.sets}.',
         reason: TargetReason.repeat,
       );
@@ -235,7 +252,8 @@ class Progression {
       return _target(
         item,
         weightKg: next,
-        why: 'Three sessions at $now without an extra rep. Down to '
+        why:
+            'Three sessions at $now without an extra rep. Down to '
             '${weight(next, profile.unit)}, then build back up past it.',
         reason: TargetReason.plateau,
       );
@@ -249,9 +267,9 @@ class Progression {
       weightKg: kg,
       why: top > item.repMax
           ? 'You got $reps. The next step up is ${(jump * 100).round()}% '
-              'heavier, so build to $top $word first.'
+                'heavier, so build to $top $word first.'
           : 'You got $reps at $now. Same weight, one more '
-              '${measureWord(exercise.measure, 1)} where you can.',
+                '${measureWord(exercise.measure, 1)} where you can.',
       reason: TargetReason.addReps,
     );
   }
@@ -273,10 +291,10 @@ class Progression {
         aim: min(item.repMax, last.lowest + gain),
         why: allSets
             ? 'You got $reps last time. Add '
-                '${gain == 1 ? 'one more' : '$gain'} ${measureWord(exercise.measure, gain)} '
-                'per set.'
+                  '${gain == 1 ? 'one more' : '$gain'} ${measureWord(exercise.measure, gain)} '
+                  'per set.'
             : 'You did ${last.reps.length} of ${last.planned} sets last time. '
-                'Finish all ${item.sets} today.',
+                  'Finish all ${item.sets} today.',
         reason: allSets ? TargetReason.addReps : TargetReason.repeat,
       );
     }
@@ -297,7 +315,8 @@ class Progression {
         reason: TargetReason.moveUp,
       );
     }
-    final loadable = exercise.measure == Measure.reps &&
+    final loadable =
+        exercise.measure == Measure.reps &&
         (exercise.compound ||
             exercise.pattern == MovePattern.backExtension ||
             exercise.pattern == MovePattern.calfRaise ||
@@ -306,7 +325,8 @@ class Progression {
       return _target(
         item,
         weightKg: step,
-        why: '$reached Add ${weight(step, profile.unit)}: hold a dumbbell or '
+        why:
+            '$reached Add ${weight(step, profile.unit)}: hold a dumbbell or '
             'use a belt.',
         reason: TargetReason.addWeight,
       );
@@ -344,7 +364,8 @@ class Progression {
           item,
           weightKg: last.weightKg,
           aim: item.repMax,
-          why: 'You need almost no help now. '
+          why:
+              'You need almost no help now. '
               '${harder == null ? 'Try it without.' : 'You are ready for the ${harder.name}.'}',
           reason: TargetReason.moveUp,
         );
@@ -352,13 +373,15 @@ class Progression {
       return _target(
         item,
         weightKg: next,
-        why: 'Every set was solid with $help of help. Down to '
+        why:
+            'Every set was solid with $help of help. Down to '
             '${weight(next, profile.unit)}.',
         reason: TargetReason.lessHelp,
       );
     }
-    final previous =
-        sessions.length > 1 ? _Work.of(sessions[1], exercise) : null;
+    final previous = sessions.length > 1
+        ? _Work.of(sessions[1], exercise)
+        : null;
     if (last.lowest < item.repMin &&
         previous != null &&
         previous.lowest < item.repMin) {
@@ -366,7 +389,8 @@ class Progression {
       return _target(
         item,
         weightKg: next,
-        why: 'Below ${item.repMin} reps two sessions in a row. Up to '
+        why:
+            'Below ${item.repMin} reps two sessions in a row. Up to '
             '${weight(next, profile.unit)} of help, then lower it again.',
         reason: TargetReason.backOff,
       );
@@ -375,7 +399,8 @@ class Progression {
       item,
       weightKg: last.weightKg,
       aim: min(item.repMax, max(item.repMin, last.lowest + 1)),
-      why: 'You got ${last.reps.join(', ')} with $help of help. Same help, one '
+      why:
+          'You got ${last.reps.join(', ')} with $help of help. Same help, one '
           'more rep where you can.',
       reason: TargetReason.addReps,
     );
@@ -418,17 +443,16 @@ class Progression {
     double? weightKg,
     int? aim,
     int? max,
-  }) =>
-      Target(
-        sets: item.sets,
-        repMin: item.repMin,
-        repMax: max ?? item.repMax,
-        aim: aim ?? item.repMin,
-        rest: item.rest,
-        weightKg: weightKg == 0 ? null : weightKg,
-        reason: reason,
-        why: why,
-      );
+  }) => Target(
+    sets: item.sets,
+    repMin: item.repMin,
+    repMax: max ?? item.repMax,
+    aim: aim ?? item.repMin,
+    rest: item.rest,
+    weightKg: weightKg == 0 ? null : weightKg,
+    reason: reason,
+    why: why,
+  );
 }
 
 /// The part of a session that counts: the sets at its main weight.

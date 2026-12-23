@@ -50,9 +50,8 @@ EquipmentFit fitOf(
   required PlanDay? day,
   required Workout? active,
 }) {
-  PlanItem? itemIn(PlanDay? day) => day?.items
-      .where((item) => item.exerciseId == exercise.id)
-      .firstOrNull;
+  PlanItem? itemIn(PlanDay? day) =>
+      day?.items.where((item) => item.exerciseId == exercise.id).firstOrNull;
 
   if (active != null) {
     if (active.exercises.any((e) => e.exerciseId == exercise.id)) {

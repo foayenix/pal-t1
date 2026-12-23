@@ -51,8 +51,10 @@ void main() {
         _photo(DateTime(2026, 5, 9, 8), Pose.front),
         _photo(DateTime(2026, 3, 1), Pose.front),
       ]);
-      expect(days.map((day) => day.date),
-          [DateTime(2026, 5, 9), DateTime(2026, 3)]);
+      expect(days.map((day) => day.date), [
+        DateTime(2026, 5, 9),
+        DateTime(2026, 3),
+      ]);
       expect(days.first.poses.keys, unorderedEquals([Pose.front, Pose.back]));
     });
 
@@ -84,8 +86,10 @@ void main() {
     }
 
     test('is read', () {
-      expect(dateTaken(jpeg('2025:11:03 07:45:10')),
-          DateTime(2025, 11, 3, 7, 45));
+      expect(
+        dateTaken(jpeg('2025:11:03 07:45:10')),
+        DateTime(2025, 11, 3, 7, 45),
+      );
     });
 
     test('or missing, empty or broken', () {

@@ -13,13 +13,12 @@ Future<Exercise?> pickExercise(
   BuildContext context, {
   Set<MuscleGroup> first = const {},
   Set<String> exclude = const {},
-}) =>
-    Navigator.of(context, rootNavigator: true).push<Exercise>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (context) => _ExercisePicker(first: first, exclude: exclude),
-      ),
-    );
+}) => Navigator.of(context, rootNavigator: true).push<Exercise>(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (context) => _ExercisePicker(first: first, exclude: exclude),
+  ),
+);
 
 class _ExercisePicker extends ConsumerStatefulWidget {
   const _ExercisePicker({required this.first, required this.exclude});
@@ -39,21 +38,22 @@ class _ExercisePickerState extends ConsumerState<_ExercisePicker> {
   @override
   Widget build(BuildContext context) {
     final trainer = ref.watch(trainerProvider);
-    final matches = [
-      for (final exercise in trainer.library.exercises)
-        if (!widget.exclude.contains(exercise.id) &&
-            (_everything || trainer.canDo(exercise)) &&
-            exercise.matches(_query) &&
-            // A search looks everywhere, whatever area is picked.
-            (_query.isNotEmpty ||
-                _groups.isEmpty ||
-                exercise.primaryGroups.any(_groups.contains)))
-          exercise,
-    ]..sort((a, b) {
-        if (a.compound != b.compound) return a.compound ? -1 : 1;
-        final byRank = b.rank.compareTo(a.rank);
-        return byRank != 0 ? byRank : a.name.compareTo(b.name);
-      });
+    final matches =
+        [
+          for (final exercise in trainer.library.exercises)
+            if (!widget.exclude.contains(exercise.id) &&
+                (_everything || trainer.canDo(exercise)) &&
+                exercise.matches(_query) &&
+                // A search looks everywhere, whatever area is picked.
+                (_query.isNotEmpty ||
+                    _groups.isEmpty ||
+                    exercise.primaryGroups.any(_groups.contains)))
+              exercise,
+        ]..sort((a, b) {
+          if (a.compound != b.compound) return a.compound ? -1 : 1;
+          final byRank = b.rank.compareTo(a.rank);
+          return byRank != 0 ? byRank : a.name.compareTo(b.name);
+        });
     return Scaffold(
       appBar: AppBar(title: const Text('Choose an exercise')),
       body: Column(
@@ -104,8 +104,10 @@ class _ExercisePickerState extends ConsumerState<_ExercisePicker> {
                 if (i == matches.length) {
                   return SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Show what needs other equipment',
-                        style: context.text.titleSmall),
+                    title: Text(
+                      'Show what needs other equipment',
+                      style: context.text.titleSmall,
+                    ),
                     value: _everything,
                     onChanged: (value) => setState(() => _everything = value),
                   );
@@ -124,7 +126,7 @@ class _ExercisePickerState extends ConsumerState<_ExercisePicker> {
                           exercise.isCardio
                               ? 'Cardio'
                               : '${exercise.compound ? 'Compound' : 'Isolation'}, '
-                                  '${muscleText(exercise.primary)}',
+                                    '${muscleText(exercise.primary)}',
                           style: context.text.bodySmall,
                         ),
                       ],

@@ -33,14 +33,13 @@ Target target({
   int repMax = 10,
   int? aim,
   double? kg,
-}) =>
-    Target(
-      sets: sets,
-      repMin: repMin,
-      repMax: repMax,
-      aim: aim ?? repMin,
-      rest: 120,
-      weightKg: kg,
-      reason: TargetReason.custom,
-      why: 'Test',
-    );
+}) => Target(
+  sets: sets,
+  repMin: repMin,
+  repMax: repMax,
+  aim: aim ?? repMin,
+  rest: 120,
+  weightKg: kg,
+  reason: TargetReason.custom,
+  why: 'Test',
+);

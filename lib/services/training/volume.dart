@@ -14,10 +14,10 @@ typedef MuscleSets = Map<Muscle, double>;
 /// The weekly sets most people grow well on, by experience: the start of the
 /// useful range and the point where more adds little.
 (int, int) weeklyRange(Experience experience) => switch (experience) {
-      Experience.beginner => (8, 14),
-      Experience.regular => (10, 18),
-      Experience.experienced => (10, 20),
-    };
+  Experience.beginner => (8, 14),
+  Experience.regular => (10, 18),
+  Experience.experienced => (10, 20),
+};
 
 MuscleSets plannedSets(Iterable<PlanItem> items, Library library) {
   final total = <Muscle, double>{};
@@ -41,7 +41,8 @@ MuscleSets loggedSets(Iterable<WorkoutExercise> exercises, Library library) {
     final exercise = library.exercise(logged.exerciseId);
     if (exercise == null || exercise.isCardio) continue;
     for (final muscle in exercise.muscles) {
-      total[muscle] = (total[muscle] ?? 0) +
+      total[muscle] =
+          (total[muscle] ?? 0) +
           exercise.creditFor(muscle) * logged.workingSets.length;
     }
   }
@@ -59,7 +60,8 @@ double liftedKg(Workout workout, Library library) {
         exercise.load == LoadType.assisted) {
       continue;
     }
-    final times = (exercise.load == LoadType.dumbbell ? 2 : 1) *
+    final times =
+        (exercise.load == LoadType.dumbbell ? 2 : 1) *
         (exercise.unilateral ? 2 : 1);
     for (final set in logged.workingSets) {
       total += (set.weightKg ?? 0) * set.reps * times;
@@ -76,7 +78,8 @@ class Overlap {
   final PlanDay second;
   final List<Muscle> muscles;
 
-  String get text => '${weekdayName(first.weekday)} and '
+  String get text =>
+      '${weekdayName(first.weekday)} and '
       '${weekdayName(second.weekday)} both train '
       '${joinWords(muscles.map((m) => m.label.toLowerCase()))}. '
       'Those muscles get one night of rest in between.';

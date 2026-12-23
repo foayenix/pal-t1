@@ -8,11 +8,13 @@ void main() {
   setUpAll(loadFonts);
 
   inEveryLook('from the first question to the plan', (tester, look) async {
-    final services = await tester.openPal(() => demo(
-          now: now,
-          onboarded: false,
-          profile: Profile(appearance: look.appearance),
-        ));
+    final services = await tester.openPal(
+      () => demo(
+        now: now,
+        onboarded: false,
+        profile: Profile(appearance: look.appearance),
+      ),
+    );
     await tester.shot('welcome');
     await tester.go(find.textContaining('18 or older'));
     await tester.shot('setup_goal');

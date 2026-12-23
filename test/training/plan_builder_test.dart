@@ -19,8 +19,9 @@ Iterable<Exercise> _exercises(PlanDay day) =>
     day.items.map((item) => library.exercise(item.exerciseId)!);
 
 int _directSets(PlanDay day, Muscle muscle) => day.items
-    .where((item) =>
-        library.exercise(item.exerciseId)!.primary.contains(muscle))
+    .where(
+      (item) => library.exercise(item.exerciseId)!.primary.contains(muscle),
+    )
     .fold(0, (sum, item) => sum + item.sets);
 
 void main() {
@@ -47,10 +48,14 @@ void main() {
     });
 
     test('gives each day the arm muscle its other lifts already use', () {
-      expect(_directSets(monday, Muscle.triceps),
-          greaterThan(_directSets(monday, Muscle.biceps)));
-      expect(_directSets(tuesday, Muscle.biceps),
-          greaterThan(_directSets(tuesday, Muscle.triceps)));
+      expect(
+        _directSets(monday, Muscle.triceps),
+        greaterThan(_directSets(monday, Muscle.biceps)),
+      );
+      expect(
+        _directSets(tuesday, Muscle.biceps),
+        greaterThan(_directSets(tuesday, Muscle.triceps)),
+      );
       expect(monday.focus, contains('Tuesday'));
       expect(tuesday.focus, contains('Monday'));
       expect(findOverlaps(plan, library), isEmpty);
@@ -103,10 +108,16 @@ void main() {
                   access: equipment.isEmpty ? GymAccess.none : GymAccess.home,
                   equipment: equipment,
                 );
-                final plan =
-                    _build(profile, template.on(defaultWeekdays(count)));
-                _check(plan, profile, '$goal $experience $minutes min '
-                    '${equipment.length} items, ${template.name} x$count');
+                final plan = _build(
+                  profile,
+                  template.on(defaultWeekdays(count)),
+                );
+                _check(
+                  plan,
+                  profile,
+                  '$goal $experience $minutes min '
+                  '${equipment.length} items, ${template.name} x$count',
+                );
               }
             }
           }
@@ -148,7 +159,11 @@ void main() {
     );
     for (final day in plan.days) {
       final first = day.items.first;
-      expect(library.exercise(first.exerciseId)!.main, isTrue, reason: day.name);
+      expect(
+        library.exercise(first.exerciseId)!.main,
+        isTrue,
+        reason: day.name,
+      );
       expect(first.repMax, 6);
       expect(first.rest, 180);
     }
@@ -158,16 +173,21 @@ void main() {
     final profile = Profile(experience: Experience.regular, equipment: _gym);
     final week = templatesFor(4).first.on(defaultWeekdays(4));
     double chest(Map<Muscle, int> extra) => weeklyPlanSets(
-          PlanBuilder(library: library, profile: profile, extraSets: extra)
-              .build(week, now: _now),
-          library,
-        )[Muscle.chest]!;
+      PlanBuilder(
+        library: library,
+        profile: profile,
+        extraSets: extra,
+      ).build(week, now: _now),
+      library,
+    )[Muscle.chest]!;
     expect(chest({Muscle.chest: 6}), greaterThan(chest({})));
   });
 
   test('plans survive being saved and loaded', () {
     final plan = _build(
-        Profile(equipment: _gym), templatesFor(3).first.on(defaultWeekdays(3)));
+      Profile(equipment: _gym),
+      templatesFor(3).first.on(defaultWeekdays(3)),
+    );
     expect(Plan.fromJson(plan.toJson()).toJson(), plan.toJson());
   });
 }
@@ -185,14 +205,18 @@ void _check(Plan plan, Profile profile, String reason) {
     );
     for (final item in day.items) {
       final exercise = library.exercise(item.exerciseId)!;
-      expect(exercise.canDoWith(usable), isTrue,
-          reason: '$where needs equipment the person does not have');
+      expect(
+        exercise.canDoWith(usable),
+        isTrue,
+        reason: '$where needs equipment the person does not have',
+      );
       expect(item.sets, inInclusiveRange(2, 5), reason: where);
       expect(item.repMin, lessThanOrEqualTo(item.repMax), reason: where);
     }
     // Without anything to pull on there is little to do for a back.
-    final possible = day.groups.any((group) =>
-        group != MuscleGroup.back || usable.isNotEmpty);
+    final possible = day.groups.any(
+      (group) => group != MuscleGroup.back || usable.isNotEmpty,
+    );
     if (possible) expect(day.items, isNotEmpty, reason: '$where is empty');
 
     // With a full gym and enough time, every area on the list gets an
@@ -210,7 +234,10 @@ void _check(Plan plan, Profile profile, String reason) {
   // Squats, lunges and hip hinges all train glutes, so those run over a bit.
   final (_, cap) = weeklyRange(profile.experience);
   for (final entry in weeklyPlanSets(plan, library).entries) {
-    expect(entry.value, lessThanOrEqualTo(cap + 6),
-        reason: '$reason: ${entry.key.id} gets ${entry.value} sets');
+    expect(
+      entry.value,
+      lessThanOrEqualTo(cap + 6),
+      reason: '$reason: ${entry.key.id} gets ${entry.value} sets',
+    );
   }
 }

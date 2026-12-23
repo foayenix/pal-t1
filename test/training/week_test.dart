@@ -41,7 +41,12 @@ void main() {
   test('leaves a good order alone', () {
     expect(
       betterOrder(
-        const [DateTime.monday, DateTime.tuesday, DateTime.thursday, DateTime.friday],
+        const [
+          DateTime.monday,
+          DateTime.tuesday,
+          DateTime.thursday,
+          DateTime.friday,
+        ],
         const [
           [MuscleGroup.chest, MuscleGroup.back],
           [MuscleGroup.legs, MuscleGroup.glutes],
@@ -55,17 +60,26 @@ void main() {
 
   test('finds muscles that work hard two days in a row', () {
     PlanDay day(String id, int weekday, String exercise) => PlanDay(
-          id: id,
-          weekday: weekday,
-          groups: const [MuscleGroup.chest],
-          items: [
-            PlanItem(exerciseId: exercise, sets: 4, repMin: 6, repMax: 10, rest: 120),
-          ],
-        );
-    Plan plan(int second) => Plan(createdAt: DateTime(2026), days: [
-          day('a', DateTime.monday, 'barbell_bench_press'),
-          day('b', second, 'incline_dumbbell_press'),
-        ]);
+      id: id,
+      weekday: weekday,
+      groups: const [MuscleGroup.chest],
+      items: [
+        PlanItem(
+          exerciseId: exercise,
+          sets: 4,
+          repMin: 6,
+          repMax: 10,
+          rest: 120,
+        ),
+      ],
+    );
+    Plan plan(int second) => Plan(
+      createdAt: DateTime(2026),
+      days: [
+        day('a', DateTime.monday, 'barbell_bench_press'),
+        day('b', second, 'incline_dumbbell_press'),
+      ],
+    );
     final overlaps = findOverlaps(plan(DateTime.tuesday), library);
     expect(overlaps.single.muscles, [Muscle.chest]);
     expect(overlaps.single.text, contains('Monday and Tuesday'));
@@ -73,10 +87,10 @@ void main() {
   });
 
   test('moving days keeps the exercises and the weekdays', () {
-    final plan = PlanBuilder(library: library, profile: gymProfile).build(
-      templatesFor(3).last.on(defaultWeekdays(3)),
-      now: DateTime(2026),
-    );
+    final plan = PlanBuilder(
+      library: library,
+      profile: gymProfile,
+    ).build(templatesFor(3).last.on(defaultWeekdays(3)), now: DateTime(2026));
     final moved = reordered(plan, const [1, 2, 0]);
     expect(moved.days.map((d) => d.weekday), plan.days.map((d) => d.weekday));
     expect(moved.days.first.items, same(plan.days[1].items));

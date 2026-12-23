@@ -13,9 +13,9 @@ enum PhotoUse { equipment, progress }
 final photoConsentProvider = Provider.family<bool, PhotoUse>((ref, use) {
   final profile = ref.watch(profileProvider);
   return ref.watch(servicesProvider).privacy.covers(switch (use) {
-        PhotoUse.equipment => profile.scanConsentAt,
-        PhotoUse.progress => profile.photoConsentAt,
-      });
+    PhotoUse.equipment => profile.scanConsentAt,
+    PhotoUse.progress => profile.photoConsentAt,
+  });
 });
 
 Future<void> setPhotoConsent(WidgetRef ref, PhotoUse use, {required bool on}) {
@@ -25,7 +25,9 @@ Future<void> setPhotoConsent(WidgetRef ref, PhotoUse use, {required bool on}) {
   // On a phone with a clock that runs behind, "now" can be before the text
   // that was just agreed to.
   final at = !on ? null : (now.isBefore(text) ? text : now);
-  return ref.read(profileProvider.notifier).change(
+  return ref
+      .read(profileProvider.notifier)
+      .change(
         (profile) => switch (use) {
           PhotoUse.equipment => profile.copyWith(scanConsentAt: () => at),
           PhotoUse.progress => profile.copyWith(photoConsentAt: () => at),
@@ -58,9 +60,9 @@ class PhotoConsent extends ConsumerWidget {
         Icons.north_east,
         scan
             ? 'The photo goes to PAL\'s server and on to Anthropic. Its AI, '
-                'Claude, says which equipment it sees.'
+                  'Claude, says which equipment it sees.'
             : 'The photos of this check-in go to PAL\'s server and on to '
-                'Anthropic. Its AI, Claude, says in which areas it sees growth.',
+                  'Anthropic. Its AI, Claude, says in which areas it sees growth.',
       ),
       (
         Icons.timer_outlined,
@@ -71,15 +73,12 @@ class PhotoConsent extends ConsumerWidget {
         Icons.help_outline,
         scan
             ? 'AI makes mistakes. Check that the name fits before you load '
-                'weight.'
+                  'weight.'
             : 'AI makes mistakes. You check and change its answer, and your '
-                'plan only changes when you say so.',
+                  'plan only changes when you say so.',
       ),
       if (scan)
-        (
-          Icons.people_outline,
-          'Try to keep other people out of the photo.',
-        )
+        (Icons.people_outline, 'Try to keep other people out of the photo.')
       else
         (
           Icons.touch_app_outlined,

@@ -13,11 +13,11 @@ void main() {
   inEveryLook('scan a machine', (tester, look) async {
     await FakeCamera.use(const PulldownScene());
     final api = FakeApi(
-      scan: const ScanResult(
-          ScanMatch.sure, ['lat_pulldown', 'cable_machine']),
+      scan: const ScanResult(ScanMatch.sure, ['lat_pulldown', 'cable_machine']),
     )..wait = Completer();
     await tester.openPal(
-        () => demo(now: now, weeks: 6, api: api, profile: look.person));
+      () => demo(now: now, weeks: 6, api: api, profile: look.person),
+    );
     await tester.tap(find.bySemanticsLabel('Scan equipment'));
     await tester.work();
     await tester.shot('scan_consent');
@@ -38,8 +38,11 @@ void main() {
   const answers = <(String, {ScanResult? scan, RecognitionProblem? problem})>[
     (
       'maybe',
-      scan: ScanResult(
-          ScanMatch.maybe, ['leg_press', 'hack_squat', 'smith_machine']),
+      scan: ScanResult(ScanMatch.maybe, [
+        'leg_press',
+        'hack_squat',
+        'smith_machine',
+      ]),
       problem: null,
     ),
     (
@@ -55,11 +58,13 @@ void main() {
   for (final (name, :scan, :problem) in answers) {
     inEveryLook('scan with the answer $name', (tester, look) async {
       await FakeCamera.use(const PulldownScene());
-      await tester.openPal(() => demo(
-            now: now,
-            api: FakeApi(scan: scan, problem: problem),
-            profile: look.person,
-          ));
+      await tester.openPal(
+        () => demo(
+          now: now,
+          api: FakeApi(scan: scan, problem: problem),
+          profile: look.person,
+        ),
+      );
       await tester.tap(find.bySemanticsLabel('Scan equipment'));
       await tester.work();
       await tester.go(find.text('Agree and scan'));
@@ -72,7 +77,8 @@ void main() {
   inEveryLook('scan without the camera', (tester, look) async {
     await FakeCamera.use(const PulldownScene(), problem: 'CameraAccessDenied');
     await tester.openPal(
-        () => demo(now: now, api: FakeApi(), profile: look.person));
+      () => demo(now: now, api: FakeApi(), profile: look.person),
+    );
     await tester.tap(find.bySemanticsLabel('Scan equipment'));
     await tester.work();
     await tester.go(find.text('Agree and scan'));

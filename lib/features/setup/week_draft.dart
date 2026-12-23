@@ -12,22 +12,24 @@ class WeekDraft {
       WeekDraft.template(weekdays, 0);
 
   factory WeekDraft.template(List<int> weekdays, int index) => WeekDraft(
-        weekdays,
-        templatesFor(weekdays.length)[index].days,
-        template: index,
-      );
+    weekdays,
+    templatesFor(weekdays.length)[index].days,
+    template: index,
+  );
 
   /// The week of a plan, to change from there.
   factory WeekDraft.of(Plan plan) {
     final weekdays = [for (final day in plan.days) day.weekday];
     final groups = [for (final day in plan.days) day.groups];
     final templates = templatesFor(weekdays.length);
-    final match = templates.indexWhere((template) =>
-        template.days.length == groups.length &&
-        [
-          for (var i = 0; i < groups.length; i++)
-            _same(template.days[i], groups[i]),
-        ].every((same) => same));
+    final match = templates.indexWhere(
+      (template) =>
+          template.days.length == groups.length &&
+          [
+            for (var i = 0; i < groups.length; i++)
+              _same(template.days[i], groups[i]),
+          ].every((same) => same),
+    );
     return WeekDraft(weekdays, groups, template: match < 0 ? null : match);
   }
 
@@ -46,9 +48,8 @@ class WeekDraft {
   bool get complete => groups.every((day) => day.isNotEmpty);
 
   List<DayFocus> get week => [
-        for (var i = 0; i < weekdays.length; i++)
-          DayFocus(weekdays[i], groups[i]),
-      ];
+    for (var i = 0; i < weekdays.length; i++) DayFocus(weekdays[i], groups[i]),
+  ];
 
   /// The same split on other days. An own split keeps what each day was for.
   WeekDraft on(List<int> next) {
@@ -63,14 +64,14 @@ class WeekDraft {
   }
 
   WeekDraft toggle(int day, MuscleGroup group) => WeekDraft(weekdays, [
-        for (final (i, current) in groups.indexed)
-          if (i != day)
-            current
-          else if (current.contains(group))
-            [...current]..remove(group)
-          else
-            [...current, group],
-      ]);
+    for (final (i, current) in groups.indexed)
+      if (i != day)
+        current
+      else if (current.contains(group))
+        [...current]..remove(group)
+      else
+        [...current, group],
+  ]);
 
   /// The days moved to the order from [betterOrder].
   WeekDraft reorder(List<int> order) =>

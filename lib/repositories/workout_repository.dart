@@ -45,18 +45,17 @@ class WorkoutRepository {
     required String? planDayId,
     required DateTime now,
     required List<(String exerciseId, Target target)> exercises,
-  }) =>
-      _db.transaction((txn) async {
-        final id = await txn.insert('workouts', {
-          'name': name,
-          'plan_day': planDayId,
-          'started_at': now.millisecondsSinceEpoch,
-        });
-        for (final (position, (exerciseId, target)) in exercises.indexed) {
-          await _insertExercise(txn, id, position, exerciseId, target);
-        }
-        return id;
-      });
+  }) => _db.transaction((txn) async {
+    final id = await txn.insert('workouts', {
+      'name': name,
+      'plan_day': planDayId,
+      'started_at': now.millisecondsSinceEpoch,
+    });
+    for (final (position, (exerciseId, target)) in exercises.indexed) {
+      await _insertExercise(txn, id, position, exerciseId, target);
+    }
+    return id;
+  });
 
   Future<void> _insertExercise(
     DatabaseExecutor db,
@@ -91,11 +90,14 @@ class WorkoutRepository {
 
   Future<void> addExercise(int workoutId, String exerciseId, Target target) =>
       _db.transaction((txn) async {
-        final position = Sqflite.firstIntValue(await txn.rawQuery(
-              'SELECT MAX(position) + 1 FROM workout_exercises '
-              'WHERE workout_id = ?',
-              [workoutId],
-            )) ??
+        final position =
+            Sqflite.firstIntValue(
+              await txn.rawQuery(
+                'SELECT MAX(position) + 1 FROM workout_exercises '
+                'WHERE workout_id = ?',
+                [workoutId],
+              ),
+            ) ??
             0;
         await _insertExercise(txn, workoutId, position, exerciseId, target);
       });
@@ -103,8 +105,11 @@ class WorkoutRepository {
   /// Swaps an exercise that has no finished sets yet for another one.
   Future<void> replaceExercise(int id, String exerciseId, Target target) =>
       _db.transaction((txn) async {
-        await txn.delete('sets',
-            where: 'workout_exercise_id = ?', whereArgs: [id]);
+        await txn.delete(
+          'sets',
+          where: 'workout_exercise_id = ?',
+          whereArgs: [id],
+        );
         await txn.update(
           'workout_exercises',
           {
@@ -122,11 +127,11 @@ class WorkoutRepository {
       _db.delete('workout_exercises', where: 'id = ?', whereArgs: [id]);
 
   Future<void> setEffort(int id, Effort? effort) => _db.update(
-        'workout_exercises',
-        {'effort': effort?.name},
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+    'workout_exercises',
+    {'effort': effort?.name},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
 
   /// Adds a set like the last one.
   Future<void> addSet(int workoutExerciseId, Target target) =>
@@ -149,11 +154,13 @@ class WorkoutRepository {
   /// Puts a warm-up set before the others.
   Future<void> addWarmup(int workoutExerciseId, double? weightKg, int reps) =>
       _db.transaction((txn) async {
-        final position = Sqflite.firstIntValue(await txn.rawQuery(
-          'SELECT MIN(position) FROM sets WHERE workout_exercise_id = ? '
-          'AND warmup = 0',
-          [workoutExerciseId],
-        ));
+        final position = Sqflite.firstIntValue(
+          await txn.rawQuery(
+            'SELECT MIN(position) FROM sets WHERE workout_exercise_id = ? '
+            'AND warmup = 0',
+            [workoutExerciseId],
+          ),
+        );
         await txn.rawUpdate(
           'UPDATE sets SET position = position + 1 '
           'WHERE workout_exercise_id = ? AND position >= ?',
@@ -172,49 +179,48 @@ class WorkoutRepository {
       _db.delete('sets', where: 'id = ?', whereArgs: [id]);
 
   Future<void> saveSet(LoggedSet set) => _db.update(
-        'sets',
-        {
-          'weight_kg': set.weightKg,
-          'reps': set.reps,
-          'done_at': set.doneAt?.millisecondsSinceEpoch,
-        },
-        where: 'id = ?',
-        whereArgs: [set.id],
-      );
+    'sets',
+    {
+      'weight_kg': set.weightKg,
+      'reps': set.reps,
+      'done_at': set.doneAt?.millisecondsSinceEpoch,
+    },
+    where: 'id = ?',
+    whereArgs: [set.id],
+  );
 
   /// Carries a changed weight over to the sets that are still to do.
   Future<void> applyWeight(
     int workoutExerciseId,
     double? weightKg,
     int afterSetId,
-  ) =>
-      _db.rawUpdate(
-        'UPDATE sets SET weight_kg = ? WHERE workout_exercise_id = ? '
-        'AND warmup = 0 AND done_at IS NULL AND position > '
-        '(SELECT position FROM sets WHERE id = ?)',
-        [weightKg, workoutExerciseId, afterSetId],
-      );
+  ) => _db.rawUpdate(
+    'UPDATE sets SET weight_kg = ? WHERE workout_exercise_id = ? '
+    'AND warmup = 0 AND done_at IS NULL AND position > '
+    '(SELECT position FROM sets WHERE id = ?)',
+    [weightKg, workoutExerciseId, afterSetId],
+  );
 
   /// Closes a workout: unfinished sets and untouched exercises go, the rest is
   /// history.
   Future<void> finish(int id, DateTime now) => _db.transaction((txn) async {
-        await txn.rawDelete(
-          'DELETE FROM sets WHERE done_at IS NULL AND workout_exercise_id IN '
-          '(SELECT id FROM workout_exercises WHERE workout_id = ?)',
-          [id],
-        );
-        await txn.rawDelete(
-          'DELETE FROM workout_exercises WHERE workout_id = ? AND id NOT IN '
-          '(SELECT workout_exercise_id FROM sets)',
-          [id],
-        );
-        await txn.update(
-          'workouts',
-          {'finished_at': now.millisecondsSinceEpoch},
-          where: 'id = ?',
-          whereArgs: [id],
-        );
-      });
+    await txn.rawDelete(
+      'DELETE FROM sets WHERE done_at IS NULL AND workout_exercise_id IN '
+      '(SELECT id FROM workout_exercises WHERE workout_id = ?)',
+      [id],
+    );
+    await txn.rawDelete(
+      'DELETE FROM workout_exercises WHERE workout_id = ? AND id NOT IN '
+      '(SELECT workout_exercise_id FROM sets)',
+      [id],
+    );
+    await txn.update(
+      'workouts',
+      {'finished_at': now.millisecondsSinceEpoch},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  });
 
   Future<void> delete(int id) =>
       _db.delete('workouts', where: 'id = ?', whereArgs: [id]);
@@ -277,7 +283,9 @@ class WorkoutRepository {
     final sets = await _setsFor([for (final e in exercises) e['id'] as int]);
     final byWorkout = <int, List<WorkoutExercise>>{};
     for (final row in exercises) {
-      byWorkout.putIfAbsent(row['workout_id'] as int, () => []).add(
+      byWorkout
+          .putIfAbsent(row['workout_id'] as int, () => [])
+          .add(
             WorkoutExercise(
               id: row['id'] as int,
               exerciseId: row['exercise'] as String,
@@ -314,7 +322,9 @@ class WorkoutRepository {
         orderBy: 'position, id',
       );
       for (final row in rows) {
-        result.putIfAbsent(row['workout_exercise_id'] as int, () => []).add(
+        result
+            .putIfAbsent(row['workout_exercise_id'] as int, () => [])
+            .add(
               LoggedSet(
                 id: row['id'] as int,
                 reps: row['reps'] as int,

@@ -28,17 +28,17 @@ class FakeCamera extends CameraPlatform {
 
   @override
   Future<List<CameraDescription>> availableCameras() async => const [
-        CameraDescription(
-          name: 'back',
-          lensDirection: CameraLensDirection.back,
-          sensorOrientation: 90,
-        ),
-        CameraDescription(
-          name: 'front',
-          lensDirection: CameraLensDirection.front,
-          sensorOrientation: 270,
-        ),
-      ];
+    CameraDescription(
+      name: 'back',
+      lensDirection: CameraLensDirection.back,
+      sensorOrientation: 90,
+    ),
+    CameraDescription(
+      name: 'front',
+      lensDirection: CameraLensDirection.front,
+      sensorOrientation: 270,
+    ),
+  ];
 
   @override
   Future<int> createCameraWithSettings(
@@ -57,15 +57,17 @@ class FakeCamera extends CameraPlatform {
 
   @override
   Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) =>
-      Stream.value(CameraInitializedEvent(
-        cameraId,
-        1920,
-        1080,
-        ExposureMode.auto,
-        true,
-        FocusMode.auto,
-        true,
-      ));
+      Stream.value(
+        CameraInitializedEvent(
+          cameraId,
+          1920,
+          1080,
+          ExposureMode.auto,
+          true,
+          FocusMode.auto,
+          true,
+        ),
+      );
 
   /// Never ends, like the real one.
   @override
@@ -78,7 +80,9 @@ class FakeCamera extends CameraPlatform {
 
   @override
   Future<void> lockCaptureOrientation(
-          int cameraId, DeviceOrientation orientation) async {}
+    int cameraId,
+    DeviceOrientation orientation,
+  ) async {}
 
   @override
   Future<void> setFlashMode(int cameraId, FlashMode mode) async {}
@@ -98,11 +102,11 @@ class FakeCamera extends CameraPlatform {
 /// Answers without a server.
 class FakeApi extends RecognitionApi {
   FakeApi({this.scan, this.review, this.problem})
-      : super(
-          baseUrl: 'https://test',
-          installId: () async => 'test',
-          library: library,
-        );
+    : super(
+        baseUrl: 'https://test',
+        installId: () async => 'test',
+        library: library,
+      );
 
   final ScanResult? scan;
   final PhotoReview? review;
@@ -119,7 +123,10 @@ class FakeApi extends RecognitionApi {
   }
 
   @override
-  Future<PhotoReview> compare(List<PhotoPair> pairs, {required int days}) async {
+  Future<PhotoReview> compare(
+    List<PhotoPair> pairs, {
+    required int days,
+  }) async {
     await wait?.future;
     if (problem != null) throw RecognitionException(problem!);
     return review!;
@@ -132,9 +139,10 @@ Future<Uint8List> paintedJpeg(
 }) async {
   final recorder = ui.PictureRecorder();
   painter.paint(Canvas(recorder), size);
-  final picture = await recorder
-      .endRecording()
-      .toImage(size.width.round(), size.height.round());
+  final picture = await recorder.endRecording().toImage(
+    size.width.round(),
+    size.height.round(),
+  );
   final data = await picture.toByteData(format: ui.ImageByteFormat.rawRgba);
   return img.encodeJpg(
     img.Image.fromBytes(
@@ -162,24 +170,36 @@ class PulldownScene extends CustomPainter {
       ..strokeWidth = width
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    void box(double l, double t, double w, double h, int color, [double r = 4]) =>
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(l, t, w, h), Radius.circular(r)),
-          fill(color),
-        );
+    void box(
+      double l,
+      double t,
+      double w,
+      double h,
+      int color, [
+      double r = 4,
+    ]) => canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(l, t, w, h), Radius.circular(r)),
+      fill(color),
+    );
 
     // The room.
     canvas
       ..drawRect(
         const Rect.fromLTWH(0, 0, 540, 960),
         Paint()
-          ..shader = ui.Gradient.linear(Offset.zero, const Offset(540, 700),
-              const [Color(0xFF6D7780), Color(0xFF3F474E)]),
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            const Offset(540, 700),
+            const [Color(0xFF6D7780), Color(0xFF3F474E)],
+          ),
       )
       ..drawRect(const Rect.fromLTWH(0, 700, 540, 260), fill(0xFF23272B));
     for (var i = 0; i < 9; i++) {
-      canvas.drawLine(Offset(270 + (i - 4) * 74, 700),
-          Offset(270 + (i - 4) * 190, 960), line(0xFF2F3439, 2));
+      canvas.drawLine(
+        Offset(270 + (i - 4) * 74, 700),
+        Offset(270 + (i - 4) * 190, 960),
+        line(0xFF2F3439, 2),
+      );
     }
     box(30, 60, 150, 260, 0xFF8E9AA3);
     box(38, 68, 134, 244, 0xFFB9C6CF);
@@ -193,11 +213,19 @@ class PulldownScene extends CustomPainter {
     for (var i = 0; i < 15; i++) {
       box(354, 448 + i * 19, 68, 16, i < 5 ? 0xFF8C959D : 0xFF4B535B, 2);
     }
-    canvas.drawLine(const Offset(388, 200), const Offset(388, 448), line(0xFFC8D0D6, 3));
+    canvas.drawLine(
+      const Offset(388, 200),
+      const Offset(388, 448),
+      line(0xFFC8D0D6, 3),
+    );
     box(214, 158, 34, 34, 0xFF50585F, 17);
     box(372, 158, 34, 34, 0xFF50585F, 17);
     canvas
-      ..drawLine(const Offset(231, 190), const Offset(231, 300), line(0xFFC8D0D6, 3))
+      ..drawLine(
+        const Offset(231, 190),
+        const Offset(231, 300),
+        line(0xFFC8D0D6, 3),
+      )
       ..drawPath(
         Path()
           ..moveTo(116, 336)
@@ -206,8 +234,16 @@ class PulldownScene extends CustomPainter {
           ..lineTo(346, 336),
         line(0xFFE3E8EB, 9),
       )
-      ..drawLine(const Offset(116, 336), const Offset(130, 321), line(0xFF15181B, 13))
-      ..drawLine(const Offset(346, 336), const Offset(332, 321), line(0xFF15181B, 13));
+      ..drawLine(
+        const Offset(116, 336),
+        const Offset(130, 321),
+        line(0xFF15181B, 13),
+      )
+      ..drawLine(
+        const Offset(346, 336),
+        const Offset(332, 321),
+        line(0xFF15181B, 13),
+      );
     box(236, 560, 16, 190, 0xFF22272C);
     box(166, 590, 130, 26, 0xFFB3261E, 10);
     box(170, 520, 110, 26, 0xFF15181B, 13);
@@ -218,8 +254,10 @@ class PulldownScene extends CustomPainter {
       ..drawRect(
         const Rect.fromLTWH(0, 0, 540, 960),
         Paint()
-          ..shader = ui.Gradient.radial(const Offset(110, 180), 640,
-              const [Color(0x33FFFFFF), Color(0x00FFFFFF)]),
+          ..shader = ui.Gradient.radial(const Offset(110, 180), 640, const [
+            Color(0x33FFFFFF),
+            Color(0x00FFFFFF),
+          ]),
       )
       ..restore();
   }
@@ -227,4 +265,3 @@ class PulldownScene extends CustomPainter {
   @override
   bool shouldRepaint(CustomPainter old) => false;
 }
-

@@ -31,42 +31,45 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    pagePadding, 18, pagePadding, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child:
-                          Text('Progress', style: context.text.headlineLarge),
-                    ),
-                    const SizedBox(height: 14),
-                    Segmented(
-                      values: _View.values,
-                      selected: _view,
-                      label: (view) => view.label,
-                      onChanged: (view) => setState(() => _view = view),
-                    ),
-                  ],
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              pagePadding,
+              18,
+              pagePadding,
+              12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text('Progress', style: context.text.headlineLarge),
                 ),
-              ),
-              Expanded(
-                child: switch (_view) {
-                  _View.photos => const PhotosView(),
-                  _View.lifts => const LiftsView(),
-                  _View.weight => const WeightView(),
-                  _View.log => const LogView(),
-                },
-              ),
-            ],
+                const SizedBox(height: 14),
+                Segmented(
+                  values: _View.values,
+                  selected: _view,
+                  label: (view) => view.label,
+                  onChanged: (view) => setState(() => _view = view),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+          Expanded(
+            child: switch (_view) {
+              _View.photos => const PhotosView(),
+              _View.lifts => const LiftsView(),
+              _View.weight => const WeightView(),
+              _View.log => const LogView(),
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }

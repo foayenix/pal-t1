@@ -92,9 +92,7 @@ class _TimeLapseState extends ConsumerState<TimeLapse> {
                     builder: (context, box) => AnimatedContainer(
                       duration: const Duration(milliseconds: 320),
                       height: 5,
-                      width: box.maxWidth *
-                          (_index + 1) /
-                          widget.photos.length,
+                      width: box.maxWidth * (_index + 1) / widget.photos.length,
                       color: context.pal.accent,
                     ),
                   ),

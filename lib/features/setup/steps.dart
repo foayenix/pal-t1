@@ -26,16 +26,16 @@ class GoalStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          for (final goal in Goal.values)
-            ChoiceRow(
-              title: goal.label,
-              detail: goal.detail,
-              selected: profile.goal == goal,
-              onTap: () => onEdit((p) => p.copyWith(goal: goal)),
-            ),
-        ],
-      );
+    children: [
+      for (final goal in Goal.values)
+        ChoiceRow(
+          title: goal.label,
+          detail: goal.detail,
+          selected: profile.goal == goal,
+          onTap: () => onEdit((p) => p.copyWith(goal: goal)),
+        ),
+    ],
+  );
 }
 
 class AboutStep extends StatelessWidget {
@@ -46,26 +46,26 @@ class AboutStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExperienceChoice(profile: profile, onEdit: onEdit),
-          const SectionTitle('Weights in', top: 18),
-          Segmented(
-            values: WeightUnit.values,
-            selected: profile.unit,
-            label: (unit) => switch (unit) {
-              WeightUnit.kg => 'Kilograms',
-              WeightUnit.lb => 'Pounds',
-            },
-            onChanged: (unit) => onEdit((p) => p.copyWith(unit: unit)),
-          ),
-          const SectionTitle('Body in the drawings', top: 26),
-          FigureChoice(
-            selected: profile.figure,
-            onChanged: (figure) => onEdit((p) => p.copyWith(figure: figure)),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ExperienceChoice(profile: profile, onEdit: onEdit),
+      const SectionTitle('Weights in', top: 18),
+      Segmented(
+        values: WeightUnit.values,
+        selected: profile.unit,
+        label: (unit) => switch (unit) {
+          WeightUnit.kg => 'Kilograms',
+          WeightUnit.lb => 'Pounds',
+        },
+        onChanged: (unit) => onEdit((p) => p.copyWith(unit: unit)),
+      ),
+      const SectionTitle('Body in the drawings', top: 26),
+      FigureChoice(
+        selected: profile.figure,
+        onChanged: (figure) => onEdit((p) => p.copyWith(figure: figure)),
+      ),
+    ],
+  );
 }
 
 class ExperienceChoice extends StatelessWidget {
@@ -80,16 +80,16 @@ class ExperienceChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          for (final experience in Experience.values)
-            ChoiceRow(
-              title: experience.label,
-              detail: experience.detail,
-              selected: profile.experience == experience,
-              onTap: () => onEdit((p) => p.copyWith(experience: experience)),
-            ),
-        ],
-      );
+    children: [
+      for (final experience in Experience.values)
+        ChoiceRow(
+          title: experience.label,
+          detail: experience.detail,
+          selected: profile.experience == experience,
+          onTap: () => onEdit((p) => p.copyWith(experience: experience)),
+        ),
+    ],
+  );
 }
 
 /// Two drawings to choose from. It changes nothing but the pictures.
@@ -169,16 +169,18 @@ class PlaceStep extends ConsumerWidget {
             title: access.label,
             detail: access.detail,
             selected: profile.access == access,
-            onTap: () => onEdit((p) => p.copyWith(
-                  access: access,
-                  equipment: switch (access) {
-                    GymAccess.gym => library.allEquipmentIds,
-                    // Starts empty, but keeps an earlier list.
-                    GymAccess.home =>
-                      p.access == GymAccess.home ? p.equipment : const {},
-                    GymAccess.none => const {},
-                  },
-                )),
+            onTap: () => onEdit(
+              (p) => p.copyWith(
+                access: access,
+                equipment: switch (access) {
+                  GymAccess.gym => library.allEquipmentIds,
+                  // Starts empty, but keeps an earlier list.
+                  GymAccess.home =>
+                    p.access == GymAccess.home ? p.equipment : const {},
+                  GymAccess.none => const {},
+                },
+              ),
+            ),
           ),
         if (profile.access == GymAccess.home) ...[
           const SectionTitle('What do you have?', top: 18),
@@ -217,21 +219,21 @@ class _EquipmentChipsState extends ConsumerState<EquipmentChips> {
   Widget build(BuildContext context) {
     final equipment = ref.watch(libraryProvider).equipment;
     Widget chips(Iterable<Equipment> list) => Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in list)
-              ToggleChip(
-                label: item.name,
-                selected: widget.selected.contains(item.id),
-                onTap: () => widget.onChanged(
-                  widget.selected.contains(item.id)
-                      ? widget.selected.difference({item.id})
-                      : {...widget.selected, item.id},
-                ),
-              ),
-          ],
-        );
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final item in list)
+          ToggleChip(
+            label: item.name,
+            selected: widget.selected.contains(item.id),
+            onTap: () => widget.onChanged(
+              widget.selected.contains(item.id)
+                  ? widget.selected.difference({item.id})
+                  : {...widget.selected, item.id},
+            ),
+          ),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,39 +268,38 @@ class DaysStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              for (var weekday = 1; weekday <= 7; weekday++) ...[
-                if (weekday > 1) const SizedBox(width: 6),
-                Expanded(child: _day(context, weekday)),
-              ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            switch (weekdays.length) {
-              1 => 'One day is a start. Two gives clearly better results.',
-              2 => 'Two days train everything twice when each covers the whole '
-                  'body.',
-              3 => 'Three days fits most lives, and is plenty for most people.',
-              4 => 'Four days leaves room to train every area twice.',
-              5 => 'Five days works when you sleep and eat well. Four that you '
-                  'always make beat five that you skip.',
-              _ => 'Six days asks a lot. Take this only when you do it already.',
-            },
-            style: context.text.bodyMedium,
-          ),
-          const SectionTitle('Time for one workout'),
-          Segmented(
-            values: const [30, 45, 60, 75, 90],
-            selected: minutes,
-            label: (value) => '$value min',
-            onChanged: onMinutes,
-          ),
+          for (var weekday = 1; weekday <= 7; weekday++) ...[
+            if (weekday > 1) const SizedBox(width: 6),
+            Expanded(child: _day(context, weekday)),
+          ],
         ],
-      );
+      ),
+      const SizedBox(height: 14),
+      Text(switch (weekdays.length) {
+        1 => 'One day is a start. Two gives clearly better results.',
+        2 =>
+          'Two days train everything twice when each covers the whole '
+              'body.',
+        3 => 'Three days fits most lives, and is plenty for most people.',
+        4 => 'Four days leaves room to train every area twice.',
+        5 =>
+          'Five days works when you sleep and eat well. Four that you '
+              'always make beat five that you skip.',
+        _ => 'Six days asks a lot. Take this only when you do it already.',
+      }, style: context.text.bodyMedium),
+      const SectionTitle('Time for one workout'),
+      Segmented(
+        values: const [30, 45, 60, 75, 90],
+        selected: minutes,
+        label: (value) => '$value min',
+        onChanged: onMinutes,
+      ),
+    ],
+  );
 
   Widget _day(BuildContext context, int weekday) {
     final c = context.pal;
@@ -326,8 +327,9 @@ class DaysStep extends StatelessWidget {
                 maxLines: 1,
                 textScaler: MediaQuery.textScalerOf(context)
                     .clamp(maxScaleFactor: 1.2),
-                style: context.text.labelMedium
-                    ?.copyWith(color: on ? c.background : c.ink),
+                style: context.text.labelMedium?.copyWith(
+                  color: on ? c.background : c.ink,
+                ),
               ),
             ),
           ),
@@ -410,8 +412,9 @@ class SplitStep extends ConsumerWidget {
                     width: 104,
                     child: Text(
                       weekdayName(focus.weekday),
-                      style: context.text.bodyMedium
-                          ?.copyWith(color: context.pal.soft),
+                      style: context.text.bodyMedium?.copyWith(
+                        color: context.pal.soft,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -445,8 +448,10 @@ class OrderRemark extends StatelessWidget {
               group.label.toLowerCase(),
         ];
         if (shared.isEmpty) continue;
-        clashes.add('${weekdayName(week.weekdays[i])} and '
-            '${weekdayName(week.weekdays[j])} both train ${joinWords(shared)}.');
+        clashes.add(
+          '${weekdayName(week.weekdays[i])} and '
+          '${weekdayName(week.weekdays[j])} both train ${joinWords(shared)}.',
+        );
       }
     }
     if (clashes.isEmpty) return const SizedBox.shrink();
@@ -456,9 +461,9 @@ class OrderRemark extends StatelessWidget {
       child: Remark(
         '${clashes.join(' ')} '
         '${better == null ? 'That is one night of rest. It works because PAL '
-            'shares the sets of the week between the two days.' : 'Muscles '
-            'do better with a day in between. This order gives them one: '
-            '${better.map((i) => PlanDay.nameFor(week.groups[i])).join(', ')}.'}',
+                  'shares the sets of the week between the two days.' : 'Muscles '
+                  'do better with a day in between. This order gives them one: '
+                  '${better.map((i) => PlanDay.nameFor(week.groups[i])).join(', ')}.'}',
         caution: true,
         action: better == null
             ? null
@@ -557,7 +562,7 @@ class PreviewStep extends ConsumerWidget {
           replaces
               ? 'You can change every exercise later.'
               : 'You can change every exercise later. The first workout has no '
-                  'weights yet: you choose them, and PAL takes over from there.',
+                    'weights yet: you choose them, and PAL takes over from there.',
           style: context.text.bodySmall,
         ),
       ],

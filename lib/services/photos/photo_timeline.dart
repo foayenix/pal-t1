@@ -21,9 +21,9 @@ class PhotoMonth {
 class PhotoTimeline {
   /// [photos] is newest first.
   PhotoTimeline(this.photos, this.now)
-      : _start = photos.isEmpty
-            ? DateTime(now.year, now.month)
-            : DateTime(photos.last.takenAt.year, photos.last.takenAt.month);
+    : _start = photos.isEmpty
+          ? DateTime(now.year, now.month)
+          : DateTime(photos.last.takenAt.year, photos.last.takenAt.month);
 
   final List<ProgressPhoto> photos;
   final DateTime now;
@@ -39,19 +39,20 @@ class PhotoTimeline {
   }
 
   List<PhotoMonth> year(int index, Pose pose) => [
-        for (var i = 0; i < 12; i++)
-          _month(DateTime(_start.year, _start.month + index * 12 + i), pose),
-      ];
+    for (var i = 0; i < 12; i++)
+      _month(DateTime(_start.year, _start.month + index * 12 + i), pose),
+  ];
 
   PhotoMonth _month(DateTime month, Pose pose) => PhotoMonth(
-        month,
-        photos
-            .where((photo) =>
-                photo.pose == pose &&
-                _monthsBetween(month, photo.takenAt) == 0)
-            .firstOrNull,
-        ahead: _monthsBetween(now, month) > 0,
-      );
+    month,
+    photos
+        .where(
+          (photo) =>
+              photo.pose == pose && _monthsBetween(month, photo.takenAt) == 0,
+        )
+        .firstOrNull,
+    ahead: _monthsBetween(now, month) > 0,
+  );
 }
 
 /// The photos of one day, one for each pose.

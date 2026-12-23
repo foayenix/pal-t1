@@ -19,8 +19,9 @@ void main() {
   });
 
   inEveryLook('a year of progress', (tester, look) async {
-    await tester.openPal(() => demo(
-        now: now, weeks: 44, photoMonths: 11, profile: look.person));
+    await tester.openPal(
+      () => demo(now: now, weeks: 44, photoMonths: 11, profile: look.person),
+    );
     await tester.tap(find.text('Progress'));
     await tester.work(8);
     await tester.shot('photos');

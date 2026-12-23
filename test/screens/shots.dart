@@ -61,20 +61,27 @@ Future<void> loadFonts() async {
   // The flutter command sets this.
   final root = Platform.environment['FLUTTER_ROOT'];
   for (final (family, files) in [
-    ('Barlow', [
-      'assets/fonts/Barlow-400Regular.ttf',
-      'assets/fonts/Barlow-500Medium.ttf',
-      'assets/fonts/Barlow-600SemiBold.ttf',
-      'assets/fonts/Barlow-700Bold.ttf',
-    ]),
-    ('BarlowCondensed', [
-      'assets/fonts/BarlowCondensed-500Medium.ttf',
-      'assets/fonts/BarlowCondensed-600SemiBold.ttf',
-      'assets/fonts/BarlowCondensed-700Bold.ttf',
-    ]),
-    ('MaterialIcons', [
-      '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-    ]),
+    (
+      'Barlow',
+      [
+        'assets/fonts/Barlow-400Regular.ttf',
+        'assets/fonts/Barlow-500Medium.ttf',
+        'assets/fonts/Barlow-600SemiBold.ttf',
+        'assets/fonts/Barlow-700Bold.ttf',
+      ],
+    ),
+    (
+      'BarlowCondensed',
+      [
+        'assets/fonts/BarlowCondensed-500Medium.ttf',
+        'assets/fonts/BarlowCondensed-600SemiBold.ttf',
+        'assets/fonts/BarlowCondensed-700Bold.ttf',
+      ],
+    ),
+    (
+      'MaterialIcons',
+      ['$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'],
+    ),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
@@ -107,7 +114,8 @@ extension Screens on WidgetTester {
   Future<void> work([int rounds = 5]) async {
     for (var i = 0; i < rounds; i++) {
       await runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await pump(const Duration(milliseconds: 200));
     }
   }
@@ -125,8 +133,10 @@ extension Screens on WidgetTester {
   /// covers it.
   Future<void> reach(Finder finder) async {
     for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
-      await drag(find.byType(ListView).hitTestable().last,
-          const Offset(0, -300));
+      await drag(
+        find.byType(ListView).hitTestable().last,
+        const Offset(0, -300),
+      );
       await work(1);
     }
     await Scrollable.ensureVisible(finder.evaluate().first, alignment: .5);
@@ -141,7 +151,9 @@ extension Screens on WidgetTester {
 
   Future<void> scroll(double distance) async {
     await drag(
-        find.byType(Scrollable).hitTestable().first, Offset(0, -distance));
+      find.byType(Scrollable).hitTestable().first,
+      Offset(0, -distance),
+    );
     await work();
   }
 }

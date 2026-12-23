@@ -65,9 +65,11 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
       _set(CameraStatus.ready);
     } on Exception catch (error) {
       unawaited(next?.dispose().catchError((Object _) {}));
-      _set(error is CameraException && error.code.startsWith('CameraAccess')
-          ? CameraStatus.denied
-          : CameraStatus.unavailable);
+      _set(
+        error is CameraException && error.code.startsWith('CameraAccess')
+            ? CameraStatus.denied
+            : CameraStatus.unavailable,
+      );
     }
   }
 
@@ -154,73 +156,73 @@ class CameraFill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: camera,
-        builder: (context, _) {
-          final controller = camera.controller;
-          if (camera.status == CameraStatus.ready && controller != null) {
-            final wide = MediaQuery.orientationOf(context) ==
-                Orientation.landscape;
-            final ratio = controller.value.aspectRatio;
-            return ClipRect(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: 1000 * (wide ? ratio : 1 / ratio),
-                  height: 1000,
-                  child: CameraPreview(controller),
-                ),
-              ),
-            );
-          }
-          if (camera.status == CameraStatus.starting) {
-            return const SizedBox.expand();
-          }
-          final denied = camera.status == CameraStatus.denied;
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.no_photography_outlined,
-                      color: Colors.white70, size: 40),
-                  const SizedBox(height: 14),
-                  Text(
-                    denied
-                        ? 'PAL may not use the camera'
-                        : 'The camera does not start',
-                    textAlign: TextAlign.center,
-                    style:
-                        context.text.titleLarge?.copyWith(color: Colors.white),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    denied
-                        ? 'Allow it in your phone\'s settings, under PAL, and '
-                            'come back. You can also pick a photo you already '
-                            'have.'
-                        : 'Close other apps that use it and try again, or pick '
-                            'a photo you already have.',
-                    textAlign: TextAlign.center,
-                    style: context.text.bodyMedium
-                        ?.copyWith(color: Colors.white70),
-                  ),
-                  const SizedBox(height: 18),
-                  OutlinedButton(
-                    onPressed: onRetry,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white54),
-                      minimumSize: const Size(120, 48),
-                    ),
-                    child: const Text('Try again'),
-                  ),
-                ],
-              ),
+    listenable: camera,
+    builder: (context, _) {
+      final controller = camera.controller;
+      if (camera.status == CameraStatus.ready && controller != null) {
+        final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
+        final ratio = controller.value.aspectRatio;
+        return ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: 1000 * (wide ? ratio : 1 / ratio),
+              height: 1000,
+              child: CameraPreview(controller),
             ),
-          );
-        },
+          ),
+        );
+      }
+      if (camera.status == CameraStatus.starting) {
+        return const SizedBox.expand();
+      }
+      final denied = camera.status == CameraStatus.denied;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.no_photography_outlined,
+                color: Colors.white70,
+                size: 40,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                denied
+                    ? 'PAL may not use the camera'
+                    : 'The camera does not start',
+                textAlign: TextAlign.center,
+                style: context.text.titleLarge?.copyWith(color: Colors.white),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                denied
+                    ? 'Allow it in your phone\'s settings, under PAL, and '
+                          'come back. You can also pick a photo you already '
+                          'have.'
+                    : 'Close other apps that use it and try again, or pick '
+                          'a photo you already have.',
+                textAlign: TextAlign.center,
+                style: context.text.bodyMedium?.copyWith(color: Colors.white70),
+              ),
+              const SizedBox(height: 18),
+              OutlinedButton(
+                onPressed: onRetry,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white54),
+                  minimumSize: const Size(120, 48),
+                ),
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// The big round button that takes the picture.
@@ -232,32 +234,32 @@ class Shutter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        enabled: onTap != null,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 150),
-            opacity: onTap == null ? .4 : 1,
-            child: Container(
-              width: 78,
-              height: 78,
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 4),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.pal.accent,
-                ),
-              ),
+    button: true,
+    enabled: onTap != null,
+    label: label,
+    child: GestureDetector(
+      onTap: onTap,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: onTap == null ? .4 : 1,
+        child: Container(
+          width: 78,
+          height: 78,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 4),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: context.pal.accent,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// A round icon button that stays readable on top of a picture.
@@ -277,18 +279,18 @@ class OnPhotoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: label,
-        onPressed: onTap,
-        icon: Icon(icon),
-        style: IconButton.styleFrom(
-          // Grey, so it is visible on black next to the picture too.
-          backgroundColor: on ? Colors.white : const Color(0xB3303236),
-          foregroundColor: on ? Colors.black : Colors.white,
-          disabledForegroundColor: Colors.white38,
-          disabledBackgroundColor: const Color(0x80303236),
-          fixedSize: const Size.square(50),
-        ),
-      );
+    tooltip: label,
+    onPressed: onTap,
+    icon: Icon(icon),
+    style: IconButton.styleFrom(
+      // Grey, so it is visible on black next to the picture too.
+      backgroundColor: on ? Colors.white : const Color(0xB3303236),
+      foregroundColor: on ? Colors.black : Colors.white,
+      disabledForegroundColor: Colors.white38,
+      disabledBackgroundColor: const Color(0x80303236),
+      fixedSize: const Size.square(50),
+    ),
+  );
 }
 
 /// Keeps white words readable on a bright picture.
@@ -302,14 +304,16 @@ class OnPhotoText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: context.text.titleMedium
-              ?.copyWith(color: Colors.white, shadows: onPhotoShadow),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: context.text.titleMedium?.copyWith(
+        color: Colors.white,
+        shadows: onPhotoShadow,
+      ),
+    ),
+  );
 }
 
 /// A choice next to the shutter.
@@ -327,40 +331,42 @@ class CameraAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        enabled: onTap != null,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 44,
-          child: SizedBox(
-            width: 76,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  // Shows up on a picture and on black.
-                  decoration: const BoxDecoration(
-                    color: Color(0xA62F343A),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    color: onTap == null ? Colors.white38 : Colors.white,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  textScaler: TextScaler.noScaling,
-                  style: context.text.labelSmall
-                      ?.copyWith(color: Colors.white, shadows: onPhotoShadow),
-                ),
-              ],
+    button: true,
+    enabled: onTap != null,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 44,
+      child: SizedBox(
+        width: 76,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              // Shows up on a picture and on black.
+              decoration: const BoxDecoration(
+                color: Color(0xA62F343A),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                color: onTap == null ? Colors.white38 : Colors.white,
+                size: 26,
+              ),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: context.text.labelSmall?.copyWith(
+                color: Colors.white,
+                shadows: onPhotoShadow,
+              ),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

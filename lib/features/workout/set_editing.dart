@@ -33,10 +33,10 @@ Future<void> editWeight(
   final start = kg != null
       ? unit.fromKg(kg)
       : exercise.load.weightOptional
-          ? 0.0
-          : usesLongBar(exercise)
-              ? standardBar(unit)
-              : step * 2;
+      ? 0.0
+      : usesLongBar(exercise)
+      ? standardBar(unit)
+      : step * 2;
   final value = await showNumberSheet(
     context,
     title: set.warmup ? 'Warm-up weight' : 'Weight',
@@ -56,7 +56,9 @@ Future<void> editWeight(
     },
   );
   if (value == null) return;
-  await ref.read(activeWorkoutProvider.notifier).changeWeight(
+  await ref
+      .read(activeWorkoutProvider.notifier)
+      .changeWeight(
         logged,
         set,
         value == 0 && exercise.load.weightOptional ? null : unit.toKg(value),
@@ -82,7 +84,5 @@ Future<void> editReps(
     max: 999,
   );
   if (value == null) return;
-  await ref
-      .read(activeWorkoutProvider.notifier)
-      .changeReps(set, value.round());
+  await ref.read(activeWorkoutProvider.notifier).changeReps(set, value.round());
 }

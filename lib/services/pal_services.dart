@@ -32,12 +32,13 @@ class PalServices {
     String apiUrl = '',
     RecognitionApi? api,
     this.now = DateTime.now,
-  })  : settings = SettingsRepository(db),
-        plans = PlanRepository(db),
-        workouts = WorkoutRepository(db),
-        progress = ProgressRepository(db),
-        backup = BackupService(db, photos) {
-    this.api = api ??
+  }) : settings = SettingsRepository(db),
+       plans = PlanRepository(db),
+       workouts = WorkoutRepository(db),
+       progress = ProgressRepository(db),
+       backup = BackupService(db, photos) {
+    this.api =
+        api ??
         RecognitionApi(
           baseUrl: apiUrl,
           installId: settings.installId,
@@ -69,8 +70,12 @@ class PalServices {
     return PalServices(
       db: db,
       library: Library.parse(
-        exercisesJson: await rootBundle.loadString('assets/data/exercises.json'),
-        equipmentJson: await rootBundle.loadString('assets/data/equipment.json'),
+        exercisesJson: await rootBundle.loadString(
+          'assets/data/exercises.json',
+        ),
+        equipmentJson: await rootBundle.loadString(
+          'assets/data/equipment.json',
+        ),
       ),
       drawings: BodyDrawings.parse(
         await rootBundle.loadString('assets/data/body_map.json'),
@@ -89,23 +94,21 @@ class PalServices {
 
   /// The same services with the profile read again, after a restore or after
   /// everything was deleted.
-  Future<PalServices> reopened() async => PalServices._again(
-        this,
-        await settings.loadProfile(),
-      );
+  Future<PalServices> reopened() async =>
+      PalServices._again(this, await settings.loadProfile());
 
   PalServices._again(PalServices old, this.profile)
-      : library = old.library,
-        drawings = old.drawings,
-        privacy = old.privacy,
-        settings = old.settings,
-        plans = old.plans,
-        workouts = old.workouts,
-        progress = old.progress,
-        photos = old.photos,
-        backup = old.backup,
-        cache = old.cache,
-        now = old.now {
+    : library = old.library,
+      drawings = old.drawings,
+      privacy = old.privacy,
+      settings = old.settings,
+      plans = old.plans,
+      workouts = old.workouts,
+      progress = old.progress,
+      photos = old.photos,
+      backup = old.backup,
+      cache = old.cache,
+      now = old.now {
     api = old.api;
   }
 }

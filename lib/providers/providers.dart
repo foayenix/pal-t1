@@ -22,8 +22,9 @@ final servicesProvider = Provider<PalServices>(
   (ref) => throw StateError('The services are not open yet.'),
 );
 
-final libraryProvider =
-    Provider<Library>((ref) => ref.watch(servicesProvider).library);
+final libraryProvider = Provider<Library>(
+  (ref) => ref.watch(servicesProvider).library,
+);
 
 /// The current day. Changes when the app comes back after midnight.
 final todayProvider = NotifierProvider<Today, DateTime>(Today.new);
@@ -39,8 +40,9 @@ class Today extends Notifier<DateTime> {
 
 // --- Profile and plan ---
 
-final profileProvider =
-    NotifierProvider<ProfileNotifier, Profile>(ProfileNotifier.new);
+final profileProvider = NotifierProvider<ProfileNotifier, Profile>(
+  ProfileNotifier.new,
+);
 
 class ProfileNotifier extends Notifier<Profile> {
   @override
@@ -56,7 +58,9 @@ final trainerProvider = Provider<Trainer>(
   (ref) => Trainer(ref.watch(libraryProvider), ref.watch(profileProvider)),
 );
 
-final planProvider = AsyncNotifierProvider<PlanNotifier, Plan?>(PlanNotifier.new);
+final planProvider = AsyncNotifierProvider<PlanNotifier, Plan?>(
+  PlanNotifier.new,
+);
 
 class PlanNotifier extends AsyncNotifier<Plan?> {
   @override
@@ -88,8 +92,7 @@ class PlanNotifier extends AsyncNotifier<Plan?> {
 
 /// Goes up whenever a workout is finished or deleted. Everything that reads
 /// the log watches it.
-final logVersionProvider =
-    NotifierProvider<LogVersion, int>(LogVersion.new);
+final logVersionProvider = NotifierProvider<LogVersion, int>(LogVersion.new);
 
 class LogVersion extends Notifier<int> {
   @override
@@ -105,8 +108,10 @@ final historyProvider = FutureProvider<List<Workout>>((ref) {
 });
 
 /// Finished sessions of one exercise, newest first.
-final sessionsProvider =
-    FutureProvider.family<List<ExerciseSession>, String>((ref, exerciseId) {
+final sessionsProvider = FutureProvider.family<List<ExerciseSession>, String>((
+  ref,
+  exerciseId,
+) {
   ref.watch(logVersionProvider);
   return ref.watch(servicesProvider).workouts.sessions(exerciseId);
 });
@@ -118,8 +123,10 @@ final workoutProvider = FutureProvider.family<Workout?, int>((ref, id) {
 });
 
 /// What the person did for the first time in one workout.
-final recordsProvider =
-    FutureProvider.family<List<PersonalRecord>, int>((ref, id) async {
+final recordsProvider = FutureProvider.family<List<PersonalRecord>, int>((
+  ref,
+  id,
+) async {
   final library = ref.watch(libraryProvider);
   final workout = await ref.watch(workoutProvider(id).future);
   final records = <PersonalRecord>[];
@@ -141,8 +148,10 @@ final recordsProvider =
 });
 
 /// What to aim for next in one exercise.
-final targetProvider =
-    FutureProvider.family<Target, PlanItemKey>((ref, key) async {
+final targetProvider = FutureProvider.family<Target, PlanItemKey>((
+  ref,
+  key,
+) async {
   final trainer = ref.watch(trainerProvider);
   final history = await ref.watch(sessionsProvider(key.item.exerciseId).future);
   ref.watch(todayProvider);
@@ -171,12 +180,19 @@ class PlanItemKey {
 
   @override
   int get hashCode => Object.hash(
-      item.exerciseId, item.sets, item.repMin, item.repMax, item.rest);
+    item.exerciseId,
+    item.sets,
+    item.repMin,
+    item.repMax,
+    item.rest,
+  );
 }
 
 /// The targets for a day, in the order of its exercises.
-final dayTargetsProvider =
-    FutureProvider.family<List<Target>, String>((ref, dayId) async {
+final dayTargetsProvider = FutureProvider.family<List<Target>, String>((
+  ref,
+  dayId,
+) async {
   final plan = await ref.watch(planProvider.future);
   final items = plan?.dayById(dayId)?.items ?? const <PlanItem>[];
   return [
@@ -191,8 +207,9 @@ final nextUpProvider = FutureProvider<NextUp?>((ref) async {
   final plan = await ref.watch(planProvider.future);
   final history = await ref.watch(historyProvider.future);
   if (plan == null) return null;
-  final last =
-      history.where((workout) => workout.planDayId != null).firstOrNull;
+  final last = history
+      .where((workout) => workout.planDayId != null)
+      .firstOrNull;
   return nextUp(
     plan,
     now: today,
@@ -205,8 +222,9 @@ final nextUpProvider = FutureProvider<NextUp?>((ref) async {
 });
 
 /// The workout that is going on, or null.
-final activeWorkoutProvider =
-    AsyncNotifierProvider<ActiveWorkout, Workout?>(ActiveWorkout.new);
+final activeWorkoutProvider = AsyncNotifierProvider<ActiveWorkout, Workout?>(
+  ActiveWorkout.new,
+);
 
 class ActiveWorkout extends AsyncNotifier<Workout?> {
   @override
@@ -250,8 +268,10 @@ class ActiveWorkout extends AsyncNotifier<Workout?> {
 
   Future<Target> _targetFor(String exerciseId, {int sets = 3}) {
     final trainer = ref.read(trainerProvider);
-    final item = trainer.builder
-        .itemFor(trainer.library.exercise(exerciseId)!, sets: sets);
+    final item = trainer.builder.itemFor(
+      trainer.library.exercise(exerciseId)!,
+      sets: sets,
+    );
     return ref.read(targetProvider(PlanItemKey(item)).future);
   }
 
@@ -367,7 +387,9 @@ class RestState {
   final int seconds;
 }
 
-final restProvider = NotifierProvider<RestNotifier, RestState?>(RestNotifier.new);
+final restProvider = NotifierProvider<RestNotifier, RestState?>(
+  RestNotifier.new,
+);
 
 class RestNotifier extends Notifier<RestState?> {
   Timer? _timer;
@@ -379,9 +401,9 @@ class RestNotifier extends Notifier<RestState?> {
   }
 
   void start(int seconds) => _set(
-        ref.read(servicesProvider).now().add(Duration(seconds: seconds)),
-        seconds,
-      );
+    ref.read(servicesProvider).now().add(Duration(seconds: seconds)),
+    seconds,
+  );
 
   void extend(int seconds) {
     final rest = state;
@@ -408,7 +430,9 @@ class RestNotifier extends Notifier<RestState?> {
 
 /// Every progress photo on this phone, newest first.
 final photosProvider =
-    AsyncNotifierProvider<PhotosNotifier, List<ProgressPhoto>>(PhotosNotifier.new);
+    AsyncNotifierProvider<PhotosNotifier, List<ProgressPhoto>>(
+      PhotosNotifier.new,
+    );
 
 class PhotosNotifier extends AsyncNotifier<List<ProgressPhoto>> {
   @override
@@ -438,7 +462,11 @@ class PhotosNotifier extends AsyncNotifier<List<ProgressPhoto>> {
     await _reload();
   }
 
-  Future<void> move(ProgressPhoto photo, {DateTime? takenAt, Pose? pose}) async {
+  Future<void> move(
+    ProgressPhoto photo, {
+    DateTime? takenAt,
+    Pose? pose,
+  }) async {
     await _services.progress.movePhoto(
       photo.id,
       takenAt ?? photo.takenAt,
@@ -474,7 +502,9 @@ Future<({List<ProgressPhoto> here, List<ProgressPhoto> lost})> _find(
 
 /// Body weight, oldest first.
 final weightsProvider =
-    AsyncNotifierProvider<WeightsNotifier, List<BodyWeight>>(WeightsNotifier.new);
+    AsyncNotifierProvider<WeightsNotifier, List<BodyWeight>>(
+      WeightsNotifier.new,
+    );
 
 class WeightsNotifier extends AsyncNotifier<List<BodyWeight>> {
   @override
@@ -496,11 +526,13 @@ class WeightsNotifier extends AsyncNotifier<List<BodyWeight>> {
 
 /// The latest body weight in kg, or null when none was entered.
 final bodyWeightProvider = Provider<double?>(
-    (ref) => ref.watch(weightsProvider).value?.lastOrNull?.kg);
+  (ref) => ref.watch(weightsProvider).value?.lastOrNull?.kg,
+);
 
 /// Photo comparisons, newest first.
-final checkInsProvider =
-    AsyncNotifierProvider<CheckInsNotifier, List<CheckIn>>(CheckInsNotifier.new);
+final checkInsProvider = AsyncNotifierProvider<CheckInsNotifier, List<CheckIn>>(
+  CheckInsNotifier.new,
+);
 
 class CheckInsNotifier extends AsyncNotifier<List<CheckIn>> {
   @override
@@ -518,14 +550,18 @@ class CheckInsNotifier extends AsyncNotifier<List<CheckIn>> {
   Future<void> answer(CheckIn checkIn, int index, ProposalStatus status) async {
     final proposal = checkIn.proposals[index];
     if (status == ProposalStatus.accepted) {
-      await ref.read(planProvider.notifier).editDay(
+      await ref
+          .read(planProvider.notifier)
+          .editDay(
             proposal.dayId,
-            (day) => day.copyWith(items: [
-              for (final item in day.items)
-                item.exerciseId == proposal.exerciseId
-                    ? item.copyWith(sets: proposal.toSets)
-                    : item,
-            ]),
+            (day) => day.copyWith(
+              items: [
+                for (final item in day.items)
+                  item.exerciseId == proposal.exerciseId
+                      ? item.copyWith(sets: proposal.toSets)
+                      : item,
+              ],
+            ),
           );
     }
     final progress = ref.read(servicesProvider).progress;
@@ -538,8 +574,9 @@ class CheckInsNotifier extends AsyncNotifier<List<CheckIn>> {
 }
 
 /// Equipment ids, most recently scanned first.
-final recentScansProvider =
-    AsyncNotifierProvider<RecentScans, List<String>>(RecentScans.new);
+final recentScansProvider = AsyncNotifierProvider<RecentScans, List<String>>(
+  RecentScans.new,
+);
 
 class RecentScans extends AsyncNotifier<List<String>> {
   @override

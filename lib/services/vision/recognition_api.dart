@@ -120,7 +120,10 @@ class RecognitionApi {
     return ScanResult(match, ids, otherName: other);
   }
 
-  Future<PhotoReview> compare(List<PhotoPair> pairs, {required int days}) async {
+  Future<PhotoReview> compare(
+    List<PhotoPair> pairs, {
+    required int days,
+  }) async {
     final json = await _post('/v1/check-in', {
       'days': days,
       'pairs': [
@@ -139,8 +142,10 @@ class RecognitionApi {
       changes: {
         if (comparable)
           for (final area in json['areas'] as List? ?? const [])
-            if (area
-                case {'area': final String area, 'change': final String change})
+            if (area case {
+              'area': final String area,
+              'change': final String change,
+            })
               ?MuscleGroup.byName(area): Change.values.firstWhere(
                 (value) => value.name == change,
                 orElse: () => Change.unsure,

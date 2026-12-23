@@ -37,7 +37,11 @@ class TodayScreen extends ConsumerWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
-                    pagePadding, 18, pagePadding, 24),
+                  pagePadding,
+                  18,
+                  pagePadding,
+                  24,
+                ),
                 children: [
                   _Heading(next: next, active: active),
                   const SizedBox(height: 22),
@@ -89,8 +93,12 @@ class _Heading extends ConsumerWidget {
             0 => 'Today, ${shortDate(today, now: today)}',
             1 => 'Tomorrow',
             _ => weekdayName(
-                DateTime(today.year, today.month, today.day + next.inDays)
-                    .weekday),
+              DateTime(
+                today.year,
+                today.month,
+                today.day + next.inDays,
+              ).weekday,
+            ),
           };
     final minutes = (PlanBuilder.secondsFor(items, library) / 300).round() * 5;
     return WithPicture(
@@ -185,7 +193,9 @@ class _DayExercises extends ConsumerWidget {
               goal: targets == null || i >= targets.length
                   ? itemGoal(exercise, item)
                   : targetGoal(exercise, targets[i]),
-              target: targets == null || i >= targets.length ? null : targets[i],
+              target: targets == null || i >= targets.length
+                  ? null
+                  : targets[i],
               unit: unit,
               onTap: () => context.push('/exercise/${exercise.id}'),
             ),
@@ -266,9 +276,9 @@ class _PhotoReminder extends ConsumerWidget {
             Text(
               first
                   ? 'You cannot take a "before" photo later. They stay on this '
-                      'phone.'
+                        'phone.'
                   : 'Your last ones are ${span(age)} old. Use the same spot and '
-                      'the same light.',
+                        'the same light.',
               style: context.text.bodySmall,
             ),
             const SizedBox(height: 6),
@@ -308,42 +318,42 @@ class _StartBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.pal.background,
-          border: Border(top: BorderSide(color: context.pal.line)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(pagePadding, 12, 8, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: active != null
-                      ? () => context.push('/workout')
-                      : next.day.items.isEmpty
-                          ? null
-                          : () => startDay(context, ref, next.day),
-                  child: Text(
-                    active != null
-                        ? 'Continue'
-                        : next.inDays == 0
-                            ? 'Start workout'
-                            : 'Start it today',
-                  ),
-                ),
+    decoration: BoxDecoration(
+      color: context.pal.background,
+      border: Border(top: BorderSide(color: context.pal.line)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(pagePadding, 12, 8, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton(
+              onPressed: active != null
+                  ? () => context.push('/workout')
+                  : next.day.items.isEmpty
+                  ? null
+                  : () => startDay(context, ref, next.day),
+              child: Text(
+                active != null
+                    ? 'Continue'
+                    : next.inDays == 0
+                    ? 'Start workout'
+                    : 'Start it today',
               ),
-              if (active == null)
-                IconButton(
-                  tooltip: 'Choose another workout',
-                  icon: const Icon(Icons.swap_vert),
-                  onPressed: () => _chooseOther(context, ref),
-                )
-              else
-                const SizedBox(width: pagePadding - 8),
-            ],
+            ),
           ),
-        ),
-      );
+          if (active == null)
+            IconButton(
+              tooltip: 'Choose another workout',
+              icon: const Icon(Icons.swap_vert),
+              onPressed: () => _chooseOther(context, ref),
+            )
+          else
+            const SizedBox(width: pagePadding - 8),
+        ],
+      ),
+    ),
+  );
 
   Future<void> _chooseOther(BuildContext context, WidgetRef ref) async {
     final plan = ref.read(planProvider).value!;
@@ -356,7 +366,8 @@ class _StartBar extends ConsumerWidget {
             if (day.items.isNotEmpty)
               ChoiceRow(
                 title: day.name,
-                detail: '${weekdayName(day.weekday)}, '
+                detail:
+                    '${weekdayName(day.weekday)}, '
                     '${plural(day.items.length, 'exercise')}',
                 selected: day.id == next.day.id,
                 onTap: () => Navigator.pop(context, day),
@@ -379,8 +390,7 @@ class _StartBar extends ConsumerWidget {
     }
   }
 
-  static const _open =
-      PlanDay(id: '', weekday: 1, groups: [], items: []);
+  static const _open = PlanDay(id: '', weekday: 1, groups: [], items: []);
 }
 
 /// Starts the workout of [day] and opens it.

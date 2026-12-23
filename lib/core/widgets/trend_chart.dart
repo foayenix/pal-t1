@@ -36,7 +36,8 @@ class _TrendChartState extends State<TrendChart> {
     final plot = _Plot(widget.points, Size(width, widget.height));
     var best = 0;
     for (var i = 1; i < widget.points.length; i++) {
-      if ((plot.x(i) - position.dx).abs() < (plot.x(best) - position.dx).abs()) {
+      if ((plot.x(i) - position.dx).abs() <
+          (plot.x(best) - position.dx).abs()) {
         best = i;
       }
     }
@@ -49,7 +50,8 @@ class _TrendChartState extends State<TrendChart> {
     final first = points.first;
     final last = points.last;
     return Semantics(
-      label: 'From ${widget.format(first.value)} on '
+      label:
+          'From ${widget.format(first.value)} on '
           '${shortDate(first.date, now: widget.now)} to '
           '${widget.format(last.value)} on '
           '${shortDate(last.date, now: widget.now)}',
@@ -91,9 +93,13 @@ List<double> niceTicks(double low, double high) {
   final span = max(high - low, high.abs() * .02 + .5);
   final rough = span / 2;
   final power = pow(10, (log(rough) / ln10).floor()).toDouble();
-  final step = [1, 2, 2.5, 5, 10]
-      .map((part) => part * power)
-      .firstWhere((value) => value >= rough);
+  final step = [
+    1,
+    2,
+    2.5,
+    5,
+    10,
+  ].map((part) => part * power).firstWhere((value) => value >= rough);
   final start = (low / step).floor() * step;
   final ticks = <double>[];
   for (var value = start.toDouble(); ; value += step) {
@@ -104,10 +110,10 @@ List<double> niceTicks(double low, double high) {
 
 class _Plot {
   _Plot(this.points, this.size)
-      : ticks = niceTicks(
-          points.map((p) => p.value).reduce(min),
-          points.map((p) => p.value).reduce(max),
-        );
+    : ticks = niceTicks(
+        points.map((p) => p.value).reduce(min),
+        points.map((p) => p.value).reduce(max),
+      );
 
   final List<TrendPoint> points;
   final Size size;
@@ -157,11 +163,11 @@ class _TrendPainter extends CustomPainter {
   final TextScaler scaler;
 
   TextPainter _text(String text, TextStyle style) => TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler.clamp(maxScaleFactor: 1.3),
-        maxLines: 1,
-      )..layout();
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler.clamp(maxScaleFactor: 1.3),
+    maxLines: 1,
+  )..layout();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,8 +204,10 @@ class _TrendPainter extends CustomPainter {
       );
 
     final bottom = size.height - _Plot.bottom + 7;
-    _text(shortDate(points.first.date, now: now), label)
-        .paint(canvas, Offset(0, bottom));
+    _text(
+      shortDate(points.first.date, now: now),
+      label,
+    ).paint(canvas, Offset(0, bottom));
     final end = _text(shortDate(points.last.date, now: now), label);
     end.paint(canvas, Offset(plot.plotRight - end.width, bottom));
 
@@ -228,7 +236,10 @@ class _TrendPainter extends CustomPainter {
     main.paint(canvas, Offset(left, max(2, height)));
     day?.paint(
       canvas,
-      Offset(left + main.width, max(2, height) + (main.height - day.height) / 2),
+      Offset(
+        left + main.width,
+        max(2, height) + (main.height - day.height) / 2,
+      ),
     );
   }
 

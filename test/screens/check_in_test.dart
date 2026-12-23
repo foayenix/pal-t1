@@ -13,26 +13,32 @@ void main() {
 
   inEveryLook('compare, then change the plan', (tester, look) async {
     await FakeCamera.use(const MannequinScene(growth: 1));
-    final services = await tester.openPal(() => demo(
-          now: now,
-          weeks: 20,
-          photoMonths: 5,
-          profile: look.person,
-          api: FakeApi(
-            review: const PhotoReview(comparable: true, tip: '', changes: {
+    final services = await tester.openPal(
+      () => demo(
+        now: now,
+        weeks: 20,
+        photoMonths: 5,
+        profile: look.person,
+        api: FakeApi(
+          review: const PhotoReview(
+            comparable: true,
+            tip: '',
+            changes: {
               MuscleGroup.chest: Change.more,
               MuscleGroup.back: Change.more,
               MuscleGroup.shoulders: Change.same,
               MuscleGroup.arms: Change.same,
               MuscleGroup.legs: Change.more,
               MuscleGroup.core: Change.unsure,
-            }),
+            },
           ),
-        ));
-    Future<int> sets() async => (await tester.runAsync(services.plans.active))!
-        .days
-        .expand((day) => day.items)
-        .fold<int>(0, (sum, item) => sum + item.sets);
+        ),
+      ),
+    );
+    Future<int> sets() async =>
+        (await tester.runAsync(services.plans.active))!.days
+            .expand((day) => day.items)
+            .fold<int>(0, (sum, item) => sum + item.sets);
     final before = await sets();
 
     await tester.tap(find.text('Progress'));

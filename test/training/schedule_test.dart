@@ -7,12 +7,15 @@ import 'package:pal_app/services/training/schedule.dart';
 PlanDay _day(String id, int weekday) =>
     PlanDay(id: id, weekday: weekday, groups: const [], items: const []);
 
-final _plan = Plan(createdAt: DateTime(2026), days: [
-  _day('mon', DateTime.monday),
-  _day('tue', DateTime.tuesday),
-  _day('thu', DateTime.thursday),
-  _day('fri', DateTime.friday),
-]);
+final _plan = Plan(
+  createdAt: DateTime(2026),
+  days: [
+    _day('mon', DateTime.monday),
+    _day('tue', DateTime.tuesday),
+    _day('thu', DateTime.thursday),
+    _day('fri', DateTime.friday),
+  ],
+);
 
 void main() {
   // 2 March 2026 is a Monday.
@@ -39,7 +42,10 @@ void main() {
 
     test('is for the next training day once today is done', () {
       expect(next(day(0), last: 'mon', at: monday), ('tue', 1));
-      expect(next(day(4), last: 'fri', at: DateTime(2026, 3, 6, 7)), ('mon', 3));
+      expect(next(day(4), last: 'fri', at: DateTime(2026, 3, 6, 7)), (
+        'mon',
+        3,
+      ));
     });
 
     test('a missed day is not skipped', () {
@@ -55,8 +61,13 @@ void main() {
     });
 
     test('there is none without training days', () {
-      expect(nextUp(Plan(createdAt: DateTime(2026), days: const []), now: monday),
-          isNull);
+      expect(
+        nextUp(
+          Plan(createdAt: DateTime(2026), days: const []),
+          now: monday,
+        ),
+        isNull,
+      );
     });
   });
 

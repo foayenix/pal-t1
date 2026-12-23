@@ -69,7 +69,8 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     final days = ref.watch(photoDaysProvider);
     if (days.isEmpty) return Scaffold(appBar: AppBar());
     final to = days.where((day) => day.date == _to).firstOrNull ?? days.first;
-    final from = days.where((day) => day.date == _from).firstOrNull ??
+    final from =
+        days.where((day) => day.date == _from).firstOrNull ??
         dayToCompare(days, apart: minDaysToAdjust);
     if (from == null) return Scaffold(appBar: AppBar());
     final today = ref.watch(todayProvider);
@@ -86,7 +87,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     final shown = poses.contains(_pose)
         ? _pose!
         : poses.where((pose) => _seenFrom[pose]!.contains(group)).firstOrNull ??
-            poses.firstOrNull;
+              poses.firstOrNull;
     final dates = PhotoDates(
       before: from.date,
       after: to.date,
@@ -173,7 +174,11 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(
-                            pagePadding, 0, pagePadding, 28),
+                          pagePadding,
+                          0,
+                          pagePadding,
+                          28,
+                        ),
                         children: [
                           dates,
                           if (poses.length > 1) choosePose,
@@ -206,16 +211,22 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
-                          pagePadding, 10, pagePadding, 12),
+                        pagePadding,
+                        10,
+                        pagePadding,
+                        12,
+                      ),
                       child: SizedBox(
                         width: double.infinity,
                         child: FilledButton(
                           onPressed: _changes.isEmpty || _saving
                               ? null
                               : () => _finish(from, to, gap, groups),
-                          child: Text(_changes.isEmpty
-                              ? 'Answer at least one'
-                              : 'See what it means'),
+                          child: Text(
+                            _changes.isEmpty
+                                ? 'Answer at least one'
+                                : 'See what it means',
+                          ),
                         ),
                       ),
                     ),
@@ -228,9 +239,9 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
 
   /// Every question starts with the pose that shows its area best.
   void _goTo(int question) => setState(() {
-        _question = question;
-        _pose = null;
-      });
+    _question = question;
+    _pose = null;
+  });
 
   /// What AI made of the photos, or null when it did not look.
   Widget? _note(VoidCallback look) {
@@ -239,32 +250,32 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       return Remark(
         review.comparable
             ? 'Filled in by AI from your photos. It can be wrong, and you '
-                'know your body better, so change what you see differently.'
+                  'know your body better, so change what you see differently.'
             : 'AI finds these photos hard to compare. '
-                '${review.tip.isEmpty ? '' : '${review.tip} '}'
-                'You can still answer by your own eye.',
+                  '${review.tip.isEmpty ? '' : '${review.tip} '}'
+                  'You can still answer by your own eye.',
         caution: !review.comparable,
       );
     }
     return switch (_problem) {
       null => null,
       final problem => Remark(
-          switch (problem) {
-            RecognitionProblem.offline =>
-              'No connection, so AI could not look. Answer yourself, or try '
-                  'again.',
-            RecognitionProblem.limit =>
-              'You reached today\'s limit. Answer yourself, or try again '
-                  'tomorrow.',
-            RecognitionProblem.failed =>
-              'AI could not look at these photos. Answer yourself, or try '
-                  'again.',
-          },
-          caution: true,
-          action: problem == RecognitionProblem.limit
-              ? null
-              : TextButton(onPressed: look, child: const Text('Try again')),
-        ),
+        switch (problem) {
+          RecognitionProblem.offline =>
+            'No connection, so AI could not look. Answer yourself, or try '
+                'again.',
+          RecognitionProblem.limit =>
+            'You reached today\'s limit. Answer yourself, or try again '
+                'tomorrow.',
+          RecognitionProblem.failed =>
+            'AI could not look at these photos. Answer yourself, or try '
+                'again.',
+        },
+        caution: true,
+        action: problem == RecognitionProblem.limit
+            ? null
+            : TextButton(onPressed: look, child: const Text('Try again')),
+      ),
     };
   }
 
@@ -277,8 +288,12 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     int gap,
     List<MuscleGroup> groups,
   ) async {
-    final agreed = await askPhotoConsent(context, ref, PhotoUse.progress,
-        agreeLabel: 'Agree and compare');
+    final agreed = await askPhotoConsent(
+      context,
+      ref,
+      PhotoUse.progress,
+      agreeLabel: 'Agree and compare',
+    );
     if (!agreed || !mounted) return;
     final services = ref.read(servicesProvider);
     setState(() {
@@ -292,15 +307,15 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
         final [before, after] = [
           for (final photo in [from.poses[pose]!, to.poses[pose]!])
             await photoForUpload(
-                await services.photos.file(photo.file).readAsBytes()),
+              await services.photos.file(photo.file).readAsBytes(),
+            ),
         ];
         return PhotoPair(pose, before, after);
       }
 
-      review = await services.api.compare(
-        [for (final pose in poses) await pair(pose)],
-        days: gap,
-      );
+      review = await services.api.compare([
+        for (final pose in poses) await pair(pose),
+      ], days: gap);
     } on RecognitionException catch (error) {
       problem = error.problem;
     } on UnreadablePhoto {
@@ -401,10 +416,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     if (plan == null || !mounted) return;
     setState(() => _saving = true);
     final library = ref.read(libraryProvider);
-    final changes = {
-      for (final group in groups)
-        group: ?_changes[group],
-    };
+    final changes = {for (final group in groups) group: ?_changes[group]};
     final facts = CheckInFacts.from(
       plan: plan,
       workouts: await ref.read(historyProvider.future),
@@ -423,16 +435,20 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       sessionsDone: facts.sessionsDone,
       strength: facts.strength,
     );
-    final id = await ref.read(checkInsProvider.notifier).add(CheckIn(
-          id: 0,
-          createdAt: ref.read(servicesProvider).now(),
-          fromDate: from.date,
-          toDate: to.date,
-          changes: changes,
-          notes: advice.notes,
-          proposals: advice.proposals,
-          usedAi: _usedAi,
-        ));
+    final id = await ref
+        .read(checkInsProvider.notifier)
+        .add(
+          CheckIn(
+            id: 0,
+            createdAt: ref.read(servicesProvider).now(),
+            fromDate: from.date,
+            toDate: to.date,
+            changes: changes,
+            notes: advice.notes,
+            proposals: advice.proposals,
+            usedAi: _usedAi,
+          ),
+        );
     if (mounted) context.pushReplacement('/progress/check-in/$id');
   }
 }
@@ -557,24 +573,21 @@ class _Looking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 3),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                'Looking at your photos',
-                style: context.text.labelLarge,
-              ),
-            ),
-          ],
+    constraints: const BoxConstraints(minHeight: 48),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox.square(
+          dimension: 18,
+          child: CircularProgressIndicator(strokeWidth: 3),
         ),
-      );
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text('Looking at your photos', style: context.text.labelLarge),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Answer extends StatelessWidget {
@@ -590,25 +603,25 @@ class _Answer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(group.label, style: context.text.titleMedium),
-            ),
-            Segmented<Change?>(
-              values: Change.values,
-              selected: change,
-              label: (change) => switch (change) {
-                Change.more => 'Bigger',
-                Change.same => 'Same',
-                _ => 'Hard to tell',
-              },
-              onChanged: (change) => onChanged(change!),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(group.label, style: context.text.titleMedium),
         ),
-      );
+        Segmented<Change?>(
+          values: Change.values,
+          selected: change,
+          label: (change) => switch (change) {
+            Change.more => 'Bigger',
+            Change.same => 'Same',
+            _ => 'Hard to tell',
+          },
+          onChanged: (change) => onChanged(change!),
+        ),
+      ],
+    ),
+  );
 }

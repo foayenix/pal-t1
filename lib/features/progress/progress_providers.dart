@@ -8,15 +8,17 @@ import '../../services/training/check_in_facts.dart';
 import '../../services/training/lifts.dart';
 
 /// Every exercise in the log with how it went.
-final liftsProvider = FutureProvider<List<LiftProgress>>((ref) async =>
-    liftProgress(
-      await ref.watch(historyProvider.future),
-      ref.watch(libraryProvider),
-      bodyKg: ref.watch(bodyWeightProvider),
-    ));
+final liftsProvider = FutureProvider<List<LiftProgress>>(
+  (ref) async => liftProgress(
+    await ref.watch(historyProvider.future),
+    ref.watch(libraryProvider),
+    bodyKg: ref.watch(bodyWeightProvider),
+  ),
+);
 
 final photoDaysProvider = Provider<List<PhotoDay>>(
-    (ref) => photoDays(ref.watch(photosProvider).value ?? const []));
+  (ref) => photoDays(ref.watch(photosProvider).value ?? const []),
+);
 
 typedef Period = ({DateTime from, DateTime to});
 
@@ -39,18 +41,24 @@ class Meanwhile {
   bool get isEmpty => workouts == 0 && weightChange == null;
 }
 
-final meanwhileProvider =
-    FutureProvider.family<Meanwhile, Period>((ref, period) async {
+final meanwhileProvider = FutureProvider.family<Meanwhile, Period>((
+  ref,
+  period,
+) async {
   final plan = await ref.watch(planProvider.future);
   final history = await ref.watch(historyProvider.future);
   final weights = await ref.watch(weightsProvider.future);
   double? weightNear(DateTime date) {
-    final near = [
-      for (final weight in weights)
-        if (daysBetween(weight.date, date).abs() <= 14) weight,
-    ]..sort((a, b) => daysBetween(a.date, date)
-        .abs()
-        .compareTo(daysBetween(b.date, date).abs()));
+    final near =
+        [
+          for (final weight in weights)
+            if (daysBetween(weight.date, date).abs() <= 14) weight,
+        ]..sort(
+          (a, b) => daysBetween(
+            a.date,
+            date,
+          ).abs().compareTo(daysBetween(b.date, date).abs()),
+        );
     return near.firstOrNull?.kg;
   }
 

@@ -15,9 +15,9 @@ class PalMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: Size.square(size),
-        painter: MarkPainter(corners: corners, plate: plate),
-      );
+    size: Size.square(size),
+    painter: MarkPainter(corners: corners, plate: plate),
+  );
 }
 
 /// Four corners of a square frame.

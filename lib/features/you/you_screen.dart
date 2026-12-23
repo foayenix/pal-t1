@@ -136,8 +136,9 @@ class YouScreen extends ConsumerWidget {
                   title: 'Body in the drawings',
                   builder: (_) => Consumer(
                     builder: (context, ref, _) => FigureChoice(
-                      selected:
-                          ref.watch(profileProvider.select((p) => p.figure)),
+                      selected: ref.watch(
+                        profileProvider.select((p) => p.figure),
+                      ),
                       onChanged: (figure) =>
                           change((p) => p.copyWith(figure: figure)),
                     ),
@@ -159,14 +160,12 @@ class YouScreen extends ConsumerWidget {
             ]),
             const SectionTitle('Your data'),
             _Rows([
-              _Row(
-                title: 'Privacy',
-                onTap: () => context.push('/you/privacy'),
-              ),
+              _Row(title: 'Privacy', onTap: () => context.push('/you/privacy')),
               Builder(
                 builder: (context) => _Row(
                   title: 'Save a backup',
-                  detail: 'Everything in one file, photos included. Anyone who '
+                  detail:
+                      'Everything in one file, photos included. Anyone who '
                       'has the file can open it.',
                   onTap: () => shareBackup(context, ref),
                 ),
@@ -236,25 +235,31 @@ class YouScreen extends ConsumerWidget {
       builder: (_) => _Form(profile: before, form: form),
     );
     if (after == null || !context.mounted) return;
-    final changed = after.goal != before.goal ||
+    final changed =
+        after.goal != before.goal ||
         after.experience != before.experience ||
         after.minutes != before.minutes ||
         after.access != before.access ||
         after.equipment.length != before.equipment.length ||
         !after.equipment.containsAll(before.equipment);
     if (!changed) return;
-    await ref.read(profileProvider.notifier).change((p) => p.copyWith(
-          goal: after.goal,
-          experience: after.experience,
-          minutes: after.minutes,
-          access: after.access,
-          equipment: after.equipment,
-        ));
+    await ref
+        .read(profileProvider.notifier)
+        .change(
+          (p) => p.copyWith(
+            goal: after.goal,
+            experience: after.experience,
+            minutes: after.minutes,
+            access: after.access,
+            equipment: after.equipment,
+          ),
+        );
     if (!context.mounted) return;
     if (await confirm(
           context,
           title: 'Make a new plan for this?',
-          text: 'You see it before anything changes. Your history and your '
+          text:
+              'You see it before anything changes. Your history and your '
               'weights stay.',
           yes: 'Show me',
         ) &&
@@ -267,7 +272,8 @@ class YouScreen extends ConsumerWidget {
     if (!await confirm(
       context,
       title: 'Delete everything?',
-      text: 'Your plan, workouts, body weight and photos on this phone. There '
+      text:
+          'Your plan, workouts, body weight and photos on this phone. There '
           'is no copy anywhere else, unless you saved a backup.',
       yes: 'Delete everything',
       danger: true,
@@ -340,14 +346,19 @@ class _Jumps extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final choices = _choices[profile.unit]!;
-    void set(LoadType load, double step) =>
-        ref.read(profileProvider.notifier).change((p) => p.copyWith(steps: {
+    void set(LoadType load, double step) => ref
+        .read(profileProvider.notifier)
+        .change(
+          (p) => p.copyWith(
+            steps: {
               ...p.steps,
               load: step,
               // These come from the same rack.
               if (load == LoadType.dumbbell) LoadType.singleDumbbell: step,
               if (load == LoadType.machine) LoadType.assisted: step,
-            }));
+            },
+          ),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -382,16 +393,16 @@ class _Rows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            for (final (i, row) in rows.indexed) ...[
-              if (i > 0) const Divider(indent: 16, endIndent: 16),
-              row,
-            ],
-          ],
-        ),
-      );
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0) const Divider(indent: 16, endIndent: 16),
+          row,
+        ],
+      ],
+    ),
+  );
 }
 
 class _Row extends StatelessWidget {
@@ -414,10 +425,7 @@ class _Row extends StatelessWidget {
     final c = context.pal;
     final answer = value == null
         ? null
-        : Text(
-            value!,
-            style: context.text.bodyMedium?.copyWith(color: c.soft),
-          );
+        : Text(value!, style: context.text.bodyMedium?.copyWith(color: c.soft));
     final large = largeText(context);
     return Semantics(
       button: true,
@@ -435,8 +443,9 @@ class _Row extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: context.text.titleMedium
-                            ?.copyWith(color: danger ? c.danger : null),
+                        style: context.text.titleMedium?.copyWith(
+                          color: danger ? c.danger : null,
+                        ),
                       ),
                       if (detail != null)
                         Text(detail!, style: context.text.bodySmall),
@@ -478,27 +487,27 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: InkWell(
-          onTap: () => onChanged(!value),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: context.text.titleMedium),
-                      if (detail != null)
-                        Text(detail!, style: context.text.bodySmall),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Switch(value: value, onChanged: onChanged),
-              ],
+    child: InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: context.text.titleMedium),
+                  if (detail != null)
+                    Text(detail!, style: context.text.bodySmall),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Switch(value: value, onChanged: onChanged),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

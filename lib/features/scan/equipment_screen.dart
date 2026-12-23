@@ -87,13 +87,16 @@ class _EquipmentScreenState extends ConsumerState<EquipmentScreen> {
             _ForToday(
               exercise: exercise,
               // The title says it already.
-              named: exercise.name.toLowerCase() !=
-                  equipment.name.toLowerCase(),
+              named:
+                  exercise.name.toLowerCase() != equipment.name.toLowerCase(),
             ),
           const SectionTitle('Set it up'),
           Steps(equipment.setup),
-          Remark(equipment.safety,
-              icon: Icons.warning_amber_rounded, caution: true),
+          Remark(
+            equipment.safety,
+            icon: Icons.warning_amber_rounded,
+            caution: true,
+          ),
           if (exercise != null) HowTo(exercise),
           if (others.isNotEmpty) ...[
             const SectionTitle('What else you can do here'),
@@ -153,8 +156,7 @@ class _ForToday extends ConsumerWidget {
     final active = ref.watch(activeWorkoutProvider).value;
     final plan = ref.watch(planProvider).value;
     final next = ref.watch(nextUpProvider).value;
-    final day =
-        active == null ? next?.day : plan?.dayById(active.planDayId);
+    final day = active == null ? next?.day : plan?.dayById(active.planDayId);
     final fit = fitOf(
       exercise,
       library: library,
@@ -167,14 +169,14 @@ class _ForToday extends ConsumerWidget {
         .firstOrNull;
     final item =
         fit.item ?? ref.watch(trainerProvider).builder.itemFor(exercise);
-    final target = logged?.target ??
-        ref.watch(targetProvider(PlanItemKey(item))).value;
+    final target =
+        logged?.target ?? ref.watch(targetProvider(PlanItemKey(item))).value;
     final today = next?.inDays == 0;
     final muscles = muscleText(exercise.primary);
     final (label, text) = _words(fit, muscles, today: today, next: next?.day);
     final c = context.pal;
-    final good = fit.fit == Fit.now || fit.fit == Fit.planned ||
-        fit.fit == Fit.suits;
+    final good =
+        fit.fit == Fit.now || fit.fit == Fit.planned || fit.fit == Fit.suits;
     final unit = ref.watch(profileProvider.select((p) => p.unit));
     final load = loadText(exercise, target?.weightKg, unit);
 
@@ -183,15 +185,19 @@ class _ForToday extends ConsumerWidget {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: good ? c.accent : c.line, width: good ? 2 : 1),
+        border: Border.all(
+          color: good ? c.accent : c.line,
+          width: good ? 2 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             label,
-            style: context.text.titleSmall
-                ?.copyWith(color: good ? c.accentText : c.soft),
+            style: context.text.titleSmall?.copyWith(
+              color: good ? c.accentText : c.soft,
+            ),
           ),
           if (named) ...[
             const SizedBox(height: 4),
@@ -248,26 +254,26 @@ class _ForToday extends ConsumerWidget {
     return switch (fit.fit) {
       Fit.now => ('In your workout now', null),
       Fit.planned => (
-          today ? 'In today\'s workout' : 'In your next workout, $when',
-          null,
-        ),
+        today ? 'In today\'s workout' : 'In your next workout, $when',
+        null,
+      ),
       Fit.suits => (
-          today || next == null ? 'Fits today' : 'Fits your next workout',
-          'It trains $muscles, which you train $when.',
-        ),
+        today || next == null ? 'Fits today' : 'Fits your next workout',
+        'It trains $muscles, which you train $when.',
+      ),
       Fit.otherDay => (
-          'Planned for ${weekdayName(fit.day!.weekday)}',
-          'Save it for ${fit.day!.name}, so your $muscles get their rest.',
-        ),
+        'Planned for ${weekdayName(fit.day!.weekday)}',
+        'Save it for ${fit.day!.name}, so your $muscles get their rest.',
+      ),
       Fit.otherArea => (
-          'Not for today',
-          'It trains $muscles. Your plan does that on '
-              '${weekdayName(fit.day!.weekday)}, in ${fit.day!.name}.',
-        ),
+        'Not for today',
+        'It trains $muscles. Your plan does that on '
+            '${weekdayName(fit.day!.weekday)}, in ${fit.day!.name}.',
+      ),
       Fit.nowhere => (
-          'Not in your plan yet',
-          'It trains $muscles, and no day in your plan does.',
-        ),
+        'Not in your plan yet',
+        'It trains $muscles, and no day in your plan does.',
+      ),
     };
   }
 
@@ -283,21 +289,27 @@ class _ForToday extends ConsumerWidget {
     final quiet = <Widget>[];
     void add(List<Widget> list, String text, Future<void> Function() act) {
       list.add(const SizedBox(height: 10));
-      list.add(list == main
-          ? FilledButton(onPressed: act, child: Text(text))
-          : ElevatedButton(onPressed: act, child: Text(text)));
+      list.add(
+        list == main
+            ? FilledButton(onPressed: act, child: Text(text))
+            : ElevatedButton(onPressed: act, child: Text(text)),
+      );
     }
 
     final day = fit.day;
     final instead = fit.instead;
     if (active != null) {
       if (fit.fit == Fit.now) {
-        add(main, 'Go to this exercise',
-            () async => openWorkoutAt(context, exercise.id));
+        add(
+          main,
+          'Go to this exercise',
+          () async => openWorkoutAt(context, exercise.id),
+        );
       } else {
         if (instead != null) {
-          final old = active.exercises
-              .firstWhere((logged) => logged.exerciseId == instead.id);
+          final old = active.exercises.firstWhere(
+            (logged) => logged.exerciseId == instead.id,
+          );
           add(main, 'Do it instead of ${instead.name}', () async {
             await log.swap(old, exercise.id);
             if (context.mounted) openWorkoutAt(context, exercise.id);
@@ -312,28 +324,38 @@ class _ForToday extends ConsumerWidget {
     } else if (day != null) {
       switch (fit.fit) {
         case Fit.planned:
-          add(main, today ? 'Start this workout' : 'Start this workout today',
-              () async {
-            await log.start(day);
-            if (context.mounted) openWorkoutAt(context, exercise.id);
-          });
+          add(
+            main,
+            today ? 'Start this workout' : 'Start this workout today',
+            () async {
+              await log.start(day);
+              if (context.mounted) openWorkoutAt(context, exercise.id);
+            },
+          );
         case Fit.suits || Fit.otherArea when !exercise.isCardio:
           if (instead != null) {
-            add(quiet, 'Put it in your plan instead of ${instead.name}',
-                () async {
-              await swapInPlan(ref, day.id, instead, exercise);
-              if (context.mounted) {
-                showNote(context, '${day.name} now has ${exercise.name}.');
-              }
-            });
+            add(
+              quiet,
+              'Put it in your plan instead of ${instead.name}',
+              () async {
+                await swapInPlan(ref, day.id, instead, exercise);
+                if (context.mounted) {
+                  showNote(context, '${day.name} now has ${exercise.name}.');
+                }
+              },
+            );
           }
           add(quiet, 'Add it to ${day.name}', () async {
-            await ref.read(planProvider.notifier).editDay(
+            await ref
+                .read(planProvider.notifier)
+                .editDay(
                   day.id,
-                  (day) => day.copyWith(items: [
-                    ...day.items,
-                    ref.read(trainerProvider).builder.itemFor(exercise),
-                  ]),
+                  (day) => day.copyWith(
+                    items: [
+                      ...day.items,
+                      ref.read(trainerProvider).builder.itemFor(exercise),
+                    ],
+                  ),
                 );
             if (context.mounted) {
               showNote(context, '${day.name} now has ${exercise.name}.');

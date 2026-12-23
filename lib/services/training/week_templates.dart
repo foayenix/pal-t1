@@ -22,80 +22,97 @@ class WeekTemplate {
   final List<List<MuscleGroup>> days;
 
   List<DayFocus> on(List<int> weekdays) => [
-        for (var i = 0; i < days.length; i++) DayFocus(weekdays[i], days[i]),
-      ];
+    for (var i = 0; i < days.length; i++) DayFocus(weekdays[i], days[i]),
+  ];
 }
 
 /// Templates for a number of training days. The first one is the suggestion:
 /// the split that trains every muscle at least twice a week where that fits.
 List<WeekTemplate> templatesFor(int days) => switch (days) {
-      1 => const [
-          WeekTemplate('Full body', 'Everything in one session', [_full]),
-        ],
-      2 => const [
-          WeekTemplate('Full body', 'Everything, twice a week', [_full, _full]),
-          WeekTemplate('Upper and lower', 'One day each', [_upper, _lower]),
-        ],
-      3 => const [
-          WeekTemplate(
-              'Full body', 'Everything, three times', [_full, _full, _full]),
-          WeekTemplate('Push, pull, legs', 'Each area once a week',
-              [_push, _pull, _lower]),
-        ],
-      4 => const [
-          WeekTemplate('Upper and lower', 'Everything, twice a week',
-              [_upper, _lower, _upper, _lower]),
-          WeekTemplate('Arms get two days', 'Shoulders, back, legs, chest', [
-            [MuscleGroup.arms, MuscleGroup.shoulders],
-            [MuscleGroup.back, MuscleGroup.arms],
-            _lower,
-            [MuscleGroup.chest, MuscleGroup.shoulders],
-          ]),
-        ],
-      5 => const [
-          WeekTemplate('Upper, lower, push, pull, legs',
-              'Everything, twice a week', [_upper, _lower, _push, _pull, _lower]),
-          WeekTemplate('One area a day', 'Each area once a week', [
-            [MuscleGroup.chest],
-            [MuscleGroup.back],
-            _lower,
-            [MuscleGroup.shoulders, MuscleGroup.core],
-            [MuscleGroup.arms],
-          ]),
-        ],
-      _ => const [
-          WeekTemplate('Push, pull, legs', 'Everything, twice a week',
-              [_push, _pull, _lower, _push, _pull, _lower]),
-        ],
-    };
+  1 => const [
+    WeekTemplate('Full body', 'Everything in one session', [_full]),
+  ],
+  2 => const [
+    WeekTemplate('Full body', 'Everything, twice a week', [_full, _full]),
+    WeekTemplate('Upper and lower', 'One day each', [_upper, _lower]),
+  ],
+  3 => const [
+    WeekTemplate('Full body', 'Everything, three times', [_full, _full, _full]),
+    WeekTemplate('Push, pull, legs', 'Each area once a week', [
+      _push,
+      _pull,
+      _lower,
+    ]),
+  ],
+  4 => const [
+    WeekTemplate('Upper and lower', 'Everything, twice a week', [
+      _upper,
+      _lower,
+      _upper,
+      _lower,
+    ]),
+    WeekTemplate('Arms get two days', 'Shoulders, back, legs, chest', [
+      [MuscleGroup.arms, MuscleGroup.shoulders],
+      [MuscleGroup.back, MuscleGroup.arms],
+      _lower,
+      [MuscleGroup.chest, MuscleGroup.shoulders],
+    ]),
+  ],
+  5 => const [
+    WeekTemplate('Upper, lower, push, pull, legs', 'Everything, twice a week', [
+      _upper,
+      _lower,
+      _push,
+      _pull,
+      _lower,
+    ]),
+    WeekTemplate('One area a day', 'Each area once a week', [
+      [MuscleGroup.chest],
+      [MuscleGroup.back],
+      _lower,
+      [MuscleGroup.shoulders, MuscleGroup.core],
+      [MuscleGroup.arms],
+    ]),
+  ],
+  _ => const [
+    WeekTemplate('Push, pull, legs', 'Everything, twice a week', [
+      _push,
+      _pull,
+      _lower,
+      _push,
+      _pull,
+      _lower,
+    ]),
+  ],
+};
 
 /// Weekdays that spread [days] sessions with rest in between where possible.
 List<int> defaultWeekdays(int days) => switch (days) {
-      1 => const [DateTime.monday],
-      2 => const [DateTime.monday, DateTime.thursday],
-      3 => const [DateTime.monday, DateTime.wednesday, DateTime.friday],
-      4 => const [
-          DateTime.monday,
-          DateTime.tuesday,
-          DateTime.thursday,
-          DateTime.friday,
-        ],
-      5 => const [
-          DateTime.monday,
-          DateTime.tuesday,
-          DateTime.wednesday,
-          DateTime.thursday,
-          DateTime.friday,
-        ],
-      _ => const [
-          DateTime.monday,
-          DateTime.tuesday,
-          DateTime.wednesday,
-          DateTime.thursday,
-          DateTime.friday,
-          DateTime.saturday,
-        ],
-    };
+  1 => const [DateTime.monday],
+  2 => const [DateTime.monday, DateTime.thursday],
+  3 => const [DateTime.monday, DateTime.wednesday, DateTime.friday],
+  4 => const [
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.thursday,
+    DateTime.friday,
+  ],
+  5 => const [
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.wednesday,
+    DateTime.thursday,
+    DateTime.friday,
+  ],
+  _ => const [
+    DateTime.monday,
+    DateTime.tuesday,
+    DateTime.wednesday,
+    DateTime.thursday,
+    DateTime.friday,
+    DateTime.saturday,
+  ],
+};
 
 /// How much two days that touch each other compete for the same muscles.
 double _clash(Set<MuscleGroup> a, Set<MuscleGroup> b) {
@@ -162,10 +179,10 @@ List<int>? betterOrder(List<int> weekdays, List<List<MuscleGroup>> groups) {
 
 /// [plan] with its days moved to the order from [betterOrder].
 Plan reordered(Plan plan, List<int> order) => plan.withDays([
-      for (var i = 0; i < order.length; i++)
-        plan.days[order[i]].copyWith(
-          weekday: plan.days[i].weekday,
-          // The note explains the old neighbours.
-          focus: () => null,
-        ),
-    ]);
+  for (var i = 0; i < order.length; i++)
+    plan.days[order[i]].copyWith(
+      weekday: plan.days[i].weekday,
+      // The note explains the old neighbours.
+      focus: () => null,
+    ),
+]);

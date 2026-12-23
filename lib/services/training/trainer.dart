@@ -11,8 +11,8 @@ import 'progression.dart';
 /// Answers what someone can do with their equipment and what to aim for next.
 class Trainer {
   Trainer(this.library, this.profile)
-      : equipment = library.available(profile),
-        builder = PlanBuilder(library: library, profile: profile);
+    : equipment = library.available(profile),
+      builder = PlanBuilder(library: library, profile: profile);
 
   final Library library;
   final Profile profile;
@@ -23,9 +23,11 @@ class Trainer {
 
   late final _progression = Progression(
     profile,
-    canAddLoad: equipment.any((id) =>
-        id != 'resistance_bands' &&
-        library.equipmentById(id)?.kind == EquipmentKind.free),
+    canAddLoad: equipment.any(
+      (id) =>
+          id != 'resistance_bands' &&
+          library.equipmentById(id)?.kind == EquipmentKind.free,
+    ),
   );
 
   bool canDo(Exercise exercise) => exercise.canDoWith(equipment);

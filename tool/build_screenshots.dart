@@ -72,14 +72,19 @@ void main() {
       await tester.openPal(() => demo(now: now, weeks: 26));
     });
 
-    picture('2-scan', 'Point at a machine,\nlearn how to use it',
-        (tester) async {
+    picture('2-scan', 'Point at a machine,\nlearn how to use it', (
+      tester,
+    ) async {
       await FakeCamera.use(const PulldownScene());
-      await tester.openPal(() => demo(
-            now: now,
-            weeks: 6,
-            api: FakeApi(scan: const ScanResult(ScanMatch.sure, ['lat_pulldown'])),
-          ));
+      await tester.openPal(
+        () => demo(
+          now: now,
+          weeks: 6,
+          api: FakeApi(
+            scan: const ScanResult(ScanMatch.sure, ['lat_pulldown']),
+          ),
+        ),
+      );
       await tester.tap(find.bySemanticsLabel('Scan equipment'));
       await tester.work();
       await tester.go(find.text('Agree and scan'));
@@ -87,7 +92,9 @@ void main() {
       await tester.waitFor(find.text('Yes, show me how'));
     });
 
-    picture('3-workout', 'It says when to add\nweight, and why', (tester) async {
+    picture('3-workout', 'It says when to add\nweight, and why', (
+      tester,
+    ) async {
       await tester.openPal(() => demo(now: now, weeks: 26));
       await tester.tap(find.text('Start workout'));
       await tester.work();
@@ -119,7 +126,10 @@ Future<List<int>> _compose(_Store store, String heading, ui.Image app) async {
   const colors = PalColors.dark;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(_pixels);
-  canvas.drawRect(Offset.zero & store.canvas, Paint()..color = colors.background);
+  canvas.drawRect(
+    Offset.zero & store.canvas,
+    Paint()..color = colors.background,
+  );
 
   final words = TextPainter(
     text: TextSpan(
@@ -149,15 +159,18 @@ Future<List<int>> _compose(_Store store, String heading, ui.Image app) async {
     );
 
   final pixels = store.canvas * _pixels;
-  final picture = await recorder
-      .endRecording()
-      .toImage(pixels.width.round(), pixels.height.round());
+  final picture = await recorder.endRecording().toImage(
+    pixels.width.round(),
+    pixels.height.round(),
+  );
   final data = await picture.toByteData(format: ui.ImageByteFormat.rawRgba);
   // The stores refuse pictures with transparency, so leave that channel out.
-  return img.encodePng(img.Image.fromBytes(
-    width: picture.width,
-    height: picture.height,
-    bytes: data!.buffer,
-    numChannels: 4,
-  ).convert(numChannels: 3));
+  return img.encodePng(
+    img.Image.fromBytes(
+      width: picture.width,
+      height: picture.height,
+      bytes: data!.buffer,
+      numChannels: 4,
+    ).convert(numChannels: 3),
+  );
 }

@@ -90,9 +90,7 @@ class _Overlaps extends ConsumerWidget {
             ? null
             : TextButton(
                 onPressed: () async {
-                  await ref
-                      .read(planProvider.notifier)
-                      .edit((_) => better);
+                  await ref.read(planProvider.notifier).edit((_) => better);
                   if (context.mounted) {
                     showNote(
                       context,

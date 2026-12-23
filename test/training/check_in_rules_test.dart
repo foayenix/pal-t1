@@ -8,27 +8,26 @@ import 'package:pal_app/services/training/week_templates.dart';
 import '../helpers.dart';
 
 void main() {
-  final plan = PlanBuilder(library: library, profile: gymProfile).build(
-    templatesFor(4).first.on(defaultWeekdays(4)),
-    now: DateTime(2026),
-  );
+  final plan = PlanBuilder(
+    library: library,
+    profile: gymProfile,
+  ).build(templatesFor(4).first.on(defaultWeekdays(4)), now: DateTime(2026));
 
   CheckInAdvice advise(
     Map<MuscleGroup, Change> changes, {
     int days = 84,
     int done = 40,
     Map<MuscleGroup, double> strength = const {},
-  }) =>
-      adviseFromPhotos(
-        plan: plan,
-        library: library,
-        profile: gymProfile,
-        days: days,
-        changes: changes,
-        sessionsPlanned: 48,
-        sessionsDone: done,
-        strength: strength,
-      );
+  }) => adviseFromPhotos(
+    plan: plan,
+    library: library,
+    profile: gymProfile,
+    days: days,
+    changes: changes,
+    sessionsPlanned: 48,
+    sessionsDone: done,
+    strength: strength,
+  );
 
   test('an area that looks the same gets two more sets', () {
     final advice = advise({MuscleGroup.arms: Change.same});
@@ -36,11 +35,14 @@ void main() {
     expect(proposal.group, MuscleGroup.arms);
     expect(proposal.toSets, proposal.fromSets + 2);
     final day = plan.dayById(proposal.dayId)!;
-    final item =
-        day.items.firstWhere((item) => item.exerciseId == proposal.exerciseId);
+    final item = day.items.firstWhere(
+      (item) => item.exerciseId == proposal.exerciseId,
+    );
     expect(item.sets, proposal.fromSets);
-    expect(library.exercise(item.exerciseId)!.primaryGroups,
-        contains(MuscleGroup.arms));
+    expect(
+      library.exercise(item.exerciseId)!.primaryGroups,
+      contains(MuscleGroup.arms),
+    );
   });
 
   test('photos never change weight or reps', () {
@@ -48,8 +50,18 @@ void main() {
       for (final group in MuscleGroup.values) group: Change.same,
     });
     for (final proposal in advice.proposals) {
-      expect(proposal.toJson().keys,
-          unorderedEquals(['day', 'exercise', 'from', 'to', 'group', 'why', 'status']));
+      expect(
+        proposal.toJson().keys,
+        unorderedEquals([
+          'day',
+          'exercise',
+          'from',
+          'to',
+          'group',
+          'why',
+          'status',
+        ]),
+      );
     }
   });
 

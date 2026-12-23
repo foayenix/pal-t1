@@ -15,23 +15,26 @@ Future<void> shareBackup(BuildContext context, WidgetRef ref) async {
   final services = ref.read(servicesProvider);
   // iPads open the share sheet from a point on the screen.
   final box = context.findRenderObject() as RenderBox?;
-  final origin =
-      box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   final File file;
   try {
     file = await services.backup.create(services.cache, services.now());
   } on FileSystemException {
     if (context.mounted) {
-      showNote(context,
-          'The backup could not be written. Free up some storage first.');
+      showNote(
+        context,
+        'The backup could not be written. Free up some storage first.',
+      );
     }
     return;
   }
   try {
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path, mimeType: 'application/zip')],
-      sharePositionOrigin: origin,
-    ));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/zip')],
+        sharePositionOrigin: origin,
+      ),
+    );
   } finally {
     // The other app has its own copy by now.
     if (await file.exists()) await file.delete();
@@ -48,7 +51,8 @@ Future<void> restoreBackup(
       !await confirm(
         context,
         title: 'Restore a backup?',
-        text: 'Everything in PAL on this phone is replaced by the backup. To '
+        text:
+            'Everything in PAL on this phone is replaced by the backup. To '
             'keep what is here, save a backup of it first.',
         yes: 'Choose a file',
         danger: true,

@@ -17,16 +17,12 @@ Future<SwapChoice?> showSwapSheet(
   required Exercise exercise,
   required Set<String> exclude,
   bool offerPlan = false,
-}) =>
-    showPalSheet<SwapChoice>(
-      context,
-      title: 'Instead of ${exercise.name}',
-      builder: (context) => _SwapList(
-        exercise: exercise,
-        exclude: exclude,
-        offerPlan: offerPlan,
-      ),
-    );
+}) => showPalSheet<SwapChoice>(
+  context,
+  title: 'Instead of ${exercise.name}',
+  builder: (context) =>
+      _SwapList(exercise: exercise, exclude: exclude, offerPlan: offerPlan),
+);
 
 class _SwapList extends ConsumerStatefulWidget {
   const _SwapList({
@@ -61,16 +57,18 @@ class _SwapListState extends ConsumerState<_SwapList> {
         Text(
           options.isEmpty
               ? 'Nothing else in your equipment trains '
-                  '${muscleText(widget.exercise.primary)}.'
+                    '${muscleText(widget.exercise.primary)}.'
               : 'These also train ${muscleText(widget.exercise.primary)}. The '
-                  'closest match comes first.',
+                    'closest match comes first.',
           style: context.text.bodySmall,
         ),
         if (widget.offerPlan)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('Change it in my plan too',
-                style: context.text.titleSmall),
+            title: Text(
+              'Change it in my plan too',
+              style: context.text.titleSmall,
+            ),
             value: _inPlan,
             onChanged: (value) => setState(() => _inPlan = value),
           )
@@ -79,14 +77,13 @@ class _SwapListState extends ConsumerState<_SwapList> {
         for (final other in options)
           ChoiceRow(
             title: other.name,
-            detail: '${other.compound ? 'Compound' : 'Isolation'}, trains '
+            detail:
+                '${other.compound ? 'Compound' : 'Isolation'}, trains '
                 '${muscleText(other.primary)}',
             selected: false,
             trailing: Icon(Icons.chevron_right, color: context.pal.soft),
-            onTap: () => Navigator.pop(
-              context,
-              (exercise: other, inPlan: _inPlan),
-            ),
+            onTap: () =>
+                Navigator.pop(context, (exercise: other, inPlan: _inPlan)),
           ),
         TextButton(
           onPressed: () async {
@@ -115,13 +112,17 @@ Future<void> swapInPlan(
   Exercise next,
 ) {
   final builder = ref.read(trainerProvider).builder;
-  return ref.read(planProvider.notifier).editDay(
+  return ref
+      .read(planProvider.notifier)
+      .editDay(
         dayId,
-        (day) => day.copyWith(items: [
-          for (final item in day.items)
-            item.exerciseId == old.id
-                ? builder.itemFor(next, sets: item.sets)
-                : item,
-        ]),
+        (day) => day.copyWith(
+          items: [
+            for (final item in day.items)
+              item.exerciseId == old.id
+                  ? builder.itemFor(next, sets: item.sets)
+                  : item,
+          ],
+        ),
       );
 }

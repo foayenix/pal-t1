@@ -83,14 +83,16 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                         children: [
                           Text(
                             shortDate(current.takenAt, now: today),
-                            style: context.text.titleMedium
-                                ?.copyWith(color: Colors.white),
+                            style: context.text.titleMedium?.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
                           Text(
                             '${current.pose.label}, ${index + 1} of '
                             '${photos.length}',
-                            style: context.text.bodySmall
-                                ?.copyWith(color: Colors.white70),
+                            style: context.text.bodySmall?.copyWith(
+                              color: Colors.white70,
+                            ),
                           ),
                         ],
                       ),
@@ -103,8 +105,9 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
                 child: PageView.builder(
                   key: ObjectKey(pages),
                   controller: pages,
-                  physics:
-                      _zoomed ? const NeverScrollableScrollPhysics() : null,
+                  physics: _zoomed
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
                   itemCount: photos.length,
                   onPageChanged: (page) =>
                       setState(() => _id = photos[page].id),
@@ -149,10 +152,12 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
 
   Future<void> _share(BuildContext context, ProgressPhoto photo) async {
     final box = context.findRenderObject()! as RenderBox;
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile(ref.read(servicesProvider).photos.file(photo.file).path)],
-      sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
-    ));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(ref.read(servicesProvider).photos.file(photo.file).path)],
+        sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
   }
 
   Future<void> _edit(ProgressPhoto photo) async {
@@ -176,7 +181,8 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
     if (!await confirm(
           context,
           title: 'Delete this photo?',
-          text: 'PAL has no copy of it. If it is in a backup you saved, it '
+          text:
+              'PAL has no copy of it. If it is in a backup you saved, it '
               'stays there.',
           yes: 'Delete',
           danger: true,
@@ -221,10 +227,10 @@ class _ZoomState extends State<_Zoom> {
 
   @override
   Widget build(BuildContext context) => InteractiveViewer(
-        transformationController: _view,
-        minScale: 1,
-        maxScale: 4,
-        onInteractionEnd: (_) => _check(),
-        child: widget.child,
-      );
+    transformationController: _view,
+    minScale: 1,
+    maxScale: 4,
+    onInteractionEnd: (_) => _check(),
+    child: widget.child,
+  );
 }

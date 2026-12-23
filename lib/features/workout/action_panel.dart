@@ -76,9 +76,7 @@ class SetPanel extends ConsumerWidget {
                   size: 19,
                   color: missing ? c.accentText : c.soft,
                 ),
-                label: Text(
-                  missing ? 'Set weight' : load ?? 'Add weight',
-                ),
+                label: Text(missing ? 'Set weight' : load ?? 'Add weight'),
               )
             else
               const SizedBox(height: 48),
@@ -111,8 +109,9 @@ class SetPanel extends ConsumerWidget {
                       Flexible(
                         child: Text(
                           exercise.unilateral ? '$word each side' : word,
-                          style: context.text.bodyMedium
-                              ?.copyWith(color: c.soft),
+                          style: context.text.bodyMedium?.copyWith(
+                            color: c.soft,
+                          ),
                         ),
                       ),
                     ],
@@ -132,14 +131,14 @@ class SetPanel extends ConsumerWidget {
           onPressed: missing
               ? () => editWeight(context, ref, logged, set)
               : timed
-                  ? () => _hold(context, ref)
-                  : () => _done(ref),
+              ? () => _hold(context, ref)
+              : () => _done(ref),
           child: Text(
             missing
                 ? 'Choose a weight'
                 : timed
-                    ? 'Start ${set.reps} seconds'
-                    : 'Done',
+                ? 'Start ${set.reps} seconds'
+                : 'Done',
           ),
         ),
       ],
@@ -174,23 +173,21 @@ class _Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: label,
-        onPressed: onTap == null
-            ? null
-            : () {
-                tapFeedback();
-                onTap!();
-              },
-        icon: Icon(icon, size: 28),
-        style: IconButton.styleFrom(
-          backgroundColor: context.pal.control,
-          disabledBackgroundColor: context.pal.control,
-          fixedSize: const Size(64, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
+    tooltip: label,
+    onPressed: onTap == null
+        ? null
+        : () {
+            tapFeedback();
+            onTap!();
+          },
+    icon: Icon(icon, size: 28),
+    style: IconButton.styleFrom(
+      backgroundColor: context.pal.control,
+      disabledBackgroundColor: context.pal.control,
+      fixedSize: const Size(64, 56),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  );
 }
 
 /// Asks how the last sets felt. The answer steers the next session.
@@ -202,55 +199,56 @@ class EffortPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('How hard was the last set?',
-                    style: context.text.titleMedium),
-              ),
-              TextButton(
-                onPressed: onNext,
-                style: TextButton.styleFrom(foregroundColor: context.pal.soft),
-                child: const Text('Not sure'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (final effort in Effort.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: ElevatedButton(
-                onPressed: () async {
-                  tapFeedback();
-                  await ref
-                      .read(activeWorkoutProvider.notifier)
-                      .setEffort(logged, effort);
-                  onNext();
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 12),
-                ),
-                child: Row(
-                  children: [
-                    Text(effort.label),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        effort.detail,
-                        textAlign: TextAlign.right,
-                        style: context.text.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          Expanded(
+            child: Text(
+              'How hard was the last set?',
+              style: context.text.titleMedium,
             ),
+          ),
+          TextButton(
+            onPressed: onNext,
+            style: TextButton.styleFrom(foregroundColor: context.pal.soft),
+            child: const Text('Not sure'),
+          ),
         ],
-      );
+      ),
+      const SizedBox(height: 8),
+      for (final effort in Effort.values)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: ElevatedButton(
+            onPressed: () async {
+              tapFeedback();
+              await ref
+                  .read(activeWorkoutProvider.notifier)
+                  .setEffort(logged, effort);
+              onNext();
+            },
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+            child: Row(
+              children: [
+                Text(effort.label),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    effort.detail,
+                    textAlign: TextAlign.right,
+                    style: context.text.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 /// Counts down a plank or a carry. Closes with the seconds that were held, or
@@ -269,8 +267,9 @@ class HoldTimer extends ConsumerStatefulWidget {
 }
 
 class _HoldTimerState extends ConsumerState<HoldTimer> {
-  late final DateTime _start =
-      _now().add(const Duration(seconds: HoldTimer.getReady));
+  late final DateTime _start = _now().add(
+    const Duration(seconds: HoldTimer.getReady),
+  );
   late final Timer _tick;
 
   DateTime _now() => ref.read(servicesProvider).now();
@@ -341,7 +340,8 @@ class _HoldTimerState extends ConsumerState<HoldTimer> {
               FilledButton(
                 onPressed: ready
                     ? null
-                    : () => Navigator.pop(context, elapsed.round().clamp(1, 999)),
+                    : () =>
+                          Navigator.pop(context, elapsed.round().clamp(1, 999)),
                 child: Text(
                   ready
                       ? 'Starts in $left'

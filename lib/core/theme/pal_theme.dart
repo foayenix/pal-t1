@@ -149,11 +149,11 @@ extension PalText on TextTheme {
 
   /// Numbers that stand under each other.
   TextStyle get column => titleMedium!.copyWith(
-        fontFamily: 'BarlowCondensed',
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+    fontFamily: 'BarlowCondensed',
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
 /// The theme with headings that grow less than other text when someone sets
@@ -235,16 +235,19 @@ ThemeData palTheme(Brightness brightness) {
         letterSpacing: 0,
         color: c.ink,
       );
-  TextStyle plain(double size, FontWeight weight, Color color,
-          [double height = 1.4]) =>
-      TextStyle(
-        fontFamily: 'Barlow',
-        fontSize: size,
-        fontWeight: weight,
-        height: height,
-        letterSpacing: 0,
-        color: color,
-      );
+  TextStyle plain(
+    double size,
+    FontWeight weight,
+    Color color, [
+    double height = 1.4,
+  ]) => TextStyle(
+    fontFamily: 'Barlow',
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: 0,
+    color: color,
+  );
   final text = TextTheme(
     displayLarge: condensed(76, FontWeight.w700, 1),
     displayMedium: condensed(44, FontWeight.w600, 1),
@@ -286,13 +289,12 @@ ThemeData palTheme(Brightness brightness) {
       centerTitle: false,
       titleSpacing: 4,
       titleTextStyle: text.titleLarge,
-      systemOverlayStyle: (dark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark)
-          .copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.transparent,
-      ),
+      systemOverlayStyle:
+          (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: Colors.transparent,
+              ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -341,8 +343,7 @@ ThemeData palTheme(Brightness brightness) {
       fillColor: c.control,
       hintStyle: text.bodyLarge?.copyWith(color: c.soft),
       prefixIconColor: c.soft,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
@@ -353,10 +354,13 @@ ThemeData palTheme(Brightness brightness) {
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? c.onAccent : c.surface),
-      trackColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? c.accent : c.faint),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? c.onAccent : c.surface,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.accent : c.faint,
+      ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     sliderTheme: SliderThemeData(

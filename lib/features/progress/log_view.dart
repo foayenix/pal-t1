@@ -37,7 +37,8 @@ class LogView extends ConsumerWidget {
         if (i == 0) return _LastWeek(history: history);
         final workout = history[i - 1];
         final date = workout.startedAt;
-        final newMonth = i == 1 ||
+        final newMonth =
+            i == 1 ||
             history[i - 2].startedAt.month != date.month ||
             history[i - 2].startedAt.year != date.year;
         return Column(
@@ -73,8 +74,9 @@ class _LastWeek extends ConsumerWidget {
       for (final workout in history)
         if (daysBetween(workout.startedAt, today) < 7) workout,
     ];
-    final sets = loggedSets(
-        [for (final workout in recent) ...workout.exercises], library);
+    final sets = loggedSets([
+      for (final workout in recent) ...workout.exercises,
+    ], library);
     final (low, _) = weeklyRange(profile.experience);
     final count = recent.fold(0, (sum, workout) => sum + workout.setsDone);
     return Panel(
@@ -88,7 +90,7 @@ class _LastWeek extends ConsumerWidget {
               recent.isEmpty
                   ? 'No workouts'
                   : '${plural(recent.length, 'workout')}\n'
-                      '${plural(count, 'set')}',
+                        '${plural(count, 'set')}',
               style: context.text.headlineSmall,
             ),
             const SizedBox(height: 6),
@@ -119,39 +121,43 @@ class _WorkoutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: () => context.push('/history/${workout.id}'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 54,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${workout.startedAt.day}',
-                        style: context.text.headlineSmall),
-                    Text(weekdayShort(workout.startedAt.weekday),
-                        style: context.text.labelSmall),
-                  ],
+    onTap: () => context.push('/history/${workout.id}'),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 54,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${workout.startedAt.day}',
+                  style: context.text.headlineSmall,
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(workout.name, style: context.text.titleMedium),
-                    Text(
-                      '${plural(workout.setsDone, 'set')}, '
-                      '${duration(workout.duration)}',
-                      style: context.text.bodySmall,
-                    ),
-                  ],
+                Text(
+                  weekdayShort(workout.startedAt.weekday),
+                  style: context.text.labelSmall,
                 ),
-              ),
-              Icon(Icons.chevron_right, color: context.pal.faint),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(workout.name, style: context.text.titleMedium),
+                Text(
+                  '${plural(workout.setsDone, 'set')}, '
+                  '${duration(workout.duration)}',
+                  style: context.text.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: context.pal.faint),
+        ],
+      ),
+    ),
+  );
 }

@@ -31,7 +31,12 @@ void main() {
     await _api((request) async {
       sent = request;
       return http.Response(
-          jsonEncode({'match': 'sure', 'equipment': ['leg_press']}), 200);
+        jsonEncode({
+          'match': 'sure',
+          'equipment': ['leg_press'],
+        }),
+        200,
+      );
     }).identify(_image);
     expect(sent.url.toString(), 'https://pal.test/v1/equipment');
     expect(sent.headers['x-pal-install'], 'abc');
@@ -39,8 +44,10 @@ void main() {
   });
 
   test('a clear answer', () async {
-    final result =
-        await _answering({'match': 'sure', 'equipment': ['leg_press']}).identify(_image);
+    final result = await _answering({
+      'match': 'sure',
+      'equipment': ['leg_press'],
+    }).identify(_image);
     expect(result.match, ScanMatch.sure);
     expect(result.equipmentIds, ['leg_press']);
   });
@@ -51,14 +58,19 @@ void main() {
       'equipment': ['flux_capacitor', 'leg_press'],
     }).identify(_image);
     expect(result.equipmentIds, ['leg_press']);
-    final nothing =
-        await _answering({'match': 'sure', 'equipment': ['flux_capacitor']}).identify(_image);
+    final nothing = await _answering({
+      'match': 'sure',
+      'equipment': ['flux_capacitor'],
+    }).identify(_image);
     expect(nothing.match, ScanMatch.none);
   });
 
   test('equipment outside the library keeps its name', () async {
-    final result = await _answering(
-        {'match': 'none', 'equipment': <String>[], 'other': 'Vertical climber'}).identify(_image);
+    final result = await _answering({
+      'match': 'none',
+      'equipment': <String>[],
+      'other': 'Vertical climber',
+    }).identify(_image);
     expect(result.match, ScanMatch.other);
     expect(result.otherName, 'Vertical climber');
   });
@@ -75,10 +87,12 @@ void main() {
       ],
     };
     final review = await _answering(answer).compare([pair], days: 60);
-    expect(review.changes,
-        {MuscleGroup.chest: Change.more, MuscleGroup.arms: Change.unsure});
-    final useless =
-        await _answering({...answer, 'comparable': false}).compare([pair], days: 60);
+    expect(review.changes, {
+      MuscleGroup.chest: Change.more,
+      MuscleGroup.arms: Change.unsure,
+    });
+    final useless = await _answering({...answer, 'comparable': false})
+        .compare([pair], days: 60);
     expect(useless.changes, isEmpty);
     expect(useless.tip, isNotEmpty);
   });
@@ -93,8 +107,14 @@ void main() {
       fail('expected a failure');
     }
 
-    expect(await problem(_answering({}, status: 429)), RecognitionProblem.limit);
-    expect(await problem(_answering({}, status: 500)), RecognitionProblem.failed);
+    expect(
+      await problem(_answering({}, status: 429)),
+      RecognitionProblem.limit,
+    );
+    expect(
+      await problem(_answering({}, status: 500)),
+      RecognitionProblem.failed,
+    );
     expect(
       await problem(_api((_) async => throw const SocketException('down'))),
       RecognitionProblem.offline,
@@ -107,17 +127,20 @@ void main() {
 
   test('without an address the camera answer is off', () {
     final api = RecognitionApi(
-        baseUrl: '', installId: () async => 'abc', library: library);
+      baseUrl: '',
+      installId: () async => 'abc',
+      library: library,
+    );
     expect(api.available, isFalse);
     expect(() => api.identify(_image), throwsA(isA<RecognitionException>()));
   });
 
   test('a photo only travels encrypted', () {
     bool available(String address) => RecognitionApi(
-          baseUrl: address,
-          installId: () async => 'abc',
-          library: library,
-        ).available;
+      baseUrl: address,
+      installId: () async => 'abc',
+      library: library,
+    ).available;
     expect(available('https://pal.test'), isTrue);
     expect(available('http://pal.test'), isFalse);
     expect(available('pal.test'), isFalse);

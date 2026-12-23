@@ -9,12 +9,9 @@ void main() {
   setUpAll(loadFonts);
 
   inEveryLook('answers, plan and settings', (tester, look) async {
-    final services = await tester.openPal(() => demo(
-          now: now,
-          weeks: 12,
-          api: FakeApi(),
-          profile: look.person,
-        ));
+    final services = await tester.openPal(
+      () => demo(now: now, weeks: 12, api: FakeApi(), profile: look.person),
+    );
     Future<Profile> saved() async =>
         (await tester.runAsync(services.settings.loadProfile))!;
 
@@ -59,8 +56,9 @@ void main() {
   });
 
   inEveryLook('delete everything', (tester, look) async {
-    final services = await tester.openPal(() => demo(
-        now: now, weeks: 3, photoMonths: 2, profile: look.person));
+    final services = await tester.openPal(
+      () => demo(now: now, weeks: 3, photoMonths: 2, profile: look.person),
+    );
     await tester.tap(find.text('You'));
     await tester.work();
     await tester.go(find.text('Delete everything'));

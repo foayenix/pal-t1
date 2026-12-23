@@ -22,8 +22,13 @@ class WeightView extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final last = weights.lastOrNull;
     final button = ElevatedButton.icon(
-      onPressed: () => _enter(context, ref, last?.kg ?? 75, unit,
-          ref.read(servicesProvider).now()),
+      onPressed: () => _enter(
+        context,
+        ref,
+        last?.kg ?? 75,
+        unit,
+        ref.read(servicesProvider).now(),
+      ),
       icon: const Icon(Icons.add),
       label: const Text('Add today\'s weight'),
     );
@@ -33,7 +38,8 @@ class WeightView extends ConsumerWidget {
         children: [
           EmptyNote(
             title: 'Body weight, if you want',
-            text: 'It helps to explain your photos. Once a week is enough, in '
+            text:
+                'It helps to explain your photos. Once a week is enough, in '
                 'the morning before breakfast. A single day says little.',
             action: button,
           ),
@@ -54,10 +60,10 @@ class WeightView extends ConsumerWidget {
           weights.length == 1
               ? relativeDay(last.date, today)
               : change.abs() < .3
-                  ? 'About the same as on ${shortDate(first.date, now: today)}'
-                  : '${number(change.abs())} ${unit.label} '
-                      '${change > 0 ? 'more' : 'less'} than on '
-                      '${shortDate(first.date, now: today)}',
+              ? 'About the same as on ${shortDate(first.date, now: today)}'
+              : '${number(change.abs())} ${unit.label} '
+                    '${change > 0 ? 'more' : 'less'} than on '
+                    '${shortDate(first.date, now: today)}',
           style: context.text.bodySmall,
         ),
         if (weights.length > 1) ...[
@@ -137,27 +143,28 @@ class _WeightRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                relativeDay(entry.date, today),
-                style: context.text.bodyMedium,
-              ),
-            ),
-            Text(
-              '${number(unit.fromKg(entry.kg))} ${unit.label}',
-              style: context.text.column,
-            ),
-            const SizedBox(width: 4),
-            IconButton(
-              tooltip: 'Delete the weight of '
-                  '${shortDate(entry.date, now: today)}',
-              onPressed: onDelete,
-              icon: Icon(Icons.close, size: 20, color: context.pal.faint),
-            ),
-          ],
+    onTap: onTap,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            relativeDay(entry.date, today),
+            style: context.text.bodyMedium,
+          ),
         ),
-      );
+        Text(
+          '${number(unit.fromKg(entry.kg))} ${unit.label}',
+          style: context.text.column,
+        ),
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip:
+              'Delete the weight of '
+              '${shortDate(entry.date, now: today)}',
+          onPressed: onDelete,
+          icon: Icon(Icons.close, size: 20, color: context.pal.faint),
+        ),
+      ],
+    ),
+  );
 }

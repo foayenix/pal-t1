@@ -23,10 +23,10 @@ enum Experience {
 
   /// The hardest exercise level the plan builder picks on its own.
   int get maxLevel => switch (this) {
-        beginner => 1,
-        regular => 2,
-        experienced => 3,
-      };
+    beginner => 1,
+    regular => 2,
+    experienced => 3,
+  };
 }
 
 enum WeightUnit {
@@ -156,42 +156,39 @@ class Profile {
     bool? onboarded,
     DateTime? Function()? scanConsentAt,
     DateTime? Function()? photoConsentAt,
-  }) =>
-      Profile(
-        goal: goal ?? this.goal,
-        experience: experience ?? this.experience,
-        unit: unit ?? this.unit,
-        access: access ?? this.access,
-        equipment: equipment ?? this.equipment,
-        minutes: minutes ?? this.minutes,
-        figure: figure ?? this.figure,
-        appearance: appearance ?? this.appearance,
-        steps: steps ?? this.steps,
-        restTimer: restTimer ?? this.restTimer,
-        photoReminder: photoReminder ?? this.photoReminder,
-        onboarded: onboarded ?? this.onboarded,
-        scanConsentAt:
-            scanConsentAt == null ? this.scanConsentAt : scanConsentAt(),
-        photoConsentAt:
-            photoConsentAt == null ? this.photoConsentAt : photoConsentAt(),
-      );
+  }) => Profile(
+    goal: goal ?? this.goal,
+    experience: experience ?? this.experience,
+    unit: unit ?? this.unit,
+    access: access ?? this.access,
+    equipment: equipment ?? this.equipment,
+    minutes: minutes ?? this.minutes,
+    figure: figure ?? this.figure,
+    appearance: appearance ?? this.appearance,
+    steps: steps ?? this.steps,
+    restTimer: restTimer ?? this.restTimer,
+    photoReminder: photoReminder ?? this.photoReminder,
+    onboarded: onboarded ?? this.onboarded,
+    scanConsentAt: scanConsentAt == null ? this.scanConsentAt : scanConsentAt(),
+    photoConsentAt: photoConsentAt == null
+        ? this.photoConsentAt
+        : photoConsentAt(),
+  );
 
   Map<String, dynamic> toJson() => {
-        'goal': goal.name,
-        'experience': experience.name,
-        'unit': unit.name,
-        'access': access.name,
-        'equipment': equipment.toList()..sort(),
-        'minutes': minutes,
-        'figure': figure.name,
-        'appearance': appearance.name,
-        'steps': {
-          for (final entry in steps.entries) entry.key.id: entry.value,
-        },
-        'restTimer': restTimer,
-        'photoReminder': photoReminder,
-        'onboarded': onboarded,
-        'scanConsentAt': scanConsentAt?.millisecondsSinceEpoch,
-        'photoConsentAt': photoConsentAt?.millisecondsSinceEpoch,
-      };
+    'goal': goal.name,
+    'experience': experience.name,
+    'unit': unit.name,
+    'access': access.name,
+    'equipment': equipment.toList()..sort(),
+    'minutes': minutes,
+    'figure': figure.name,
+    'appearance': appearance.name,
+    'steps': {for (final entry in steps.entries) entry.key.id: entry.value},
+    'restTimer': restTimer,
+    'photoReminder': photoReminder,
+    'onboarded': onboarded,
+    'scanConsentAt': scanConsentAt?.millisecondsSinceEpoch,
+    'photoConsentAt': photoConsentAt?.millisecondsSinceEpoch,
+  };
 }

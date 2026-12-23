@@ -29,16 +29,16 @@ class BodyDrawings {
   factory BodyDrawings.parse(String text) {
     final json = jsonDecode(text) as Map<String, dynamic>;
     _View view(Map<String, dynamic> data) => _View(
-          Size((data['w'] as num).toDouble(), (data['h'] as num).toDouble()),
-          [
-            for (final part in data['parts'] as List)
-              _Part(
-                parsePath((part as Map)['d'] as String),
-                Muscle.byId(part['m'] as String),
-                part['m'] == 'hair',
-              ),
-          ],
-        );
+      Size((data['w'] as num).toDouble(), (data['h'] as num).toDouble()),
+      [
+        for (final part in data['parts'] as List)
+          _Part(
+            parsePath((part as Map)['d'] as String),
+            Muscle.byId(part['m'] as String),
+            part['m'] == 'hair',
+          ),
+      ],
+    );
     return BodyDrawings._({
       for (final figure in BodyFigure.values)
         figure: (
@@ -92,7 +92,14 @@ class BodyDrawings {
           }
         case 'C':
           for (var i = 0; i + 5 < n.length; i += 6) {
-            path.cubicTo(n[i], n[i + 1], n[i + 2], n[i + 3], n[i + 4], n[i + 5]);
+            path.cubicTo(
+              n[i],
+              n[i + 1],
+              n[i + 2],
+              n[i + 3],
+              n[i + 4],
+              n[i + 5],
+            );
           }
         case 'Z':
           path.close();
@@ -141,33 +148,32 @@ class BodyMap extends StatelessWidget {
   static Map<Muscle, double> forMuscles(
     Iterable<Muscle> primary,
     Iterable<Muscle> secondary,
-  ) =>
-      {
-        for (final muscle in secondary) muscle: .4,
-        for (final muscle in primary) muscle: 1,
-      };
+  ) => {
+    for (final muscle in secondary) muscle: .4,
+    for (final muscle in primary) muscle: 1,
+  };
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: label,
-        image: true,
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (final back in [false, true])
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: height * .05),
-                  child: _BodyView(
-                    view: BodyDrawingsScope.of(context)._of(figure, back: back),
-                    levels: levels,
-                    height: height,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
+    label: label,
+    image: true,
+    child: ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final back in [false, true])
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: height * .05),
+              child: _BodyView(
+                view: BodyDrawingsScope.of(context)._of(figure, back: back),
+                levels: levels,
+                height: height,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _BodyView extends StatelessWidget {
@@ -183,9 +189,9 @@ class _BodyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: Size(view.size.width * height / view.size.height, height),
-        painter: _BodyPainter(view, levels, context.pal),
-      );
+    size: Size(view.size.width * height / view.size.height, height),
+    painter: _BodyPainter(view, levels, context.pal),
+  );
 }
 
 class _BodyPainter extends CustomPainter {
@@ -212,12 +218,12 @@ class _BodyPainter extends CustomPainter {
       paint.color = part.hair
           ? colors.bodyHair
           : muscle == null
-              ? colors.body
-              : Color.lerp(
-                  colors.bodyMuscle,
-                  colors.accent,
-                  _level(muscle).clamp(0, 1).toDouble(),
-                )!;
+          ? colors.body
+          : Color.lerp(
+              colors.bodyMuscle,
+              colors.accent,
+              _level(muscle).clamp(0, 1).toDouble(),
+            )!;
       canvas.drawPath(part.path, paint);
     }
   }

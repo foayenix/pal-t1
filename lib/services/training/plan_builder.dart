@@ -57,26 +57,28 @@ class PlanBuilder {
   static const warmUp = 300;
 
   int get _weeklySets => switch (profile.experience) {
-        Experience.beginner => 10,
-        Experience.regular => 12,
-        Experience.experienced => 15,
-      };
+    Experience.beginner => 10,
+    Experience.regular => 12,
+    Experience.experienced => 15,
+  };
 
   /// More than this in one session adds little.
   double get _sessionCap => switch (profile.experience) {
-        Experience.beginner => 7,
-        Experience.regular => 9,
-        Experience.experienced => 10,
-      };
+    Experience.beginner => 7,
+    Experience.regular => 9,
+    Experience.experienced => 10,
+  };
 
   bool get _strength => profile.goal == Goal.strength;
 
   /// Without equipment the first steps are harder, so more has to be allowed.
   int get _maxLevel => min(
-        3,
-        max(profile.experience.maxLevel + (_strength ? 1 : 0),
-            _equipment.isEmpty ? 2 : 1),
-      );
+    3,
+    max(
+      profile.experience.maxLevel + (_strength ? 1 : 0),
+      _equipment.isEmpty ? 2 : 1,
+    ),
+  );
 
   Plan build(List<DayFocus> week, {required DateTime now}) {
     final days = [...week]..sort((a, b) => a.weekday.compareTo(b.weekday));
@@ -89,13 +91,15 @@ class PlanBuilder {
         for (final MapEntry(key: muscle, value: sets) in demand[i].entries)
           muscle: sets + (owed[muscle] ?? 0),
       };
-      built.add(PlanDay(
-        id: 'd${i + 1}',
-        weekday: days[i].weekday,
-        groups: days[i].groups,
-        items: _fill(days[i], left, built),
-        focus: _armFocus(days, i),
-      ));
+      built.add(
+        PlanDay(
+          id: 'd${i + 1}',
+          weekday: days[i].weekday,
+          groups: days[i].groups,
+          items: _fill(days[i], left, built),
+          focus: _armFocus(days, i),
+        ),
+      );
       owed.addAll(left);
     }
     return Plan(createdAt: now, days: built);
@@ -129,8 +133,7 @@ class PlanBuilder {
         Measure.minutes => item.repMin * 60,
         Measure.seconds =>
           item.repMax * (exercise.unilateral ? 2 : 1) + item.rest,
-        Measure.reps =>
-          _setTime + (exercise.unilateral ? 25 : 0) + item.rest,
+        Measure.reps => _setTime + (exercise.unilateral ? 25 : 0) + item.rest,
       };
 
   // --- How many sets each day owes each muscle ---
@@ -195,9 +198,9 @@ class PlanBuilder {
     final other = weekdayName(days[j].weekday);
     return days[i]._presses
         ? 'More triceps than biceps here. Your biceps get their main work on '
-            '$other, with your back.'
+              '$other, with your back.'
         : 'More biceps than triceps here. Your triceps get their main work on '
-            '$other.';
+              '$other.';
   }
 
   // --- Filling one day ---
@@ -232,36 +235,44 @@ class PlanBuilder {
   ) {
     final order = _order(day.groups);
     final pool = library.exercises
-        .where((exercise) =>
-            !exercise.isCardio &&
-            exercise.level <= _maxLevel &&
-            exercise.primaryGroups.any(day.groups.contains) &&
-            exercise.canDoWith(_equipment))
+        .where(
+          (exercise) =>
+              !exercise.isCardio &&
+              exercise.level <= _maxLevel &&
+              exercise.primaryGroups.any(day.groups.contains) &&
+              exercise.canDoWith(_equipment),
+        )
         .toList();
     final picks = <_Pick>[];
     final limit = profile.minutes * 60;
     final baseSets = profile.minutes < 45 ? 2 : 3;
 
-    int time() => PlanBuilder.secondsFor(
-        [for (final pick in picks) pick.item], library);
+    int time() =>
+        PlanBuilder.secondsFor([for (final pick in picks) pick.item], library);
 
     bool tryAdd(Iterable<Exercise> options) {
-      final ranked = options
-          .where((e) => picks.every((pick) => pick.exercise.id != e.id))
-          .map((e) => (e, _score(e, day, left, picks, earlier)))
-          .toList()
-        ..sort((a, b) {
-          final byScore = b.$2.compareTo(a.$2);
-          return byScore != 0 ? byScore : a.$1.id.compareTo(b.$1.id);
-        });
+      final ranked =
+          options
+              .where((e) => picks.every((pick) => pick.exercise.id != e.id))
+              .map((e) => (e, _score(e, day, left, picks, earlier)))
+              .toList()
+            ..sort((a, b) {
+              final byScore = b.$2.compareTo(a.$2);
+              return byScore != 0 ? byScore : a.$1.id.compareTo(b.$1.id);
+            });
       if (ranked.isEmpty) return false;
       final exercise = ranked.first.$1;
-      final main = _strength &&
+      final main =
+          _strength &&
           exercise.main &&
           picks.where((pick) => pick.main).length < 2;
       final need = exercise.primary.map((m) => left[m] ?? 0).reduce(max);
       final sets = max(2, min(baseSets, need.ceil()));
-      final pick = _Pick(exercise, itemFor(exercise, main: main, sets: sets), main);
+      final pick = _Pick(
+        exercise,
+        itemFor(exercise, main: main, sets: sets),
+        main,
+      );
       picks.add(pick);
       if (time() > limit) {
         picks.removeLast();
@@ -273,33 +284,49 @@ class PlanBuilder {
 
     // One exercise for every area the person asked for.
     for (final group in order) {
-      final covered = picks.any((pick) => pick.exercise.primary
-          .any((muscle) => muscle.group == group && muscle.share >= .6));
+      final covered = picks.any(
+        (pick) => pick.exercise.primary.any(
+          (muscle) => muscle.group == group && muscle.share >= .6,
+        ),
+      );
       if (covered) continue;
-      tryAdd(pool.where((exercise) => exercise.primary.any((muscle) =>
-          muscle.group == group &&
-          muscle.share >= .6 &&
-          (left[muscle] ?? 0) > 0)));
+      tryAdd(
+        pool.where(
+          (exercise) => exercise.primary.any(
+            (muscle) =>
+                muscle.group == group &&
+                muscle.share >= .6 &&
+                (left[muscle] ?? 0) > 0,
+          ),
+        ),
+      );
     }
 
     // Then whatever still misses most.
-    while (tryAdd(pool.where((exercise) {
-      final repeats = picks
-          .any((pick) => pick.exercise.pattern == exercise.pattern);
-      return _worth(exercise, left) > 0 &&
-          exercise.primary
-              .any((muscle) => (left[muscle] ?? 0) >= (repeats ? 3 : 1.5));
-    }))) {}
+    while (tryAdd(
+      pool.where((exercise) {
+        final repeats = picks.any(
+          (pick) => pick.exercise.pattern == exercise.pattern,
+        );
+        return _worth(exercise, left) > 0 &&
+            exercise.primary.any(
+              (muscle) => (left[muscle] ?? 0) >= (repeats ? 3 : 1.5),
+            );
+      }),
+    )) {}
 
     // Then extra sets where there is time left.
     while (true) {
-      final open = picks
-          .where((pick) =>
-              pick.item.sets < _maxSets(pick) &&
-              pick.need(left) >= 1 &&
-              _worth(pick.exercise, left) > 0)
-          .toList()
-        ..sort((a, b) => b.need(left).compareTo(a.need(left)));
+      final open =
+          picks
+              .where(
+                (pick) =>
+                    pick.item.sets < _maxSets(pick) &&
+                    pick.need(left) >= 1 &&
+                    _worth(pick.exercise, left) > 0,
+              )
+              .toList()
+            ..sort((a, b) => b.need(left).compareTo(a.need(left)));
       if (open.isEmpty) break;
       final pick = open.first;
       final before = pick.item;
@@ -346,8 +373,7 @@ class PlanBuilder {
   int _block(_Pick pick) {
     final group = pick.exercise.primary.first.group;
     if (group == MuscleGroup.core) return 3;
-    if (pick.exercise.pattern
-        case MovePattern.calfRaise || MovePattern.carry) {
+    if (pick.exercise.pattern case MovePattern.calfRaise || MovePattern.carry) {
       return 2;
     }
     return pick.exercise.compound ? 0 : 1;
@@ -402,13 +428,16 @@ class PlanBuilder {
     // pulls are the exception: a press there would tire the chest instead.
     if (exercise.compound) {
       final groups = exercise.primaryGroups;
-      final pressOnPullDay = day._pulls &&
+      final pressOnPullDay =
+          day._pulls &&
           !day._presses &&
           groups.length == 1 &&
           groups.first == MuscleGroup.arms;
-      final first = !today.any((pick) =>
-          pick.exercise.compound &&
-          pick.exercise.primaryGroups.any(groups.contains));
+      final first = !today.any(
+        (pick) =>
+            pick.exercise.compound &&
+            pick.exercise.primaryGroups.any(groups.contains),
+      );
       if (first && !pressOnPullDay) {
         score += .6;
       } else if (exercise.primary.any((muscle) => (left[muscle] ?? 0) >= 4)) {
@@ -437,13 +466,15 @@ class PlanBuilder {
       }
     }
 
-    final hasWeights = _equipment.any(const {
-      'dumbbells',
-      'barbell',
-      'cable_machine',
-      'chest_press',
-      'leg_press',
-    }.contains);
+    final hasWeights = _equipment.any(
+      const {
+        'dumbbells',
+        'barbell',
+        'cable_machine',
+        'chest_press',
+        'leg_press',
+      }.contains,
+    );
     if (hasWeights && exercise.level < 3) {
       if (exercise.needs.isEmpty &&
           exercise.primary.first.group != MuscleGroup.core) {

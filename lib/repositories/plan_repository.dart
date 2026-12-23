@@ -25,18 +25,16 @@ class PlanRepository {
 
   /// Puts [plan] in place of the current one, which is archived.
   Future<void> replace(Plan plan) => _db.transaction((txn) async {
-        await txn.update('plans', {'active': 0});
-        await txn.insert('plans', {
-          'created_at': plan.createdAt.millisecondsSinceEpoch,
-          'active': 1,
-          'data': jsonEncode(plan.toJson()),
-        });
-      });
+    await txn.update('plans', {'active': 0});
+    await txn.insert('plans', {
+      'created_at': plan.createdAt.millisecondsSinceEpoch,
+      'active': 1,
+      'data': jsonEncode(plan.toJson()),
+    });
+  });
 
   /// Saves edits to the current plan.
-  Future<void> update(Plan plan) => _db.update(
-        'plans',
-        {'data': jsonEncode(plan.toJson())},
-        where: 'active = 1',
-      );
+  Future<void> update(Plan plan) => _db.update('plans', {
+    'data': jsonEncode(plan.toJson()),
+  }, where: 'active = 1');
 }

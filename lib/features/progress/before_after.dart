@@ -77,8 +77,7 @@ class _BeforeAfterState extends ConsumerState<BeforeAfter> {
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
-                        child:
-                            const Icon(Icons.code, color: Color(0xFF121417)),
+                        child: const Icon(Icons.code, color: Color(0xFF121417)),
                       ),
                     ),
                     Positioned(left: 12, bottom: 12, child: PhotoLabel(before)),
@@ -126,17 +125,17 @@ class PhotoDates extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget button(DateTime date, String hint, VoidCallback onTap) => Semantics(
-          hint: hint,
-          child: TextButton.icon(
-            onPressed: onTap,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-            ),
-            iconAlignment: IconAlignment.end,
-            icon: Icon(Icons.expand_more, size: 20, color: context.pal.soft),
-            label: Text(shortDate(date, now: today)),
-          ),
-        );
+      hint: hint,
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+        ),
+        iconAlignment: IconAlignment.end,
+        icon: Icon(Icons.expand_more, size: 20, color: context.pal.soft),
+        label: Text(shortDate(date, now: today)),
+      ),
+    );
     final first = button(before, 'Choose the older photo', onBefore);
     final last = button(after, 'Choose the newer photo', onAfter);
     final between = Text(
@@ -162,6 +161,12 @@ class PhotoDates extends StatelessWidget {
         ],
       );
     }
-    return Row(children: [first, Expanded(child: between), last]);
+    return Row(
+      children: [
+        first,
+        Expanded(child: between),
+        last,
+      ],
+    );
   }
 }

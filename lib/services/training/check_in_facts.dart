@@ -40,11 +40,15 @@ class CheckInFacts {
       for (final exercise in workout.exercises) {
         final sets = exercise.workingSets;
         if (sets.isEmpty) continue;
-        sessions.putIfAbsent(exercise.exerciseId, () => []).add(ExerciseSession(
-              workoutId: workout.id,
-              date: workout.startedAt,
-              sets: sets,
-            ));
+        sessions
+            .putIfAbsent(exercise.exerciseId, () => [])
+            .add(
+              ExerciseSession(
+                workoutId: workout.id,
+                date: workout.startedAt,
+                sets: sets,
+              ),
+            );
       }
     }
     final trends = <MuscleGroup, List<double>>{};
@@ -62,8 +66,7 @@ class CheckInFacts {
       sessionsDone: period.length,
       strength: {
         for (final entry in trends.entries)
-          entry.key:
-              entry.value.reduce((a, b) => a + b) / entry.value.length,
+          entry.key: entry.value.reduce((a, b) => a + b) / entry.value.length,
       },
     );
   }

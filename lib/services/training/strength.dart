@@ -35,8 +35,10 @@ double? sessionMax(
   if (exercise.measure != Measure.reps) return null;
   double? best;
   for (final set in sets) {
-    final value =
-        estimatedMax(movedKg(exercise, set, bodyKg: bodyKg), set.reps);
+    final value = estimatedMax(
+      movedKg(exercise, set, bodyKg: bodyKg),
+      set.reps,
+    );
     if (value != null && value > (best ?? 0)) best = value;
   }
   return best;
@@ -69,13 +71,13 @@ PersonalRecord? newRecord({
   if (exercise.load == LoadType.assisted) return null;
 
   double kg(LoggedSet set) => set.weightKg ?? 0;
-  final heaviest = sets.reduce((a, b) =>
-      kg(b) > kg(a) || (kg(b) == kg(a) && b.reps > a.reps) ? b : a);
+  final heaviest = sets.reduce(
+    (a, b) => kg(b) > kg(a) || (kg(b) == kg(a) && b.reps > a.reps) ? b : a,
+  );
   final oldWeight = before.map(kg).reduce(max);
   final bodyweight = exercise.load == LoadType.bodyweight;
   if ((oldWeight > 0 || bodyweight) && kg(heaviest) > oldWeight + .01) {
-    return PersonalRecord(
-        exercise.id, RecordKind.weight, heaviest, oldWeight);
+    return PersonalRecord(exercise.id, RecordKind.weight, heaviest, oldWeight);
   }
 
   // Without weight, or with the body as most of it, more reps are the record.
@@ -88,7 +90,11 @@ PersonalRecord? newRecord({
           .fold(0, max);
       if (set.reps > most && (best == null || kg(set) > kg(best.set))) {
         best = PersonalRecord(
-            exercise.id, RecordKind.reps, set, most.toDouble());
+          exercise.id,
+          RecordKind.reps,
+          set,
+          most.toDouble(),
+        );
       }
     }
     return best;

@@ -55,8 +55,9 @@ class _PhotoYearViewState extends State<PhotoYearView> {
                   children: [
                     IconButton(
                       tooltip: 'Earlier',
-                      onPressed:
-                          year > 0 ? () => setState(() => _year = year - 1) : null,
+                      onPressed: year > 0
+                          ? () => setState(() => _year = year - 1)
+                          : null,
                       icon: const Icon(Icons.chevron_left),
                     ),
                     IconButton(
@@ -83,7 +84,8 @@ class _PhotoYearViewState extends State<PhotoYearView> {
                 month: month,
                 // The year next to the first month and to each January.
                 year: i == 0 || month.month.month == 1,
-                now: month.month.year == widget.today.year &&
+                now:
+                    month.month.year == widget.today.year &&
                     month.month.month == widget.today.month,
               ),
           ],
@@ -210,13 +212,13 @@ class _CornersPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => paintCorners(
-        canvas,
-        (Offset.zero & size).deflate(18),
-        color: color,
-        length: 30,
-        width: 4,
-        radius: 12,
-      );
+    canvas,
+    (Offset.zero & size).deflate(18),
+    color: color,
+    length: 30,
+    width: 4,
+    radius: 12,
+  );
 
   @override
   bool shouldRepaint(_CornersPainter old) => old.color != color;

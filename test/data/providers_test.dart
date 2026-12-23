@@ -26,7 +26,8 @@ void main() {
       db: await openTestDatabase(),
       library: library,
       drawings: BodyDrawings.parse(
-          File('assets/data/body_map.json').readAsStringSync()),
+        File('assets/data/body_map.json').readAsStringSync(),
+      ),
       privacy: PrivacyText.parse(
         File('assets/data/privacy.json').readAsStringSync(),
         publisher: 'Test',
@@ -43,13 +44,14 @@ void main() {
     );
     addTearDown(container.dispose);
     final trainer = container.read(trainerProvider);
-    await container.read(planProvider.notifier).replace(trainer.builder.build(
-          const [
+    await container
+        .read(planProvider.notifier)
+        .replace(
+          trainer.builder.build(const [
             DayFocus(1, [MuscleGroup.arms, MuscleGroup.shoulders]),
             DayFocus(2, [MuscleGroup.back, MuscleGroup.arms]),
-          ],
-          now: now,
-        ));
+          ], now: now),
+        );
   });
 
   tearDown(() => folder.delete(recursive: true));
@@ -59,46 +61,52 @@ void main() {
     return workout!;
   }
 
-  test('a finished workout moves the plan on and sets the next targets',
-      () async {
-    final log = container.read(activeWorkoutProvider.notifier);
-    final first = (await container.read(nextUpProvider.future))!;
-    expect(first.day.weekday, 1);
-    expect(first.inDays, 0);
+  test(
+    'a finished workout moves the plan on and sets the next targets',
+    () async {
+      final log = container.read(activeWorkoutProvider.notifier);
+      final first = (await container.read(nextUpProvider.future))!;
+      expect(first.day.weekday, 1);
+      expect(first.inDays, 0);
 
-    await log.start(first.day);
-    final exercise = (await active())
-        .exercises
-        .firstWhere((e) => library.exercise(e.exerciseId)!.usesWeight);
-    await log.changeWeight(exercise, exercise.sets.first, 40);
-    for (final set in (await active())
-        .exercises
-        .firstWhere((e) => e.id == exercise.id)
-        .sets) {
-      expect(set.weightKg, 40, reason: 'the weight carries over');
-      await log.changeReps(set, exercise.target.repMax);
-    }
-    for (final set in (await active())
-        .exercises
-        .firstWhere((e) => e.id == exercise.id)
-        .sets) {
-      await log.setDone(set, done: true);
-    }
-    final id = await log.finish();
-    expect(id, isNotNull);
-    expect(await container.read(activeWorkoutProvider.future), isNull);
+      await log.start(first.day);
+      final exercise = (await active()).exercises.firstWhere(
+        (e) => library.exercise(e.exerciseId)!.usesWeight,
+      );
+      await log.changeWeight(exercise, exercise.sets.first, 40);
+      for (final set
+          in (await active()).exercises
+              .firstWhere((e) => e.id == exercise.id)
+              .sets) {
+        expect(set.weightKg, 40, reason: 'the weight carries over');
+        await log.changeReps(set, exercise.target.repMax);
+      }
+      for (final set
+          in (await active()).exercises
+              .firstWhere((e) => e.id == exercise.id)
+              .sets) {
+        await log.setDone(set, done: true);
+      }
+      final id = await log.finish();
+      expect(id, isNotNull);
+      expect(await container.read(activeWorkoutProvider.future), isNull);
 
-    final next = (await container.read(nextUpProvider.future))!;
-    expect(next.day.weekday, 2);
-    expect(next.inDays, 1);
+      final next = (await container.read(nextUpProvider.future))!;
+      expect(next.day.weekday, 2);
+      expect(next.inDays, 1);
 
-    final targets =
-        await container.read(dayTargetsProvider(first.day.id).future);
-    final index = first.day.items
-        .indexWhere((item) => item.exerciseId == exercise.exerciseId);
-    expect(targets[index].reason,
-        anyOf(TargetReason.addWeight, TargetReason.addReps));
-  });
+      final targets = await container.read(
+        dayTargetsProvider(first.day.id).future,
+      );
+      final index = first.day.items.indexWhere(
+        (item) => item.exerciseId == exercise.exerciseId,
+      );
+      expect(
+        targets[index].reason,
+        anyOf(TargetReason.addWeight, TargetReason.addReps),
+      );
+    },
+  );
 
   test('a workout without a finished set leaves no trace', () async {
     final log = container.read(activeWorkoutProvider.notifier);
@@ -126,25 +134,27 @@ void main() {
     final day = plan.days.first;
     final item = day.items.last;
     final checkIns = container.read(checkInsProvider.notifier);
-    await checkIns.add(CheckIn(
-      id: 0,
-      createdAt: now,
-      fromDate: DateTime(2025, 12),
-      toDate: now,
-      changes: const {MuscleGroup.arms: Change.same},
-      notes: const [],
-      proposals: [
-        PlanProposal(
-          dayId: day.id,
-          exerciseId: item.exerciseId,
-          fromSets: item.sets,
-          toSets: item.sets + 2,
-          group: MuscleGroup.arms,
-          why: 'Test',
-        ),
-      ],
-      usedAi: false,
-    ));
+    await checkIns.add(
+      CheckIn(
+        id: 0,
+        createdAt: now,
+        fromDate: DateTime(2025, 12),
+        toDate: now,
+        changes: const {MuscleGroup.arms: Change.same},
+        notes: const [],
+        proposals: [
+          PlanProposal(
+            dayId: day.id,
+            exerciseId: item.exerciseId,
+            fromSets: item.sets,
+            toSets: item.sets + 2,
+            group: MuscleGroup.arms,
+            why: 'Test',
+          ),
+        ],
+        usedAi: false,
+      ),
+    );
     final saved = (await container.read(checkInsProvider.future)).single;
     await checkIns.answer(saved, 0, ProposalStatus.accepted);
 

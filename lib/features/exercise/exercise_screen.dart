@@ -48,9 +48,11 @@ class ExerciseScreen extends ConsumerWidget {
           if (!exercise.isCardio)
             Align(
               alignment: Alignment.centerLeft,
-              child: Tag(exercise.compound
-                  ? 'Compound: several joints and muscles work together'
-                  : 'Isolation: one joint, one area'),
+              child: Tag(
+                exercise.compound
+                    ? 'Compound: several joints and muscles work together'
+                    : 'Isolation: one joint, one area',
+              ),
             ),
           if (exercise.primary.isNotEmpty) ...[
             const SizedBox(height: 20),
@@ -62,20 +64,22 @@ class ExerciseScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             Text.rich(
-              TextSpan(children: [
-                TextSpan(
-                  text: 'Trains ',
-                  style: TextStyle(color: context.pal.soft),
-                ),
-                TextSpan(text: '${muscleText(exercise.primary)}.'),
-                if (helps.isNotEmpty) ...[
+              TextSpan(
+                children: [
                   TextSpan(
-                    text: ' Helped by ',
+                    text: 'Trains ',
                     style: TextStyle(color: context.pal.soft),
                   ),
-                  TextSpan(text: '${muscleText(helps)}.'),
+                  TextSpan(text: '${muscleText(exercise.primary)}.'),
+                  if (helps.isNotEmpty) ...[
+                    TextSpan(
+                      text: ' Helped by ',
+                      style: TextStyle(color: context.pal.soft),
+                    ),
+                    TextSpan(text: '${muscleText(helps)}.'),
+                  ],
                 ],
-              ]),
+              ),
               style: context.text.bodyMedium,
             ),
           ],
@@ -201,7 +205,7 @@ class _Progress extends ConsumerWidget {
         : 'with your body and without the help';
     return body == null
         ? '$once, $counted. Counted for ${weight(typicalBodyKg, unit)} until '
-            'you enter your weight under Progress.'
+              'you enter your weight under Progress.'
         : '$once, $counted.';
   }
 }

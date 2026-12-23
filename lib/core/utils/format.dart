@@ -29,10 +29,11 @@ String shortDate(DateTime date, {DateTime? now}) {
 DateTime dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
 /// Whole calendar days from [from] to [to], whatever the clock times are.
-int daysBetween(DateTime from, DateTime to) =>
-    DateTime.utc(to.year, to.month, to.day)
-        .difference(DateTime.utc(from.year, from.month, from.day))
-        .inDays;
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
 /// "Today", "Yesterday", "3 days ago" or a date.
 String relativeDay(DateTime date, DateTime now) {
@@ -63,9 +64,9 @@ String number(double value, {int digits = 1}) {
 
 /// 12500 becomes "12,500".
 String thousands(num value) => value.round().toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+$)'),
-      (_) => ',',
-    );
+  RegExp(r'\B(?=(\d{3})+$)'),
+  (_) => ',',
+);
 
 /// A weight in the person's own unit, without the unit.
 String weightNumber(double kg, WeightUnit unit) =>
@@ -76,16 +77,18 @@ String weight(double kg, WeightUnit unit) =>
 
 /// Keeps every weight in [text] on one line, never "50" here and "kg" there.
 String unbroken(String text) => text.replaceAllMapped(
-    RegExp(r'(\d) (kg|lb)\b'), (match) => '${match[1]}\u00A0${match[2]}');
+  RegExp(r'(\d) (kg|lb)\b'),
+  (match) => '${match[1]}\u00A0${match[2]}',
+);
 
 /// "6 to 10", or "10" when both ends are the same.
 String range(int min, int max) => min == max ? '$min' : '$min to $max';
 
 String measureWord(Measure measure, [int count = 2]) => switch (measure) {
-      Measure.reps => count == 1 ? 'rep' : 'reps',
-      Measure.seconds => count == 1 ? 'second' : 'seconds',
-      Measure.minutes => count == 1 ? 'minute' : 'minutes',
-    };
+  Measure.reps => count == 1 ? 'rep' : 'reps',
+  Measure.seconds => count == 1 ? 'second' : 'seconds',
+  Measure.minutes => count == 1 ? 'minute' : 'minutes',
+};
 
 /// "1:30" for a countdown.
 String clock(int seconds) =>

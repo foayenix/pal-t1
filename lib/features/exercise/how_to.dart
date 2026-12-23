@@ -12,27 +12,29 @@ class Steps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          for (final (i, step) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 28,
-                    child: Text(
-                      '${i + 1}',
-                      style: context.text.column
-                          .copyWith(color: context.pal.accentText, height: 1.2),
-                    ),
+    children: [
+      for (final (i, step) in steps.indexed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${i + 1}',
+                  style: context.text.column.copyWith(
+                    color: context.pal.accentText,
+                    height: 1.2,
                   ),
-                  Expanded(child: Text(step, style: context.text.bodyMedium)),
-                ],
+                ),
               ),
-            ),
-        ],
-      );
+              Expanded(child: Text(step, style: context.text.bodyMedium)),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
 /// Steps, where to feel it and what goes wrong most.
@@ -44,36 +46,37 @@ class HowTo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionTitle('How to do it', top: top),
-          Steps(exercise.steps),
-          const SectionTitle('Where you should feel it', top: 16),
-          Text(exercise.feel, style: context.text.bodyMedium),
-          const SectionTitle('What often goes wrong', top: 24),
-          for (final mistake in exercise.mistakes)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 28,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: Icon(Icons.close,
-                            size: 18, color: context.pal.danger),
-                      ),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SectionTitle('How to do it', top: top),
+      Steps(exercise.steps),
+      const SectionTitle('Where you should feel it', top: 16),
+      Text(exercise.feel, style: context.text.bodyMedium),
+      const SectionTitle('What often goes wrong', top: 24),
+      for (final mistake in exercise.mistakes)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 28,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Icon(
+                      Icons.close,
+                      size: 18,
+                      color: context.pal.danger,
                     ),
                   ),
-                  Expanded(
-                    child: Text(mistake, style: context.text.bodyMedium),
-                  ),
-                ],
+                ),
               ),
-            ),
-        ],
-      );
+              Expanded(child: Text(mistake, style: context.text.bodyMedium)),
+            ],
+          ),
+        ),
+    ],
+  );
 }

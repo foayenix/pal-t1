@@ -72,26 +72,26 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Plan _build() => PlanBuilder(
-        library: ref.read(libraryProvider),
-        profile: _profile,
-      ).build(_week.week, now: ref.read(servicesProvider).now());
+    library: ref.read(libraryProvider),
+    profile: _profile,
+  ).build(_week.week, now: ref.read(servicesProvider).now());
 
   void _edit(Profile Function(Profile profile) edit) => setState(() {
-        _profile = edit(_profile);
-        if (!_pickedDays) {
-          _week = WeekDraft.suggested(defaultWeekdays(
-              _profile.experience == Experience.beginner ? 3 : 4));
-        }
-      });
+    _profile = edit(_profile);
+    if (!_pickedDays) {
+      _week = WeekDraft.suggested(
+        defaultWeekdays(_profile.experience == Experience.beginner ? 3 : 4),
+      );
+    }
+  });
 
   String? get _blocked => switch (_step) {
-        SetupStep.place
-            when _profile.access == GymAccess.home &&
-                _profile.equipment.isEmpty =>
-          'Pick at least one thing',
-        SetupStep.split when !_week.complete => 'Pick something for every day',
-        _ => null,
-      };
+    SetupStep.place
+        when _profile.access == GymAccess.home && _profile.equipment.isEmpty =>
+      'Pick at least one thing',
+    SetupStep.split when !_week.complete => 'Pick something for every day',
+    _ => null,
+  };
 
   void _back() {
     if (_step == widget.from) {
@@ -112,16 +112,20 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() => _saving = true);
     final first = !_profile.onboarded;
     await ref.read(planProvider.notifier).replace(_plan!);
-    await ref.read(profileProvider.notifier).change((saved) => saved.copyWith(
-          goal: _profile.goal,
-          experience: _profile.experience,
-          unit: _profile.unit,
-          figure: _profile.figure,
-          access: _profile.access,
-          equipment: _profile.equipment,
-          minutes: _profile.minutes,
-          onboarded: true,
-        ));
+    await ref
+        .read(profileProvider.notifier)
+        .change(
+          (saved) => saved.copyWith(
+            goal: _profile.goal,
+            experience: _profile.experience,
+            unit: _profile.unit,
+            figure: _profile.figure,
+            access: _profile.access,
+            equipment: _profile.equipment,
+            minutes: _profile.minutes,
+            onboarded: true,
+          ),
+        );
     if (mounted) context.go(first ? '/today' : '/plan');
   }
 
@@ -143,7 +147,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               : Padding(
                   padding: const EdgeInsets.only(right: pagePadding),
                   child: Semantics(
-                    label: 'Step ${steps.indexOf(_step) + 1} of '
+                    label:
+                        'Step ${steps.indexOf(_step) + 1} of '
                         '${steps.length}',
                     child: Row(
                       children: [
@@ -152,7 +157,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               height: 6,
-                              margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 2.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: step.index <= _step.index
                                     ? c.ink
@@ -174,11 +181,18 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 child: ListView(
                   key: ValueKey(_step),
                   padding: const EdgeInsets.fromLTRB(
-                      pagePadding, 8, pagePadding, 28),
+                    pagePadding,
+                    8,
+                    pagePadding,
+                    28,
+                  ),
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(_step.title, style: context.text.headlineLarge),
+                      child: Text(
+                        _step.title,
+                        style: context.text.headlineLarge,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     _body(),
@@ -195,7 +209,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                      pagePadding, 12, pagePadding, 12),
+                    pagePadding,
+                    12,
+                    pagePadding,
+                    12,
+                  ),
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -218,30 +236,29 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Widget _body() => switch (_step) {
-        SetupStep.goal => GoalStep(profile: _profile, onEdit: _edit),
-        SetupStep.about => AboutStep(profile: _profile, onEdit: _edit),
-        SetupStep.place => PlaceStep(profile: _profile, onEdit: _edit),
-        SetupStep.days => DaysStep(
-            weekdays: _week.weekdays,
-            minutes: _profile.minutes,
-            onDays: (days) => setState(() {
-              _pickedDays = true;
-              _week = _week.on(days);
-            }),
-            onMinutes: (minutes) =>
-                _edit((p) => p.copyWith(minutes: minutes)),
-          ),
-        SetupStep.split => SplitStep(
-            week: _week,
-            onChanged: (week) => setState(() {
-              _pickedDays = true;
-              _week = week;
-            }),
-          ),
-        SetupStep.preview => PreviewStep(
-            plan: _plan!,
-            profile: _profile,
-            replaces: _profile.onboarded,
-          ),
-      };
+    SetupStep.goal => GoalStep(profile: _profile, onEdit: _edit),
+    SetupStep.about => AboutStep(profile: _profile, onEdit: _edit),
+    SetupStep.place => PlaceStep(profile: _profile, onEdit: _edit),
+    SetupStep.days => DaysStep(
+      weekdays: _week.weekdays,
+      minutes: _profile.minutes,
+      onDays: (days) => setState(() {
+        _pickedDays = true;
+        _week = _week.on(days);
+      }),
+      onMinutes: (minutes) => _edit((p) => p.copyWith(minutes: minutes)),
+    ),
+    SetupStep.split => SplitStep(
+      week: _week,
+      onChanged: (week) => setState(() {
+        _pickedDays = true;
+        _week = week;
+      }),
+    ),
+    SetupStep.preview => PreviewStep(
+      plan: _plan!,
+      profile: _profile,
+      replaces: _profile.onboarded,
+    ),
+  };
 }

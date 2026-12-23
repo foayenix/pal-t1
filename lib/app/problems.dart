@@ -10,11 +10,9 @@ import '../core/widgets/common.dart';
 /// this a set could be lost on a full phone while the screen looks fine.
 void watchForProblems() {
   PlatformDispatcher.instance.onError = (error, stack) {
-    FlutterError.reportError(FlutterErrorDetails(
-      exception: error,
-      stack: stack,
-      library: 'PAL',
-    ));
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack, library: 'PAL'),
+    );
     final messenger = problemMessenger.currentState;
     if (messenger != null) showNoteOn(messenger, problemText(error));
     return true;
@@ -25,7 +23,7 @@ final problemMessenger = GlobalKey<ScaffoldMessengerState>();
 
 @visibleForTesting
 String problemText(Object error) => switch (error) {
-      DatabaseException() || FileSystemException() =>
-        'That could not be saved. Check if your phone has free storage.',
-      _ => 'That did not work. Please try again.',
-    };
+  DatabaseException() || FileSystemException() =>
+    'That could not be saved. Check if your phone has free storage.',
+  _ => 'That did not work. Please try again.',
+};

@@ -42,16 +42,19 @@ class DayCard extends ConsumerWidget {
                     children: [
                       Text(
                         weekdayName(day.weekday),
-                        style: context.text.labelMedium
-                            ?.copyWith(color: c.accentText),
+                        style: context.text.labelMedium?.copyWith(
+                          color: c.accentText,
+                        ),
                       ),
                       if (tag != null) Tag(tag!),
                     ],
                   ),
                 ),
                 if (day.items.isNotEmpty)
-                  Text('${dayMinutes(day, ref)} min',
-                      style: context.text.bodySmall),
+                  Text(
+                    '${dayMinutes(day, ref)} min',
+                    style: context.text.bodySmall,
+                  ),
                 if (onTap != null)
                   Padding(
                     padding: const EdgeInsets.only(left: 2),
@@ -80,7 +83,7 @@ class DayCard extends ConsumerWidget {
                         exercise.isCardio
                             ? '${range(item.repMin, item.repMax)} min'
                             : '${item.sets} × '
-                                '${range(item.repMin, item.repMax)}',
+                                  '${range(item.repMin, item.repMax)}',
                         style: context.text.bodySmall,
                       ),
                     ],

@@ -8,25 +8,29 @@ const _quality = 92;
 
 /// Lets the person choose one picture they already have.
 Future<Uint8List?> pickFromLibrary() async {
-  final file = await _guard(() => ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: _longest,
-        maxHeight: _longest,
-        imageQuality: _quality,
-        requestFullMetadata: false,
-      ));
+  final file = await _guard(
+    () => ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: _longest,
+      maxHeight: _longest,
+      imageQuality: _quality,
+      requestFullMetadata: false,
+    ),
+  );
   return file?.readAsBytes();
 }
 
 /// Lets the person choose several pictures they already have.
 Future<List<XFile>> pickSeveralFromLibrary({required int limit}) async =>
-    await _guard(() => ImagePicker().pickMultiImage(
-          limit: limit,
-          maxWidth: _longest,
-          maxHeight: _longest,
-          imageQuality: _quality,
-          requestFullMetadata: false,
-        )) ??
+    await _guard(
+      () => ImagePicker().pickMultiImage(
+        limit: limit,
+        maxWidth: _longest,
+        maxHeight: _longest,
+        imageQuality: _quality,
+        requestFullMetadata: false,
+      ),
+    ) ??
     const [];
 
 Future<T?> _guard<T>(Future<T?> Function() pick) async {
@@ -42,8 +46,9 @@ Future<T?> _guard<T>(Future<T?> Function() pick) async {
 DateTime? dateTaken(Uint8List bytes) {
   try {
     final exif = img.decodeJpgExif(bytes);
-    final text = (exif?.exifIfd['DateTimeOriginal'] ?? exif?.imageIfd['DateTime'])
-        ?.toString();
+    final text =
+        (exif?.exifIfd['DateTimeOriginal'] ?? exif?.imageIfd['DateTime'])
+            ?.toString();
     final parts = RegExp(r'^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)')
         .firstMatch(text ?? '');
     if (parts == null) return null;

@@ -15,8 +15,9 @@ void main() {
     }
 
     await FakeCamera.use(const MannequinScene());
-    final services =
-        await tester.openPal(() => demo(now: now, profile: look.person));
+    final services = await tester.openPal(
+      () => demo(now: now, profile: look.person),
+    );
     await tester.tap(find.text('Progress'));
     await tester.work();
     await tester.go(find.text('Take photos'));

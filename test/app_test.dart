@@ -8,9 +8,10 @@ import 'helpers.dart';
 
 void main() {
   test('the version on the You tab is the one in pubspec.yaml', () {
-    final version = RegExp(r'^version: (\S+)\+\d+$', multiLine: true)
-        .firstMatch(File('pubspec.yaml').readAsStringSync())!
-        .group(1);
+    final version = RegExp(
+      r'^version: (\S+)\+\d+$',
+      multiLine: true,
+    ).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1);
     expect(palVersion, version);
   });
 
@@ -21,9 +22,13 @@ void main() {
         .execute('INSERT INTO nothing VALUES (1)')
         .then<Object?>((_) => null, onError: (Object error) => error);
     expect(problemText(error!), contains('free storage'));
-    expect(problemText(const FileSystemException('Disk full')),
-        contains('free storage'));
-    expect(problemText(StateError('Something else')),
-        isNot(contains('storage')));
+    expect(
+      problemText(const FileSystemException('Disk full')),
+      contains('free storage'),
+    );
+    expect(
+      problemText(StateError('Something else')),
+      isNot(contains('storage')),
+    );
   });
 }

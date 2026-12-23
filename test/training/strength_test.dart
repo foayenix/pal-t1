@@ -5,12 +5,10 @@ import 'package:pal_app/services/training/strength.dart';
 import '../helpers.dart';
 
 ExerciseSession _session(double? kg, List<int> reps) => ExerciseSession(
-      workoutId: 1,
-      date: DateTime(2026),
-      sets: [
-        for (final count in reps) LoggedSet(id: 0, reps: count, weightKg: kg),
-      ],
-    );
+  workoutId: 1,
+  date: DateTime(2026),
+  sets: [for (final count in reps) LoggedSet(id: 0, reps: count, weightKg: kg)],
+);
 
 void main() {
   test('estimates a single from a set of up to 12', () {
@@ -23,34 +21,47 @@ void main() {
   group('records', () {
     final bench = library.exercise('barbell_bench_press')!;
     final pushUp = library.exercise('push_up')!;
-    PersonalRecord? record(ExerciseSession now, List<ExerciseSession> earlier) =>
-        newRecord(exercise: bench, sets: now.sets, earlier: earlier);
+    PersonalRecord? record(
+      ExerciseSession now,
+      List<ExerciseSession> earlier,
+    ) => newRecord(exercise: bench, sets: now.sets, earlier: earlier);
 
     test('a first session is a baseline, not a record', () {
       expect(record(_session(60, [10]), const []), isNull);
     });
 
     test('a new heaviest weight counts', () {
-      final result = record(_session(62.5, [6]), [_session(60, [10])])!;
+      final result = record(_session(62.5, [6]), [
+        _session(60, [10]),
+      ])!;
       expect(result.kind, RecordKind.weight);
       expect(result.previous, 60);
     });
 
     test('more reps with the same weight counts as stronger', () {
-      final result = record(_session(60, [9, 10, 8]), [_session(60, [9, 9])])!;
+      final result = record(_session(60, [9, 10, 8]), [
+        _session(60, [9, 9]),
+      ])!;
       expect(result.kind, RecordKind.strength);
       expect(result.set.reps, 10);
     });
 
     test('the same again is not a record', () {
-      expect(record(_session(60, [10]), [_session(60, [10])]), isNull);
+      expect(
+        record(_session(60, [10]), [
+          _session(60, [10]),
+        ]),
+        isNull,
+      );
     });
 
     test('bodyweight counts reps', () {
       final result = newRecord(
         exercise: pushUp,
         sets: _session(null, [16, 12]).sets,
-        earlier: [_session(null, [14])],
+        earlier: [
+          _session(null, [14]),
+        ],
       )!;
       expect(result.kind, RecordKind.reps);
       expect(result.previous, 14);
@@ -59,7 +70,13 @@ void main() {
 
   test('a trend needs four sessions and ignores one bad day', () {
     final bench = library.exercise('barbell_bench_press')!;
-    expect(strengthTrend(bench, [_session(60, [5]), _session(55, [5])]), isNull);
+    expect(
+      strengthTrend(bench, [
+        _session(60, [5]),
+        _session(55, [5]),
+      ]),
+      isNull,
+    );
     final trend = strengthTrend(bench, [
       _session(50, [5]), // A bad day, newest first.
       _session(66, [5]),
@@ -115,7 +132,10 @@ void main() {
       final first = record(_session(5, [5]), _session(null, [10]))!;
       expect((first.kind, first.previous), (RecordKind.weight, 0));
       final more = record(_session(5, [8, 6]), _session(5, [6, 6]))!;
-      expect((more.kind, more.set.reps, more.previous), (RecordKind.reps, 8, 6));
+      expect(
+        (more.kind, more.set.reps, more.previous),
+        (RecordKind.reps, 8, 6),
+      );
       final easier = record(_session(5, [7]), _session(10, [6]))!;
       expect((easier.kind, easier.previous), (RecordKind.reps, 6));
       expect(record(_session(5, [6]), _session(10, [6])), isNull);

@@ -91,11 +91,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   void _again() => setState(() {
-        _run++;
-        _photo = null;
-        _result = null;
-        _problem = null;
-      });
+    _run++;
+    _photo = null;
+    _result = null;
+    _problem = null;
+  });
 
   Future<void> _open(Equipment equipment) async {
     await ref.read(recentScansProvider.notifier).add(equipment.id);
@@ -143,56 +143,56 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _list({required bool explain}) => Scaffold(
-        appBar: AppBar(title: const Text('Choose the equipment')),
-        body: EquipmentList(
-          onPick: _open,
-          header: explain
-              ? const Padding(
-                  padding: EdgeInsets.only(bottom: 14),
-                  child: Remark(
-                    'Recognising equipment from a photo is not switched on in '
-                    'this version. Everything else works from this list.',
-                  ),
-                )
-              : null,
-        ),
-      );
+    appBar: AppBar(title: const Text('Choose the equipment')),
+    body: EquipmentList(
+      onPick: _open,
+      header: explain
+          ? const Padding(
+              padding: EdgeInsets.only(bottom: 14),
+              child: Remark(
+                'Recognising equipment from a photo is not switched on in '
+                'this version. Everything else works from this list.',
+              ),
+            )
+          : null,
+    ),
+  );
 
   Widget _ask() => Scaffold(
-        appBar: AppBar(),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(
-            pagePadding,
-            0,
-            pagePadding,
-            MediaQuery.paddingOf(context).bottom + 24,
+    appBar: AppBar(),
+    body: ListView(
+      padding: EdgeInsets.fromLTRB(
+        pagePadding,
+        0,
+        pagePadding,
+        MediaQuery.paddingOf(context).bottom + 24,
+      ),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PalMark(
+            size: 72,
+            corners: context.pal.ink,
+            plate: context.pal.accent,
           ),
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: PalMark(
-                size: 72,
-                corners: context.pal.ink,
-                plate: context.pal.accent,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Point at a machine. PAL says what it is and how to use it for '
-              'today\'s workout.',
-              style: context.text.headlineSmall,
-            ),
-            const SizedBox(height: 24),
-            PhotoConsent(
-              use: PhotoUse.equipment,
-              onAgree: () {},
-              onRefuse: () => setState(() => _byHand = true),
-              agreeLabel: 'Agree and scan',
-              refuseLabel: 'Choose from a list instead',
-            ),
-          ],
         ),
-      );
+        const SizedBox(height: 20),
+        Text(
+          'Point at a machine. PAL says what it is and how to use it for '
+          'today\'s workout.',
+          style: context.text.headlineSmall,
+        ),
+        const SizedBox(height: 24),
+        PhotoConsent(
+          use: PhotoUse.equipment,
+          onAgree: () {},
+          onRefuse: () => setState(() => _byHand = true),
+          agreeLabel: 'Agree and scan',
+          refuseLabel: 'Choose from a list instead',
+        ),
+      ],
+    ),
+  );
 }
 
 class _Viewfinder extends StatelessWidget {
@@ -210,71 +210,66 @@ class _Viewfinder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: camera,
-        builder: (context, _) {
-          final ready = camera.status == CameraStatus.ready;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              CameraFill(camera: camera, onRetry: camera.start),
-              if (ready) const _Frame(),
-              SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          OnPhotoButton(
-                            icon: Icons.close,
-                            label: 'Close',
-                            onTap: () => context.pop(),
-                          ),
-                          OnPhotoButton(
-                            icon: camera.torch
-                                ? Icons.flash_on
-                                : Icons.flash_off,
-                            label: camera.torch ? 'Light off' : 'Light on',
-                            on: camera.torch,
-                            onTap: ready ? camera.toggleTorch : null,
-                          ),
-                        ],
+    listenable: camera,
+    builder: (context, _) {
+      final ready = camera.status == CameraStatus.ready;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CameraFill(camera: camera, onRetry: camera.start),
+          if (ready) const _Frame(),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      OnPhotoButton(
+                        icon: Icons.close,
+                        label: 'Close',
+                        onTap: () => context.pop(),
                       ),
-                    ),
-                    const Spacer(),
-                    if (ready)
-                      const OnPhotoText('Get the whole machine in the frame'),
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          CameraAction(
-                            icon: Icons.photo_library_outlined,
-                            label: 'Photos',
-                            onTap: onPick,
-                          ),
-                          Shutter(
-                            label: 'Scan',
-                            onTap: ready ? onShoot : null,
-                          ),
-                          CameraAction(
-                            icon: Icons.format_list_bulleted,
-                            label: 'By name',
-                            onTap: onChoose,
-                          ),
-                        ],
+                      OnPhotoButton(
+                        icon: camera.torch ? Icons.flash_on : Icons.flash_off,
+                        label: camera.torch ? 'Light off' : 'Light on',
+                        on: camera.torch,
+                        onTap: ready ? camera.toggleTorch : null,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                const Spacer(),
+                if (ready)
+                  const OnPhotoText('Get the whole machine in the frame'),
+                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CameraAction(
+                        icon: Icons.photo_library_outlined,
+                        label: 'Photos',
+                        onTap: onPick,
+                      ),
+                      Shutter(label: 'Scan', onTap: ready ? onShoot : null),
+                      CameraAction(
+                        icon: Icons.format_list_bulleted,
+                        label: 'By name',
+                        onTap: onChoose,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
+    },
+  );
 }
 
 /// The corners from PAL's mark around what gets scanned.
@@ -286,13 +281,10 @@ class _Frame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: CustomPaint(
-          painter: _FramePainter(
-            color: context.pal.accent,
-            sweep: sweep,
-          ),
-        ),
-      );
+    child: CustomPaint(
+      painter: _FramePainter(color: context.pal.accent, sweep: sweep),
+    ),
+  );
 }
 
 class _FramePainter extends CustomPainter {
@@ -309,8 +301,7 @@ class _FramePainter extends CustomPainter {
       size.width * .91,
       size.height * .7,
     );
-    paintCorners(canvas, rect,
-        color: color, length: 44, width: 5, radius: 20);
+    paintCorners(canvas, rect, color: color, length: 44, width: 5, radius: 20);
     final at = sweep?.value;
     if (at == null) return;
     final y = rect.top + 14 + (rect.height - 28) * at;
@@ -368,49 +359,49 @@ class _LookingState extends State<_Looking>
 
   @override
   Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.memory(
-            widget.photo,
-            fit: BoxFit.cover,
-            cacheWidth: 1080,
-            color: Colors.black38,
-            colorBlendMode: BlendMode.darken,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-          _Frame(
-            sweep: CurvedAnimation(parent: _move, curve: Curves.easeInOut),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      liveRegion: true,
-                      child: const OnPhotoText('Looking at it…'),
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton(
-                      onPressed: widget.onCancel,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: Colors.black45,
-                        side: const BorderSide(color: Colors.white54),
-                        minimumSize: const Size(120, 48),
-                      ),
-                      child: const Text('Cancel'),
-                    ),
-                  ],
+    fit: StackFit.expand,
+    children: [
+      Image.memory(
+        widget.photo,
+        fit: BoxFit.cover,
+        cacheWidth: 1080,
+        color: Colors.black38,
+        colorBlendMode: BlendMode.darken,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      ),
+      _Frame(
+        sweep: CurvedAnimation(parent: _move, curve: Curves.easeInOut),
+      ),
+      SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: const OnPhotoText('Looking at it…'),
                 ),
-              ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: widget.onCancel,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.black45,
+                    side: const BorderSide(color: Colors.white54),
+                    minimumSize: const Size(120, 48),
+                  ),
+                  child: const Text('Cancel'),
+                ),
+              ],
             ),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 /// What PAL saw. The person has the last word.
@@ -481,7 +472,11 @@ class _Answer extends ConsumerWidget {
                 top: false,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
-                      pagePadding, 22, pagePadding, 20),
+                    pagePadding,
+                    22,
+                    pagePadding,
+                    20,
+                  ),
                   child: Semantics(
                     liveRegion: true,
                     child: Column(
@@ -515,49 +510,51 @@ class _Answer extends ConsumerWidget {
       String text,
       (String, VoidCallback) first, [
       (String, VoidCallback)? second,
-    ]) =>
-        [
-          Text(title, style: context.text.headlineSmall),
-          const SizedBox(height: 6),
-          Text(text, style: context.text.bodyMedium),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: first.$2, child: Text(first.$1)),
-          if (second != null) ...[
-            const SizedBox(height: 10),
-            ElevatedButton(onPressed: second.$2, child: Text(second.$1)),
-          ],
-        ];
+    ]) => [
+      Text(title, style: context.text.headlineSmall),
+      const SizedBox(height: 6),
+      Text(text, style: context.text.bodyMedium),
+      const SizedBox(height: 20),
+      FilledButton(onPressed: first.$2, child: Text(first.$1)),
+      if (second != null) ...[
+        const SizedBox(height: 10),
+        ElevatedButton(onPressed: second.$2, child: Text(second.$1)),
+      ],
+    ];
 
     final problem = this.problem;
     if (problem != null) {
       return switch (problem) {
         RecognitionProblem.limit => message(
-            'That is it for today',
-            'You reached today\'s limit for scans. The list still works.',
-            list,
-          ),
+          'That is it for today',
+          'You reached today\'s limit for scans. The list still works.',
+          list,
+        ),
         RecognitionProblem.offline => message(
-            'No connection',
-            'Check your internet and try again, or choose it from the list. '
-                'The list works without a connection.',
-            retry,
-            list,
-          ),
+          'No connection',
+          'Check your internet and try again, or choose it from the list. '
+              'The list works without a connection.',
+          retry,
+          list,
+        ),
         RecognitionProblem.failed => message(
-            'That did not work',
-            'Try again, or choose it from the list.',
-            retry,
-            list,
-          ),
+          'That did not work',
+          'Try again, or choose it from the list.',
+          retry,
+          list,
+        ),
       };
     }
     switch (result!.match) {
       case ScanMatch.sure:
         final best = found.first;
         return [
-          Text('Looks like', style: context.text.titleSmall?.copyWith(
-            color: context.pal.accentText,
-          )),
+          Text(
+            'Looks like',
+            style: context.text.titleSmall?.copyWith(
+              color: context.pal.accentText,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(best.name, style: context.text.headlineLarge),
           const SizedBox(height: 6),

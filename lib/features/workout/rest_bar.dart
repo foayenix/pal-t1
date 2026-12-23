@@ -63,7 +63,9 @@ class _RestBarState extends ConsumerState<RestBar> {
               children: [
                 Text(
                   'Rest',
-                  style: context.text.labelMedium?.copyWith(color: c.background),
+                  style: context.text.labelMedium?.copyWith(
+                    color: c.background,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

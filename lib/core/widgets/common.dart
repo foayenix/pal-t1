@@ -42,19 +42,19 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: top, bottom: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title, style: context.text.titleLarge),
-              ),
-            ),
-            ?action,
-          ],
+    padding: EdgeInsets.only(top: top, bottom: 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: context.text.titleLarge),
+          ),
         ),
-      );
+        ?action,
+      ],
+    ),
+  );
 }
 
 /// A raised area for something that stands on its own.
@@ -74,19 +74,25 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: color ?? context.pal.surface,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
-        ),
-      );
+    color: color ?? context.pal.surface,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: padding, child: child),
+    ),
+  );
 }
 
 /// A remark from PAL: why something is the way it is, or what to watch.
 class Remark extends StatelessWidget {
-  const Remark(this.text, {super.key, this.icon, this.caution = false, this.action});
+  const Remark(
+    this.text, {
+    super.key,
+    this.icon,
+    this.caution = false,
+    this.action,
+  });
 
   final String text;
   final IconData? icon;
@@ -245,7 +251,9 @@ class Segmented<T> extends StatelessWidget {
                     constraints: const BoxConstraints(minHeight: 44),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 8),
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: value == selected
                           ? c.raised
@@ -377,18 +385,18 @@ class EmptyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: context.text.titleMedium),
-            const SizedBox(height: 4),
-            Text(text, style: context.text.bodySmall),
-            if (action != null)
-              Padding(padding: const EdgeInsets.only(top: 12), child: action),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: context.text.titleMedium),
+        const SizedBox(height: 4),
+        Text(text, style: context.text.bodySmall),
+        if (action != null)
+          Padding(padding: const EdgeInsets.only(top: 12), child: action),
+      ],
+    ),
+  );
 }
 
 /// Shows [child] in a sheet that grows with its content and scrolls when it
@@ -397,32 +405,29 @@ Future<T?> showPalSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
-}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      useRootNavigator: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: context.text.headlineSmall),
-              ),
-              const SizedBox(height: 14),
-              builder(context),
-            ],
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  useRootNavigator: true,
+  builder: (context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: context.text.headlineSmall),
           ),
-        ),
+          const SizedBox(height: 14),
+          builder(context),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 /// Asks before something that cannot be undone.
 Future<bool> confirm(
@@ -464,16 +469,17 @@ void showNoteOn(
   ScaffoldMessengerState messenger,
   String text, {
   VoidCallback? undo,
-}) =>
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text),
-        persist: false,
-        action: undo == null
-            ? null
-            : SnackBarAction(label: 'Undo', onPressed: undo),
-      ));
+}) => messenger
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: Text(text),
+      persist: false,
+      action: undo == null
+          ? null
+          : SnackBarAction(label: 'Undo', onPressed: undo),
+    ),
+  );
 
 /// A number with a minus and a plus next to it.
 class StepperRow extends StatelessWidget {
@@ -532,7 +538,12 @@ class StepperRow extends StatelessWidget {
                 Row(children: stepper),
               ],
             )
-          : Row(children: [Expanded(child: name), ...stepper]),
+          : Row(
+              children: [
+                Expanded(child: name),
+                ...stepper,
+              ],
+            ),
     );
   }
 }

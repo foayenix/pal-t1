@@ -7,8 +7,9 @@ void main() {
   setUpAll(loadFonts);
 
   inEveryLook('one whole workout', (tester, look) async {
-    final services = await tester
-        .openPal(() => demo(now: now, weeks: 26, profile: look.person));
+    final services = await tester.openPal(
+      () => demo(now: now, weeks: 26, profile: look.person),
+    );
     await tester.shot('today');
     await tester.tap(find.text('Start workout'));
     await tester.work();

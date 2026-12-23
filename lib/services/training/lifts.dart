@@ -31,10 +31,11 @@ class LiftProgress {
 
   /// The set that counts in the latest session.
   LoggedSet get best => sessions.first.sets.reduce((a, b) {
-        final difference = movedKg(exercise, b) * (1 + b.reps / 30) -
-            movedKg(exercise, a) * (1 + a.reps / 30);
-        return difference > 0 || (difference == 0 && b.reps > a.reps) ? b : a;
-      });
+    final difference =
+        movedKg(exercise, b) * (1 + b.reps / 30) -
+        movedKg(exercise, a) * (1 + a.reps / 30);
+    return difference > 0 || (difference == 0 && b.reps > a.reps) ? b : a;
+  });
 }
 
 /// Every exercise in [workouts] (newest first), the last one done first.
@@ -49,11 +50,15 @@ List<LiftProgress> liftProgress(
     for (final logged in workout.exercises) {
       final sets = logged.workingSets;
       if (sets.isEmpty) continue;
-      sessions.putIfAbsent(logged.exerciseId, () => []).add(ExerciseSession(
-            workoutId: workout.id,
-            date: workout.startedAt,
-            sets: sets,
-          ));
+      sessions
+          .putIfAbsent(logged.exerciseId, () => [])
+          .add(
+            ExerciseSession(
+              workoutId: workout.id,
+              date: workout.startedAt,
+              sets: sets,
+            ),
+          );
     }
   }
   return [
@@ -72,9 +77,11 @@ LiftProgress progressOf(
   final oldestFirst = sessions.reversed.toList();
   // An exercise with nothing but the body gets measured in reps until someone
   // adds weight. From then on only an estimate can compare the two.
-  final loaded = exercise.load != LoadType.bodyweight ||
-      sessions.any((session) =>
-          session.sets.any((set) => (set.weightKg ?? 0) > 0));
+  final loaded =
+      exercise.load != LoadType.bodyweight ||
+      sessions.any(
+        (session) => session.sets.any((set) => (set.weightKg ?? 0) > 0),
+      );
   final maxes = [
     if (loaded)
       for (final session in oldestFirst)

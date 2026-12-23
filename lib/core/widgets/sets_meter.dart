@@ -138,7 +138,10 @@ class _MeterPainter extends CustomPainter {
         );
     canvas
       ..drawRRect(bar(0, 1, 6, 3), Paint()..color = colors.control)
-      ..drawRRect(bar(from, to, size.height, 4), Paint()..color = colors.accentWash);
+      ..drawRRect(
+        bar(from, to, size.height, 4),
+        Paint()..color = colors.accentWash,
+      );
     if (value > 0) {
       canvas.drawRRect(
         bar(0, min(1, value), 6, 3),
@@ -149,5 +152,8 @@ class _MeterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MeterPainter old) =>
-      old.value != value || old.from != from || old.to != to || old.colors != colors;
+      old.value != value ||
+      old.from != from ||
+      old.to != to ||
+      old.colors != colors;
 }

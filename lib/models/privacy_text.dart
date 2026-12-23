@@ -14,7 +14,9 @@ class PrivacyText {
     String fill(Object? text) => (text! as String)
         .replaceAll(
           '{publisher}',
-          publisher.isEmpty ? 'the publisher named in the app store' : publisher,
+          publisher.isEmpty
+              ? 'the publisher named in the app store'
+              : publisher,
         )
         .replaceAll(
           '{email}',

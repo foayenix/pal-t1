@@ -45,45 +45,48 @@ class DayScreen extends ConsumerWidget {
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: pagePadding),
-            sliver: SliverList.list(children: [
-              Text(
-                weekdayName(day.weekday),
-                style: context.text.titleSmall
-                    ?.copyWith(color: context.pal.accentText),
-              ),
-              const SizedBox(height: 2),
-              Semantics(
-                header: true,
-                child: Text(day.name, style: context.text.headlineLarge),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                day.items.isEmpty
-                    ? 'No exercises yet'
-                    : '${plural(day.items.length, 'exercise')}, about '
-                        '${dayMinutes(day, ref)} min',
-                style: context.text.bodySmall,
-              ),
-              if (day.focus != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Remark(day.focus!),
-                ),
-              if (better != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Remark(
-                    'Compound lifts work best first, before the smaller '
-                    'muscles in them are tired.',
-                    caution: true,
-                    action: TextButton(
-                      onPressed: () => _edit(ref, better),
-                      child: const Text('Put compound lifts first'),
-                    ),
+            sliver: SliverList.list(
+              children: [
+                Text(
+                  weekdayName(day.weekday),
+                  style: context.text.titleSmall?.copyWith(
+                    color: context.pal.accentText,
                   ),
                 ),
-              const SizedBox(height: 10),
-            ]),
+                const SizedBox(height: 2),
+                Semantics(
+                  header: true,
+                  child: Text(day.name, style: context.text.headlineLarge),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  day.items.isEmpty
+                      ? 'No exercises yet'
+                      : '${plural(day.items.length, 'exercise')}, about '
+                            '${dayMinutes(day, ref)} min',
+                  style: context.text.bodySmall,
+                ),
+                if (day.focus != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Remark(day.focus!),
+                  ),
+                if (better != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Remark(
+                      'Compound lifts work best first, before the smaller '
+                      'muscles in them are tired.',
+                      caution: true,
+                      action: TextButton(
+                        onPressed: () => _edit(ref, better),
+                        child: const Text('Put compound lifts first'),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+              ],
+            ),
           ),
           SliverReorderableList(
             itemCount: day.items.length,
@@ -107,23 +110,25 @@ class DayScreen extends ConsumerWidget {
               pagePadding,
               MediaQuery.paddingOf(context).bottom + 32,
             ),
-            sliver: SliverList.list(children: [
-              ElevatedButton.icon(
-                onPressed: () => _add(context, ref, day),
-                icon: const Icon(Icons.add),
-                label: const Text('Add an exercise'),
-              ),
-              if (day.items.length > 1)
-                Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: Text(
-                    'Tap an exercise to change it. Drag the handle to change '
-                    'the order.',
-                    textAlign: TextAlign.center,
-                    style: context.text.bodySmall,
-                  ),
+            sliver: SliverList.list(
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _add(context, ref, day),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add an exercise'),
                 ),
-            ]),
+                if (day.items.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Text(
+                      'Tap an exercise to change it. Drag the handle to change '
+                      'the order.',
+                      textAlign: TextAlign.center,
+                      style: context.text.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -208,15 +213,19 @@ class DayScreen extends ConsumerWidget {
       ),
     );
     if (weekday == null) return;
-    await ref.read(planProvider.notifier).edit((plan) => plan.withDays([
-          for (final other in plan.days)
-            if (other.id == day.id)
-              other.copyWith(weekday: weekday, focus: () => null)
-            else if (other.weekday == weekday)
-              other.copyWith(weekday: day.weekday, focus: () => null)
-            else
-              other,
-        ]));
+    await ref
+        .read(planProvider.notifier)
+        .edit(
+          (plan) => plan.withDays([
+            for (final other in plan.days)
+              if (other.id == day.id)
+                other.copyWith(weekday: weekday, focus: () => null)
+              else if (other.weekday == weekday)
+                other.copyWith(weekday: day.weekday, focus: () => null)
+              else
+                other,
+          ]),
+        );
   }
 }
 
@@ -236,65 +245,64 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: context.pal.background,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: pagePadding, right: 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 28,
-                      child: Text(
-                        '${index + 1}',
-                        style: context.text.column
-                            .copyWith(color: context.pal.soft),
-                      ),
+    color: context.pal.background,
+    child: InkWell(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: pagePadding, right: 8),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: Text(
+                    '${index + 1}',
+                    style: context.text.column.copyWith(
+                      color: context.pal.soft,
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(exercise.name,
-                                style: context.text.titleMedium),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${itemGoal(exercise, item)}'
-                              '${exercise.compound ? ' • Compound' : ''}',
-                              style: context.text.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    ReorderableDragStartListener(
-                      index: index,
-                      child: Semantics(
-                        label: 'Drag to move ${exercise.name}',
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child:
-                              Icon(Icons.drag_handle, color: context.pal.soft),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              Divider(
-                height: 1,
-                indent: pagePadding,
-                endIndent: pagePadding,
-                color: context.pal.line,
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(exercise.name, style: context.text.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${itemGoal(exercise, item)}'
+                          '${exercise.compound ? ' • Compound' : ''}',
+                          style: context.text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Semantics(
+                    label: 'Drag to move ${exercise.name}',
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(Icons.drag_handle, color: context.pal.soft),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+          Divider(
+            height: 1,
+            indent: pagePadding,
+            endIndent: pagePadding,
+            color: context.pal.line,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 enum _ItemAction { explain, swap, remove }
@@ -316,12 +324,16 @@ class _ItemSheet extends ConsumerWidget {
         .where((item) => item.exerciseId == exercise.id)
         .firstOrNull;
     if (item == null) return const SizedBox.shrink();
-    void save(PlanItem next) => ref.read(planProvider.notifier).editDay(
+    void save(PlanItem next) => ref
+        .read(planProvider.notifier)
+        .editDay(
           dayId,
-          (day) => day.copyWith(items: [
-            for (final old in day.items)
-              old.exerciseId == exercise.id ? next : old,
-          ]),
+          (day) => day.copyWith(
+            items: [
+              for (final old in day.items)
+                old.exerciseId == exercise.id ? next : old,
+            ],
+          ),
         );
     final step = exercise.measure == Measure.seconds ? 5 : 1;
     final (lowest, highest) = switch (exercise.measure) {

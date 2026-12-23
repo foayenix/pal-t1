@@ -39,7 +39,8 @@ class HowScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final (low, high) = weeklyRange(
-        ref.watch(profileProvider.select((p) => p.experience)));
+      ref.watch(profileProvider.select((p) => p.experience)),
+    );
     final parts = [
       (
         'Weight and reps',
@@ -106,8 +107,10 @@ class HowScreen extends ConsumerWidget {
             Semantics(
               link: true,
               child: InkWell(
-                onTap: () => launchUrl(Uri.parse(link),
-                    mode: LaunchMode.externalApplication),
+                onTap: () => launchUrl(
+                  Uri.parse(link),
+                  mode: LaunchMode.externalApplication,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   child: Row(
@@ -116,8 +119,11 @@ class HowScreen extends ConsumerWidget {
                         child: Text(title, style: context.text.bodyMedium),
                       ),
                       const SizedBox(width: 10),
-                      Icon(Icons.open_in_new,
-                          size: 19, color: context.pal.soft),
+                      Icon(
+                        Icons.open_in_new,
+                        size: 19,
+                        color: context.pal.soft,
+                      ),
                     ],
                   ),
                 ),

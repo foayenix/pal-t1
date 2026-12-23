@@ -62,8 +62,9 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
   Pose? get _pose =>
       _wanted.where((pose) => !_shots.containsKey(pose)).firstOrNull;
 
-  void _openCamera() => _camera = PalCamera(lens: CameraLensDirection.front)
-    ..addListener(_cameraChanged);
+  void _openCamera() =>
+      _camera = PalCamera(lens: CameraLensDirection.front)
+        ..addListener(_cameraChanged);
 
   void _cameraChanged() {
     // The app went to the background, or a call came in.
@@ -119,9 +120,9 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
   }
 
   void _again(Pose pose) => setState(() {
-        _shots.remove(pose);
-        _openCamera();
-      });
+    _shots.remove(pose);
+    _openCamera();
+  });
 
   Future<void> _save() async {
     setState(() => _saving = true);
@@ -129,10 +130,9 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
     final notifier = ref.read(photosProvider.notifier);
     await Future.wait([
       for (final MapEntry(key: pose, value: bytes) in _shots.entries.toList())
-        notifier.add(bytes, pose: pose, takenAt: now).then(
-              (_) => _shots.remove(pose),
-              onError: (Object _) => null,
-            ),
+        notifier
+            .add(bytes, pose: pose, takenAt: now)
+            .then((_) => _shots.remove(pose), onError: (Object _) => null),
     ]);
     if (!mounted) return;
     if (_shots.isNotEmpty) {
@@ -153,7 +153,8 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
         !await confirm(
           context,
           title: 'Throw these photos away?',
-          text: 'You took ${plural(_shots.length, 'photo')} and did not save '
+          text:
+              'You took ${plural(_shots.length, 'photo')} and did not save '
               '${_shots.length == 1 ? 'it' : 'them'}.',
           yes: 'Throw away',
           danger: true,
@@ -165,31 +166,31 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: _shots.isEmpty,
-        onPopInvokedWithResult: (popped, _) {
-          if (!popped && !_saving) unawaited(_leave());
-        },
-        child: AnnotatedRegion(
-          value: SystemUiOverlayStyle.light,
-          child: Scaffold(
-            backgroundColor: Colors.black,
-            body: SafeArea(
-              child: _camera == null
-                  ? _Review(
-                      shots: _shots,
-                      saving: _saving,
-                      onAgain: _again,
-                      onSave: _save,
-                      onClose: _leave,
-                    )
-                  : ListenableBuilder(
-                      listenable: _camera!,
-                      builder: (context, _) => _viewfinder(_camera!),
-                    ),
-            ),
-          ),
+    canPop: _shots.isEmpty,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped && !_saving) unawaited(_leave());
+    },
+    child: AnnotatedRegion(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: _camera == null
+              ? _Review(
+                  shots: _shots,
+                  saving: _saving,
+                  onAgain: _again,
+                  onSave: _save,
+                  onClose: _leave,
+                )
+              : ListenableBuilder(
+                  listenable: _camera!,
+                  builder: (context, _) => _viewfinder(_camera!),
+                ),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _viewfinder(PalCamera camera) {
     final pose = _pose!;
@@ -221,8 +222,7 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
                             pose: pose,
                             before: before,
                             figure: figure,
-                            mirrored:
-                                camera.lens == CameraLensDirection.front,
+                            mirrored: camera.lens == CameraLensDirection.front,
                           ),
                         IgnorePointer(
                           child: AnimatedOpacity(
@@ -296,11 +296,13 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
                 label: _delay == 0 ? 'No timer' : '$_delay seconds',
                 onTap: counting
                     ? null
-                    : () => setState(() => _delay = switch (_delay) {
+                    : () => setState(
+                        () => _delay = switch (_delay) {
                           10 => 0,
                           0 => 3,
                           _ => 10,
-                        }),
+                        },
+                      ),
               ),
               counting
                   ? _StopButton(onTap: _press)
@@ -313,8 +315,9 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
                       : '${pose.label}\n${_shots.length + 1} of ${_wanted.length}',
                   textAlign: TextAlign.center,
                   textScaler: TextScaler.noScaling,
-                  style:
-                      context.text.labelMedium?.copyWith(color: Colors.white),
+                  style: context.text.labelMedium?.copyWith(
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -333,15 +336,15 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
     return _delay == 0
         ? 'Head to feet in the picture'
         : 'Lean the phone at hip height and step back until you fit the '
-            'outline';
+              'outline';
   }
 }
 
 String _turn(Pose pose) => switch (pose) {
-      Pose.front => 'Face the camera',
-      Pose.side => 'Turn to the side',
-      Pose.back => 'Turn your back to the camera',
-    };
+  Pose.front => 'Face the camera',
+  Pose.side => 'Turn to the side',
+  Pose.back => 'Turn your back to the camera',
+};
 
 /// The last photo of the pose, see-through, or an outline to stand in.
 class _Guide extends StatelessWidget {
@@ -361,24 +364,21 @@ class _Guide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: before != null
-            ? Opacity(
-                opacity: .38,
-                child: Transform.flip(
-                  flipX: mirrored,
-                  child: StoredPhoto(before!),
-                ),
-              )
-            : pose == Pose.side
-                ? null
-                : CustomPaint(
-                    painter: _OutlinePainter(
-                      BodyDrawingsScope.of(context),
-                      figure,
-                      back: pose == Pose.back,
-                    ),
-                  ),
-      );
+    child: before != null
+        ? Opacity(
+            opacity: .38,
+            child: Transform.flip(flipX: mirrored, child: StoredPhoto(before!)),
+          )
+        : pose == Pose.side
+        ? null
+        : CustomPaint(
+            painter: _OutlinePainter(
+              BodyDrawingsScope.of(context),
+              figure,
+              back: pose == Pose.back,
+            ),
+          ),
+  );
 }
 
 class _OutlinePainter extends CustomPainter {
@@ -441,25 +441,25 @@ class _Count extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Semantics(
-          liveRegion: true,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '$seconds',
-                textScaler: TextScaler.noScaling,
-                style: context.text.displayLarge?.copyWith(
-                  fontSize: 200,
-                  color: Colors.white,
-                  shadows: const [Shadow(blurRadius: 24)],
-                ),
-              ),
-              OnPhotoText(_turn(pose)),
-            ],
+    child: Semantics(
+      liveRegion: true,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '$seconds',
+            textScaler: TextScaler.noScaling,
+            style: context.text.displayLarge?.copyWith(
+              fontSize: 200,
+              color: Colors.white,
+              shadows: const [Shadow(blurRadius: 24)],
+            ),
           ),
-        ),
-      );
+          OnPhotoText(_turn(pose)),
+        ],
+      ),
+    ),
+  );
 }
 
 class _StopButton extends StatelessWidget {
@@ -469,30 +469,30 @@ class _StopButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: 'Stop',
-        child: GestureDetector(
-          onTap: onTap,
+    button: true,
+    label: 'Stop',
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 78,
+        height: 78,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 4),
+        ),
+        child: Center(
           child: Container(
-            width: 78,
-            height: 78,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 4),
-            ),
-            child: Center(
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// All three poses in a row, or just one.
@@ -504,12 +504,12 @@ class _SeriesChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _option('All three', Pose.values),
-          for (final pose in Pose.values) _option(pose.label, [pose]),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      _option('All three', Pose.values),
+      for (final pose in Pose.values) _option(pose.label, [pose]),
+    ],
+  );
 
   Widget _option(String label, List<Pose> poses) {
     final selected =
@@ -595,8 +595,9 @@ class _Review extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             pose.label,
-                            style: context.text.titleSmall
-                                ?.copyWith(color: Colors.white),
+                            style: context.text.titleSmall?.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
                           TextButton(
                             onPressed: saving ? null : () => onAgain(pose),
@@ -619,9 +620,9 @@ class _Review extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 12),
           child: FilledButton(
             onPressed: saving ? null : onSave,
-            child: Text(saving
-                ? 'Saving'
-                : 'Save ${plural(poses.length, 'photo')}'),
+            child: Text(
+              saving ? 'Saving' : 'Save ${plural(poses.length, 'photo')}',
+            ),
           ),
         ),
       ],

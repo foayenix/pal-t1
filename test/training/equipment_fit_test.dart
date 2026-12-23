@@ -13,7 +13,11 @@ final _back = PlanDay(
   id: 'back',
   weekday: 2,
   groups: const [MuscleGroup.back, MuscleGroup.arms],
-  items: [_item('lat_pulldown'), _item('seated_cable_row'), _item('barbell_curl')],
+  items: [
+    _item('lat_pulldown'),
+    _item('seated_cable_row'),
+    _item('barbell_curl'),
+  ],
 );
 
 final _legs = PlanDay(
@@ -26,36 +30,36 @@ final _legs = PlanDay(
 final _plan = Plan(createdAt: DateTime(2026), days: [_back, _legs]);
 
 EquipmentFit _fit(String exerciseId, {Workout? active, PlanDay? day}) => fitOf(
-      library.exercise(exerciseId)!,
-      library: library,
-      plan: _plan,
-      day: day ?? _back,
-      active: active,
-    );
+  library.exercise(exerciseId)!,
+  library: library,
+  plan: _plan,
+  day: day ?? _back,
+  active: active,
+);
 
 /// A running back workout with one finished set of [done].
 Workout _running({String? done}) => Workout(
-      id: 1,
-      name: 'Back + Arms',
-      planDayId: 'back',
-      startedAt: DateTime(2026, 3, 3),
-      exercises: [
-        for (final (i, item) in _back.items.indexed)
-          WorkoutExercise(
+  id: 1,
+  name: 'Back + Arms',
+  planDayId: 'back',
+  startedAt: DateTime(2026, 3, 3),
+  exercises: [
+    for (final (i, item) in _back.items.indexed)
+      WorkoutExercise(
+        id: i,
+        exerciseId: item.exerciseId,
+        target: target(),
+        sets: [
+          LoggedSet(
             id: i,
-            exerciseId: item.exerciseId,
-            target: target(),
-            sets: [
-              LoggedSet(
-                id: i,
-                reps: 8,
-                weightKg: 40,
-                doneAt: item.exerciseId == done ? DateTime(2026, 3, 3) : null,
-              ),
-            ],
+            reps: 8,
+            weightKg: 40,
+            doneAt: item.exerciseId == done ? DateTime(2026, 3, 3) : null,
           ),
-      ],
-    );
+        ],
+      ),
+  ],
+);
 
 void main() {
   test('the library has the exercises these tests use', () {
@@ -98,8 +102,9 @@ void main() {
     });
 
     test('cardio always fits and replaces nothing', () {
-      final cardio =
-          library.exercises.firstWhere((exercise) => exercise.isCardio);
+      final cardio = library.exercises.firstWhere(
+        (exercise) => exercise.isCardio,
+      );
       final fit = _fit(cardio.id);
       expect(fit.fit, Fit.suits);
       expect(fit.instead, isNull);

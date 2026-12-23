@@ -48,8 +48,9 @@ class CheckInScreen extends ConsumerWidget {
                 Text(
                   '${shortDate(checkIn.fromDate, now: today)} to '
                   '${shortDate(checkIn.toDate, now: today)}',
-                  style: context.text.titleSmall
-                      ?.copyWith(color: context.pal.soft),
+                  style: context.text.titleSmall?.copyWith(
+                    color: context.pal.soft,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Semantics(
@@ -127,9 +128,11 @@ class _Proposal extends ConsumerWidget {
   PlanItem? _item(Plan? plan) => plan
       ?.dayById(proposal.dayId)
       ?.items
-      .where((item) =>
-          item.exerciseId == proposal.exerciseId &&
-          item.sets == proposal.fromSets)
+      .where(
+        (item) =>
+            item.exerciseId == proposal.exerciseId &&
+            item.sets == proposal.fromSets,
+      )
       .firstOrNull;
 
   @override
@@ -148,8 +151,7 @@ class _Proposal extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Panel(
-        color:
-            proposal.status == ProposalStatus.accepted ? c.goodWash : null,
+        color: proposal.status == ProposalStatus.accepted ? c.goodWash : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -158,7 +160,7 @@ class _Proposal extends ConsumerWidget {
               proposal.status == ProposalStatus.accepted
                   ? '${proposal.toSets} sets instead of ${proposal.fromSets}'
                   : '${proposal.fromSets} sets now, ${proposal.toSets} from '
-                      'the next workout on',
+                        'the next workout on',
               style: context.text.titleSmall,
             ),
             const SizedBox(height: 8),
@@ -189,8 +191,11 @@ class _Proposal extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: switch (proposal.status) {
-                  ProposalStatus.accepted => const Tag('In your plan',
-                      icon: Icons.check, good: true),
+                  ProposalStatus.accepted => const Tag(
+                    'In your plan',
+                    icon: Icons.check,
+                    good: true,
+                  ),
                   ProposalStatus.declined => const Tag('Left as it was'),
                   ProposalStatus.open => const Tag('Your plan changed since'),
                 },

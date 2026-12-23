@@ -40,12 +40,14 @@ class _PalRootState extends State<PalRoot> {
       final services = await widget.open();
       if (mounted) setState(() => _services = services);
     } catch (error, stack) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        library: 'PAL',
-        context: ErrorDescription('while opening the data'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'PAL',
+          context: ErrorDescription('while opening the data'),
+        ),
+      );
       if (mounted) setState(() => _failed = true);
     }
   }
@@ -76,10 +78,12 @@ class _PalRootState extends State<PalRoot> {
       theme: palTheme(brightness),
       home: Scaffold(
         body: _failed
-            ? _OpenFailed(onRetry: () {
-                setState(() => _failed = false);
-                unawaited(_open());
-              })
+            ? _OpenFailed(
+                onRetry: () {
+                  setState(() => _failed = false);
+                  unawaited(_open());
+                },
+              )
             : null,
       ),
     );
@@ -93,25 +97,27 @@ class _OpenFailed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('PAL could not open your data',
-                  style: context.text.headlineMedium),
-              const SizedBox(height: 8),
-              Text(
-                'Your workouts and photos are still on this phone. Free up some '
-                'storage or restart the phone, then try again. Do not delete '
-                'the app, because that deletes your data too.',
-                style: context.text.bodyMedium,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: onRetry, child: const Text('Try again')),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'PAL could not open your data',
+            style: context.text.headlineMedium,
           ),
-        ),
-      );
+          const SizedBox(height: 8),
+          Text(
+            'Your workouts and photos are still on this phone. Free up some '
+            'storage or restart the phone, then try again. Do not delete '
+            'the app, because that deletes your data too.',
+            style: context.text.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+          FilledButton(onPressed: onRetry, child: const Text('Try again')),
+        ],
+      ),
+    ),
+  );
 }

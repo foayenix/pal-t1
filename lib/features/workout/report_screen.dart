@@ -43,8 +43,10 @@ class ReportScreen extends ConsumerWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: () => _delete(context, ref),
-                  child: Text('Delete this workout',
-                      style: TextStyle(color: context.pal.danger)),
+                  child: Text(
+                    'Delete this workout',
+                    style: TextStyle(color: context.pal.danger),
+                  ),
                 ),
               ],
             ),
@@ -57,7 +59,11 @@ class ReportScreen extends ConsumerWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
-                    pagePadding, 0, pagePadding, 28),
+                  pagePadding,
+                  0,
+                  pagePadding,
+                  28,
+                ),
                 children: [
                   WithPicture(
                     text: Column(
@@ -67,15 +73,18 @@ class ReportScreen extends ConsumerWidget {
                           justDone
                               ? 'Done'
                               : '${weekdayName(workout.startedAt.weekday)}, '
-                                  '${shortDate(workout.startedAt, now: today)}',
-                          style: context.text.titleSmall
-                              ?.copyWith(color: context.pal.good),
+                                    '${shortDate(workout.startedAt, now: today)}',
+                          style: context.text.titleSmall?.copyWith(
+                            color: context.pal.good,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Semantics(
                           header: true,
-                          child: Text(workout.name,
-                              style: context.text.headlineLarge),
+                          child: Text(
+                            workout.name,
+                            style: context.text.headlineLarge,
+                          ),
                         ),
                       ],
                     ),
@@ -90,12 +99,17 @@ class ReportScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _Numbers(values: [
-                    (duration(workout.duration), 'time'),
-                    ('${workout.setsDone}', 'sets'),
-                    if (lifted > 0)
-                      ('${thousands(lifted)} ${profile.unit.label}', 'lifted'),
-                  ]),
+                  _Numbers(
+                    values: [
+                      (duration(workout.duration), 'time'),
+                      ('${workout.setsDone}', 'sets'),
+                      if (lifted > 0)
+                        (
+                          '${thousands(lifted)} ${profile.unit.label}',
+                          'lifted',
+                        ),
+                    ],
+                  ),
                   if (records.isNotEmpty) ...[
                     const SectionTitle('New bests'),
                     for (final record in records)
@@ -118,7 +132,11 @@ class ReportScreen extends ConsumerWidget {
             if (justDone)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    pagePadding, 10, pagePadding, 12),
+                  pagePadding,
+                  10,
+                  pagePadding,
+                  12,
+                ),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -137,7 +155,8 @@ class ReportScreen extends ConsumerWidget {
     if (!await confirm(
       context,
       title: 'Delete this workout?',
-      text: 'It also disappears from your charts, and PAL no longer uses it '
+      text:
+          'It also disappears from your charts, and PAL no longer uses it '
           'for your targets.',
       yes: 'Delete',
       danger: true,
@@ -156,19 +175,19 @@ class _Numbers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 28,
-        runSpacing: 10,
-        children: [
-          for (final (value, label) in values)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value, style: context.text.displaySmall),
-                Text(label, style: context.text.bodySmall),
-              ],
-            ),
-        ],
-      );
+    spacing: 28,
+    runSpacing: 10,
+    children: [
+      for (final (value, label) in values)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value, style: context.text.displaySmall),
+            Text(label, style: context.text.bodySmall),
+          ],
+        ),
+    ],
+  );
 }
 
 class _Record extends ConsumerWidget {
@@ -185,9 +204,10 @@ class _Record extends ConsumerWidget {
         'Your first time with extra weight.',
       RecordKind.weight =>
         'Your heaviest so far. Before: ${weight(record.previous, unit)}.',
-      RecordKind.strength => 'Your strongest set so far, for an estimated max '
-          'of ${unit.fromKg(estimatedMax(record.set.weightKg!, record.set.reps)!).round()} '
-          '${unit.label}.',
+      RecordKind.strength =>
+        'Your strongest set so far, for an estimated max '
+            'of ${unit.fromKg(estimatedMax(record.set.weightKg!, record.set.reps)!).round()} '
+            '${unit.label}.',
       RecordKind.reps =>
         'The most ${(record.set.weightKg ?? 0) > 0 ? 'with this weight' : 'in one set'} '
             'so far. Before: ${record.previous.round()}.',
@@ -238,8 +258,8 @@ class _Next extends ConsumerWidget {
         ?.items
         .where((item) => item.exerciseId == logged.exerciseId)
         .firstOrNull;
-    final PlanItem item = planned ??
-        trainer.builder.itemFor(exercise, sets: logged.target.sets);
+    final PlanItem item =
+        planned ?? trainer.builder.itemFor(exercise, sets: logged.target.sets);
     final state = ref.watch(targetProvider(PlanItemKey(item)));
     // Until it is worked out again, the old value is about the last session.
     if (state.isLoading || state.value == null) return const SizedBox.shrink();
@@ -260,7 +280,8 @@ class _Next extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                load ?? '${target.aim} ${measureWord(exercise.measure, target.aim)}',
+                load ??
+                    '${target.aim} ${measureWord(exercise.measure, target.aim)}',
                 style: context.text.headlineSmall?.copyWith(height: 1),
               ),
             ],
@@ -301,8 +322,10 @@ class _Done extends ConsumerWidget {
               style: context.text.bodyMedium,
             ),
             if (logged.effort != null)
-              Text('Felt ${logged.effort!.label.toLowerCase()}',
-                  style: context.text.bodySmall),
+              Text(
+                'Felt ${logged.effort!.label.toLowerCase()}',
+                style: context.text.bodySmall,
+              ),
           ],
         ),
       ),

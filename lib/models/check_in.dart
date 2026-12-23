@@ -26,14 +26,14 @@ class PlanProposal {
   });
 
   factory PlanProposal.fromJson(Map<String, dynamic> json) => PlanProposal(
-        dayId: json['day'] as String,
-        exerciseId: json['exercise'] as String,
-        fromSets: json['from'] as int,
-        toSets: json['to'] as int,
-        group: MuscleGroup.values.byName(json['group'] as String),
-        why: json['why'] as String,
-        status: ProposalStatus.values.byName(json['status'] as String),
-      );
+    dayId: json['day'] as String,
+    exerciseId: json['exercise'] as String,
+    fromSets: json['from'] as int,
+    toSets: json['to'] as int,
+    group: MuscleGroup.values.byName(json['group'] as String),
+    why: json['why'] as String,
+    status: ProposalStatus.values.byName(json['status'] as String),
+  );
 
   final String dayId;
   final String exerciseId;
@@ -44,24 +44,24 @@ class PlanProposal {
   final ProposalStatus status;
 
   PlanProposal withStatus(ProposalStatus status) => PlanProposal(
-        dayId: dayId,
-        exerciseId: exerciseId,
-        fromSets: fromSets,
-        toSets: toSets,
-        group: group,
-        why: why,
-        status: status,
-      );
+    dayId: dayId,
+    exerciseId: exerciseId,
+    fromSets: fromSets,
+    toSets: toSets,
+    group: group,
+    why: why,
+    status: status,
+  );
 
   Map<String, dynamic> toJson() => {
-        'day': dayId,
-        'exercise': exerciseId,
-        'from': fromSets,
-        'to': toSets,
-        'group': group.name,
-        'why': why,
-        'status': status.name,
-      };
+    'day': dayId,
+    'exercise': exerciseId,
+    'from': fromSets,
+    'to': toSets,
+    'group': group.name,
+    'why': why,
+    'status': status.name,
+  };
 }
 
 /// A comparison of two photo sets, with what PAL made of it.

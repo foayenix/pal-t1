@@ -27,31 +27,31 @@ class StoredPhoto extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     ProgressPhoto photo,
-  ) =>
-      ResizeImage(
-        FileImage(ref.read(servicesProvider).photos.file(photo.file)),
-        width: (MediaQuery.sizeOf(context).width *
+  ) => ResizeImage(
+    FileImage(ref.read(servicesProvider).photos.file(photo.file)),
+    width:
+        (MediaQuery.sizeOf(context).width *
                 MediaQuery.devicePixelRatioOf(context))
             .round()
             .clamp(1, 1080),
-        policy: ResizeImagePolicy.fit,
-      );
+    policy: ResizeImagePolicy.fit,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Image(
-        image: small
-            ? FileImage(ref.read(servicesProvider).photos.small(photo.file))
-            : provider(context, ref, photo),
-        fit: fit,
-        width: double.infinity,
-        height: double.infinity,
-        gaplessPlayback: true,
-        excludeFromSemantics: true,
-        errorBuilder: (context, _, _) => ColoredBox(
-          color: context.pal.control,
-          child: Icon(Icons.broken_image_outlined, color: context.pal.faint),
-        ),
-      );
+    image: small
+        ? FileImage(ref.read(servicesProvider).photos.small(photo.file))
+        : provider(context, ref, photo),
+    fit: fit,
+    width: double.infinity,
+    height: double.infinity,
+    gaplessPlayback: true,
+    excludeFromSemantics: true,
+    errorBuilder: (context, _, _) => ColoredBox(
+      color: context.pal.control,
+      child: Icon(Icons.broken_image_outlined, color: context.pal.faint),
+    ),
+  );
 }
 
 /// Words on a dark plate, on top of a photo.
@@ -62,14 +62,14 @@ class PhotoLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: .6),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          text,
-          style: context.text.labelMedium?.copyWith(color: Colors.white),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: .6),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      text,
+      style: context.text.labelMedium?.copyWith(color: Colors.white),
+    ),
+  );
 }

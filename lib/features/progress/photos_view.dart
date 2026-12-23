@@ -34,10 +34,10 @@ class _PhotosViewState extends ConsumerState<PhotosView> {
   bool _playing = false;
 
   void _show(Pose pose) => setState(() {
-        _pose = pose;
-        _before = _after = null;
-        _playing = false;
-      });
+    _pose = pose;
+    _before = _after = null;
+    _playing = false;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -199,25 +199,25 @@ class _Thumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              StoredPhoto(photo, small: true),
-              Positioned(left: 6, bottom: 6, child: PhotoLabel(label)),
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: onTap),
-              ),
-            ],
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          StoredPhoto(photo, small: true),
+          Positioned(left: 6, bottom: 6, child: PhotoLabel(label)),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(onTap: onTap),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 /// What the log says about the time between two photos.
@@ -253,8 +253,12 @@ class _Meanwhile extends ConsumerWidget {
                 Text('How much stronger', style: context.text.bodySmall),
                 const SizedBox(height: 4),
                 for (final (group, gain) in facts.strength)
-                  _row(context, group.label, changeText(gain),
-                      good: gain >= .02),
+                  _row(
+                    context,
+                    group.label,
+                    changeText(gain),
+                    good: gain >= .02,
+                  ),
               ],
             ],
           ),
@@ -269,21 +273,25 @@ class _Meanwhile extends ConsumerWidget {
     return '${value > 0 ? '+' : ''}${number(value)} ${unit.label}';
   }
 
-  Widget _row(BuildContext context, String label, String value,
-          {bool good = false}) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: context.text.bodyMedium)),
-            Text(
-              value,
-              style: context.text.titleMedium
-                  ?.copyWith(color: good ? context.pal.good : null),
-            ),
-          ],
+  Widget _row(
+    BuildContext context,
+    String label,
+    String value, {
+    bool good = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: context.text.bodyMedium)),
+        Text(
+          value,
+          style: context.text.titleMedium?.copyWith(
+            color: good ? context.pal.good : null,
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 /// Offers the next check-in and leads back to earlier ones.
@@ -298,8 +306,9 @@ class _CheckIns extends ConsumerWidget {
     final base = dayToCompare(days, apart: minDaysToAdjust);
     if (base == null && checkIns.isEmpty) return const SizedBox.shrink();
     final gap = base == null ? 0 : daysBetween(base.date, days.first.date);
-    final done = checkIns
-        .any((checkIn) => daysBetween(checkIn.toDate, days.first.date) == 0);
+    final done = checkIns.any(
+      (checkIn) => daysBetween(checkIn.toDate, days.first.date) == 0,
+    );
     final short = shortDate;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,8 +361,9 @@ class _CheckIns extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (checkIn.proposals
-                      .any((p) => p.status == ProposalStatus.open))
+                  if (checkIn.proposals.any(
+                    (p) => p.status == ProposalStatus.open,
+                  ))
                     const Padding(
                       padding: EdgeInsets.only(left: 8),
                       child: Tag('Waits for you'),
@@ -399,7 +409,8 @@ class _LostPhotos extends ConsumerWidget {
             final sure = await confirm(
               context,
               title: 'Forget $photos?',
-              text: 'PAL stops looking for them. A backup you saved still has '
+              text:
+                  'PAL stops looking for them. A backup you saved still has '
                   'them.',
               yes: 'Forget',
               danger: true,
@@ -418,47 +429,47 @@ class _NoPhotos extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListView(
-        padding: const EdgeInsets.fromLTRB(pagePadding, 6, pagePadding, 36),
+    padding: const EdgeInsets.fromLTRB(pagePadding, 6, pagePadding, 36),
+    children: [
+      const _LostPhotos(),
+      const PosePreview(),
+      const SizedBox(height: 22),
+      Text('Take your first photos', style: context.text.headlineMedium),
+      const SizedBox(height: 6),
+      Text(
+        'You look at yourself every day, so you do not see yourself change. '
+        'Photos from the same spot, once a month, show it. You cannot take '
+        'a "before" photo later.',
+        style: context.text.bodyMedium,
+      ),
+      const SizedBox(height: 20),
+      FilledButton.icon(
+        onPressed: () => context.push('/progress/camera'),
+        icon: const Icon(Icons.photo_camera_outlined),
+        label: const Text('Take photos'),
+      ),
+      const SizedBox(height: 10),
+      ElevatedButton.icon(
+        onPressed: () => importPhotos(context, ref),
+        icon: const Icon(Icons.photo_library_outlined),
+        label: const Text('Add photos you already have'),
+      ),
+      const SizedBox(height: 18),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _LostPhotos(),
-          const PosePreview(),
-          const SizedBox(height: 22),
-          Text('Take your first photos', style: context.text.headlineMedium),
-          const SizedBox(height: 6),
-          Text(
-            'You look at yourself every day, so you do not see yourself change. '
-            'Photos from the same spot, once a month, show it. You cannot take '
-            'a "before" photo later.',
-            style: context.text.bodyMedium,
-          ),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: () => context.push('/progress/camera'),
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Take photos'),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton.icon(
-            onPressed: () => importPhotos(context, ref),
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Add photos you already have'),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.lock_outline, size: 20, color: context.pal.soft),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'They stay in PAL on this phone, not in your photo library. '
-                  'Nobody else sees them unless you ask for an AI check, and '
-                  'PAL asks you before that.',
-                  style: context.text.bodySmall,
-                ),
-              ),
-            ],
+          Icon(Icons.lock_outline, size: 20, color: context.pal.soft),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'They stay in PAL on this phone, not in your photo library. '
+              'Nobody else sees them unless you ask for an AI check, and '
+              'PAL asks you before that.',
+              style: context.text.bodySmall,
+            ),
           ),
         ],
-      );
+      ),
+    ],
+  );
 }
