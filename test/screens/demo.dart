@@ -97,7 +97,10 @@ double _startKg(Exercise exercise) => switch (exercise.load) {
     MovePattern.curl || MovePattern.tricepsExtension => 25,
     _ => 52.5,
   },
-  LoadType.dumbbell || LoadType.singleDumbbell => exercise.compound ? 18 : 8,
+  LoadType.dumbbell || LoadType.singleDumbbell => switch (exercise.pattern) {
+    MovePattern.shrug => 22,
+    _ => exercise.compound ? 18 : 8,
+  },
   LoadType.plates => 60,
   LoadType.cable => exercise.compound ? 40 : 15,
   LoadType.machine => exercise.compound ? 45 : 30,
