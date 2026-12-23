@@ -162,7 +162,11 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 style: context.text.titleMedium,
               ),
             ),
-            _Elapsed(since: workout.startedAt),
+            // Not part of the title for a screen reader.
+            Semantics(
+              container: true,
+              child: _Elapsed(since: workout.startedAt),
+            ),
           ],
         ),
         actions: [

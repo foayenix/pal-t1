@@ -7,6 +7,7 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,11 +103,27 @@ extension Screens on WidgetTester {
 
   /// Writes what is on screen to a picture, when pictures are asked for.
   Future<void> shot(String name) async {
+    _checkTitles(
+      binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    );
     if (!autoUpdateGoldenFiles) return;
     await expectLater(
       find.byType(View).first,
       matchesGoldenFile('out/$_folder/$name.png'),
     );
+  }
+
+  /// People who use a screen reader jump from title to title. Flutter easily
+  /// joins a title or a drawing with the text around it.
+  void _checkTitles(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    if (data.flagsCollection.isHeader || data.flagsCollection.isImage) {
+      expect(data.label, isNot(contains('\n')), reason: 'Use OneByOne');
+    }
+    node.visitChildren((child) {
+      _checkTitles(child);
+      return true;
+    });
   }
 
   /// Lets real work finish, such as reading files and decoding pictures, and

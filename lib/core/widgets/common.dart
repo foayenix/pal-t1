@@ -9,6 +9,18 @@ const pagePadding = 20.0;
 bool largeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 21;
 
+/// Lets a screen reader go through [child] text by text. Flutter otherwise joins
+/// all the text in a column, and reads it before the titles in between.
+class OneByOne extends StatelessWidget {
+  const OneByOne({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(container: true, explicitChildNodes: true, child: child);
+}
+
 /// Text with a picture next to it, or below it when text is very large. On a
 /// narrow phone the picture shrinks, so that a title stays on two lines.
 class WithPicture extends StatelessWidget {
@@ -18,24 +30,26 @@ class WithPicture extends StatelessWidget {
   final Widget picture;
 
   @override
-  Widget build(BuildContext context) => largeText(context)
-      ? Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [text, const SizedBox(height: 14), picture],
-        )
-      : LayoutBuilder(
-          builder: (context, box) => Row(
+  Widget build(BuildContext context) => OneByOne(
+    child: largeText(context)
+        ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: text),
-              const SizedBox(width: 14),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * .37),
-                child: FittedBox(fit: BoxFit.scaleDown, child: picture),
-              ),
-            ],
+            children: [text, const SizedBox(height: 14), picture],
+          )
+        : LayoutBuilder(
+            builder: (context, box) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: 14),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .37),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: picture),
+                ),
+              ],
+            ),
           ),
-        );
+  );
 }
 
 /// The start of a group of content.
@@ -53,6 +67,7 @@ class SectionTitle extends StatelessWidget {
       children: [
         Expanded(
           child: Semantics(
+            container: true,
             header: true,
             child: Text(title, style: context.text.titleLarge),
           ),
@@ -79,13 +94,16 @@ class Panel extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: color ?? context.pal.surface,
-    borderRadius: BorderRadius.circular(18),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(padding: padding, child: child),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Material(
+      color: color ?? context.pal.surface,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
     ),
   );
 }
@@ -424,6 +442,7 @@ Future<T?> showPalSheet<T>(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(title, style: context.text.headlineSmall),
           ),

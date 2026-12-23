@@ -195,7 +195,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    _body(),
+                    OneByOne(child: _body()),
                   ],
                 ),
               ),

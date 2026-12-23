@@ -41,19 +41,21 @@ class LogView extends ConsumerWidget {
             i == 1 ||
             history[i - 2].startedAt.month != date.month ||
             history[i - 2].startedAt.year != date.year;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (newMonth)
-              SectionTitle(
-                '${monthName(date.month)}'
-                '${date.year == today.year ? '' : ' ${date.year}'}',
-                top: 26,
-              )
-            else
-              const Divider(),
-            _WorkoutRow(workout: workout),
-          ],
+        return OneByOne(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (newMonth)
+                SectionTitle(
+                  '${monthName(date.month)}'
+                  '${date.year == today.year ? '' : ' ${date.year}'}',
+                  top: 26,
+                )
+              else
+                const Divider(),
+              _WorkoutRow(workout: workout),
+            ],
+          ),
         );
       },
     );

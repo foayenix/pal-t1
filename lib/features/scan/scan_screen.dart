@@ -482,6 +482,7 @@ class _Answer extends ConsumerWidget {
                     pagePadding,
                     20,
                   ),
+                  // Read out in one piece as soon as the answer is there.
                   child: Semantics(
                     liveRegion: true,
                     child: Column(

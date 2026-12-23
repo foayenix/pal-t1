@@ -197,47 +197,52 @@ class _SetTable extends ConsumerWidget {
     final word = measureWord(exercise.measure);
     final head = context.text.labelSmall;
     var count = 0;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 12, bottom: 4),
-          child: Row(
-            children: [
-              SizedBox(width: 44, child: Text('Set', style: head)),
-              if (exercise.usesWeight)
-                Expanded(
-                  child: Text(
-                    exercise.load == LoadType.assisted
-                        ? '${unit.label} of help'
-                        : exercise.load == LoadType.bodyweight
-                        ? '${unit.label} added'
-                        : exercise.load == LoadType.dumbbell
-                        ? '${unit.label} each'
-                        : unit.label,
-                    textAlign: TextAlign.center,
-                    style: head,
+    return OneByOne(
+      child: Column(
+        children: [
+          // Every value below says what it is.
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12, bottom: 4),
+              child: Row(
+                children: [
+                  SizedBox(width: 44, child: Text('Set', style: head)),
+                  if (exercise.usesWeight)
+                    Expanded(
+                      child: Text(
+                        exercise.load == LoadType.assisted
+                            ? '${unit.label} of help'
+                            : exercise.load == LoadType.bodyweight
+                            ? '${unit.label} added'
+                            : exercise.load == LoadType.dumbbell
+                            ? '${unit.label} each'
+                            : unit.label,
+                        textAlign: TextAlign.center,
+                        style: head,
+                      ),
+                    ),
+                  Expanded(
+                    child: Text(
+                      '${word[0].toUpperCase()}${word.substring(1)}',
+                      textAlign: TextAlign.center,
+                      style: head,
+                    ),
                   ),
-                ),
-              Expanded(
-                child: Text(
-                  '${word[0].toUpperCase()}${word.substring(1)}',
-                  textAlign: TextAlign.center,
-                  style: head,
-                ),
+                  const SizedBox(width: 56),
+                ],
               ),
-              const SizedBox(width: 56),
-            ],
+            ),
           ),
-        ),
-        for (final set in logged.sets)
-          _SetRow(
-            label: set.warmup ? 'W' : '${++count}',
-            logged: logged,
-            exercise: exercise,
-            set: set,
-            current: set.id == current?.id,
-          ),
-      ],
+          for (final set in logged.sets)
+            _SetRow(
+              label: set.warmup ? 'W' : '${++count}',
+              logged: logged,
+              exercise: exercise,
+              set: set,
+              current: set.id == current?.id,
+            ),
+        ],
+      ),
     );
   }
 }

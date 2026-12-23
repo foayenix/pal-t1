@@ -31,7 +31,13 @@ class WelcomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 40),
-                      Text('Point and Lift', style: context.text.displaySmall),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          'Point and Lift',
+                          style: context.text.displaySmall,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'A plan for your week that tells you when to add '

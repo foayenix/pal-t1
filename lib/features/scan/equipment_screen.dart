@@ -81,7 +81,10 @@ class _EquipmentScreenState extends ConsumerState<EquipmentScreen> {
           MediaQuery.paddingOf(context).bottom + 32,
         ),
         children: [
-          Text(equipment.name, style: context.text.headlineLarge),
+          Semantics(
+            header: true,
+            child: Text(equipment.name, style: context.text.headlineLarge),
+          ),
           const SizedBox(height: 16),
           if (exercise != null)
             _ForToday(

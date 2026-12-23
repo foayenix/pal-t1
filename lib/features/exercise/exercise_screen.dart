@@ -43,7 +43,10 @@ class ExerciseScreen extends ConsumerWidget {
           MediaQuery.paddingOf(context).bottom + 32,
         ),
         children: [
-          Text(exercise.name, style: context.text.headlineLarge),
+          Semantics(
+            header: true,
+            child: Text(exercise.name, style: context.text.headlineLarge),
+          ),
           const SizedBox(height: 12),
           if (!exercise.isCardio)
             Align(
@@ -138,59 +141,61 @@ class _Progress extends ConsumerWidget {
         if (valueOf(session) case final value?)
           (date: session.date, value: value),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionTitle('Your progress'),
-        if (points.length > 1) ...[
-          Text(
-            estimated ? 'Estimated max' : 'Best set',
-            style: context.text.titleSmall,
-          ),
-          Text(
-            estimated
-                ? _explain(exercise, body, unit)
-                : 'The most $word in one set.',
-            style: context.text.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          TrendChart(
-            points: points,
-            now: today,
-            format: (value) => estimated
-                ? '${number(value)} ${unit.label}'
-                : '${value.round()} $word',
-          ),
-          const SizedBox(height: 14),
-        ],
-        for (final (i, session) in sessions.take(6).indexed) ...[
-          if (i > 0) const Divider(),
-          InkWell(
-            onTap: () => context.push('/history/${session.workoutId}'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 92,
-                    child: Text(
-                      shortDate(session.date, now: today),
-                      style: context.text.bodySmall,
+    return OneByOne(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Your progress'),
+          if (points.length > 1) ...[
+            Text(
+              estimated ? 'Estimated max' : 'Best set',
+              style: context.text.titleSmall,
+            ),
+            Text(
+              estimated
+                  ? _explain(exercise, body, unit)
+                  : 'The most $word in one set.',
+              style: context.text.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            TrendChart(
+              points: points,
+              now: today,
+              format: (value) => estimated
+                  ? '${number(value)} ${unit.label}'
+                  : '${value.round()} $word',
+            ),
+            const SizedBox(height: 14),
+          ],
+          for (final (i, session) in sessions.take(6).indexed) ...[
+            if (i > 0) const Divider(),
+            InkWell(
+              onTap: () => context.push('/history/${session.workoutId}'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 92,
+                      child: Text(
+                        shortDate(session.date, now: today),
+                        style: context.text.bodySmall,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      setsText(exercise, session.sets, unit),
-                      style: context.text.bodyMedium,
+                    Expanded(
+                      child: Text(
+                        setsText(exercise, session.sets, unit),
+                        style: context.text.bodyMedium,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

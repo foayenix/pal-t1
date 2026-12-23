@@ -119,33 +119,35 @@ class _WeeklySets extends ConsumerWidget {
     final sets = weeklyPlanSets(plan, library);
     final range = weeklyRange(profile.experience);
     final missing = missingGroups(plan, library);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionTitle('Sets a week'),
-        if (missing.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Remark(
-              'Your plan does not train '
-              '${joinWords(missing.map((g) => g.label.toLowerCase()))}. Add an '
-              'exercise to a day, or leave it that way on purpose.',
+    return OneByOne(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Sets a week'),
+          if (missing.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Remark(
+                'Your plan does not train '
+                '${joinWords(missing.map((g) => g.label.toLowerCase()))}. Add an '
+                'exercise to a day, or leave it that way on purpose.',
+              ),
+            ),
+          Center(
+            child: BodyMap(
+              height: 210,
+              figure: profile.figure,
+              label: 'How much each muscle gets in a week',
+              levels: {
+                for (final entry in sets.entries)
+                  entry.key: (entry.value / range.$1).clamp(0, 1).toDouble(),
+              },
             ),
           ),
-        Center(
-          child: BodyMap(
-            height: 210,
-            figure: profile.figure,
-            label: 'How much each muscle gets in a week',
-            levels: {
-              for (final entry in sets.entries)
-                entry.key: (entry.value / range.$1).clamp(0, 1).toDouble(),
-            },
-          ),
-        ),
-        const SizedBox(height: 14),
-        SetsMeter(sets: sets, range: range),
-      ],
+          const SizedBox(height: 14),
+          SetsMeter(sets: sets, range: range),
+        ],
+      ),
     );
   }
 }

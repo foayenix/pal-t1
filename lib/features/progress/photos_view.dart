@@ -233,34 +233,38 @@ class _Meanwhile extends ConsumerWidget {
     if (facts == null || facts.isEmpty) return const SizedBox.shrink();
     final unit = ref.watch(profileProvider.select((p) => p.unit));
     final change = facts.weightChange;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionTitle('In between'),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (facts.workouts > 0)
-                _row(context, 'Workouts', '${facts.workouts}'),
-              if (change != null)
-                _row(context, 'Body weight', _weightChange(change, unit)),
-              if (facts.strength.isNotEmpty) ...[
-                const Divider(height: 25),
-                Text('How much stronger', style: context.text.bodySmall),
-                const SizedBox(height: 4),
-                for (final (group, gain) in facts.strength)
-                  _row(
-                    context,
-                    group.label,
-                    changeText(gain),
-                    good: gain >= .02,
-                  ),
-              ],
-            ],
+    return OneByOne(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('In between'),
+          Panel(
+            child: OneByOne(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (facts.workouts > 0)
+                    _row(context, 'Workouts', '${facts.workouts}'),
+                  if (change != null)
+                    _row(context, 'Body weight', _weightChange(change, unit)),
+                  if (facts.strength.isNotEmpty) ...[
+                    const Divider(height: 25),
+                    Text('How much stronger', style: context.text.bodySmall),
+                    const SizedBox(height: 4),
+                    for (final (group, gain) in facts.strength)
+                      _row(
+                        context,
+                        group.label,
+                        changeText(gain),
+                        good: gain >= .02,
+                      ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -277,16 +281,18 @@ class _Meanwhile extends ConsumerWidget {
     bool good = false,
   }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      children: [
-        Expanded(child: Text(label, style: context.text.bodyMedium)),
-        Text(
-          value,
-          style: context.text.titleMedium?.copyWith(
-            color: good ? context.pal.good : null,
+    child: MergeSemantics(
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.text.bodyMedium)),
+          Text(
+            value,
+            style: context.text.titleMedium?.copyWith(
+              color: good ? context.pal.good : null,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -307,71 +313,73 @@ class _CheckIns extends ConsumerWidget {
       (checkIn) => daysBetween(checkIn.toDate, days.first.date) == 0,
     );
     final short = shortDate;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionTitle('Check your plan'),
-        if (base != null && gap < minDaysToCompare)
-          Text(
-            'Your photos are ${span(gap)} apart. From four weeks on you can '
-            'check your plan with them. Before that you mostly see light and '
-            'posture.',
-            style: context.text.bodyMedium?.copyWith(color: context.pal.soft),
-          )
-        else if (base != null && !done)
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Say what changed since ${short(base.date, now: today)}. PAL '
-                  'puts that next to your training log and tells you if your '
-                  'plan needs more work somewhere.',
-                  style: context.text.bodyMedium,
-                ),
-                const SizedBox(height: 14),
-                ElevatedButton(
-                  onPressed: () => context.push('/progress/compare'),
-                  child: Text('Compare ${span(gap)}'),
-                ),
-              ],
-            ),
-          ),
-        for (final (i, checkIn) in checkIns.indexed) ...[
-          if (i > 0) const Divider(),
-          InkWell(
-            onTap: () => context.push('/progress/check-in/${checkIn.id}'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              child: Row(
+    return OneByOne(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Check your plan'),
+          if (base != null && gap < minDaysToCompare)
+            Text(
+              'Your photos are ${span(gap)} apart. From four weeks on you can '
+              'check your plan with them. Before that you mostly see light and '
+              'posture.',
+              style: context.text.bodyMedium?.copyWith(color: context.pal.soft),
+            )
+          else if (base != null && !done)
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${short(checkIn.fromDate, now: today)} to '
-                          '${short(checkIn.toDate, now: today)}',
-                          style: context.text.titleMedium,
-                        ),
-                        Text(_result(checkIn), style: context.text.bodySmall),
-                      ],
-                    ),
+                  Text(
+                    'Say what changed since ${short(base.date, now: today)}. PAL '
+                    'puts that next to your training log and tells you if your '
+                    'plan needs more work somewhere.',
+                    style: context.text.bodyMedium,
                   ),
-                  if (checkIn.proposals.any(
-                    (p) => p.status == ProposalStatus.open,
-                  ))
-                    const Padding(
-                      padding: EdgeInsets.only(left: 8),
-                      child: Tag('Waits for you'),
-                    ),
-                  Icon(Icons.chevron_right, color: context.pal.faint),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: () => context.push('/progress/compare'),
+                    child: Text('Compare ${span(gap)}'),
+                  ),
                 ],
               ),
             ),
-          ),
+          for (final (i, checkIn) in checkIns.indexed) ...[
+            if (i > 0) const Divider(),
+            InkWell(
+              onTap: () => context.push('/progress/check-in/${checkIn.id}'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${short(checkIn.fromDate, now: today)} to '
+                            '${short(checkIn.toDate, now: today)}',
+                            style: context.text.titleMedium,
+                          ),
+                          Text(_result(checkIn), style: context.text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    if (checkIn.proposals.any(
+                      (p) => p.status == ProposalStatus.open,
+                    ))
+                      const Padding(
+                        padding: EdgeInsets.only(left: 8),
+                        child: Tag('Waits for you'),
+                      ),
+                    Icon(Icons.chevron_right, color: context.pal.faint),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

@@ -86,43 +86,45 @@ class PhotoConsent extends ConsumerWidget {
               'photos yourself.',
         ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (icon, text) in points)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: context.pal.accentText, size: 24),
-                const SizedBox(width: 14),
-                Expanded(child: Text(text, style: context.text.bodyMedium)),
-              ],
+    return OneByOne(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (icon, text) in points)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: context.pal.accentText, size: 24),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(text, style: context.text.bodyMedium)),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          FilledButton(
+            onPressed: () async {
+              await setPhotoConsent(ref, use, on: true);
+              onAgree();
+            },
+            child: Text(agreeLabel),
+          ),
+          const SizedBox(height: 10),
+          ElevatedButton(onPressed: onRefuse, child: Text(refuseLabel)),
+          Center(
+            child: TextButton(
+              onPressed: () => context.push('/you/privacy'),
+              child: const Text('Read the privacy policy'),
             ),
           ),
-        const SizedBox(height: 4),
-        FilledButton(
-          onPressed: () async {
-            await setPhotoConsent(ref, use, on: true);
-            onAgree();
-          },
-          child: Text(agreeLabel),
-        ),
-        const SizedBox(height: 10),
-        ElevatedButton(onPressed: onRefuse, child: Text(refuseLabel)),
-        Center(
-          child: TextButton(
-            onPressed: () => context.push('/you/privacy'),
-            child: const Text('Read the privacy policy'),
+          Text(
+            'You can take this back under You, Privacy.',
+            textAlign: TextAlign.center,
+            style: context.text.bodySmall,
           ),
-        ),
-        Text(
-          'You can take this back under You, Privacy.',
-          textAlign: TextAlign.center,
-          style: context.text.bodySmall,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
