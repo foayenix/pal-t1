@@ -155,10 +155,7 @@ class _PhotosViewState extends ConsumerState<PhotosView> {
         const _CheckIns(),
         PhotoYearView(photos: photos, pose: pose, today: today),
         const SizedBox(height: 8),
-        TextButton(
-          onPressed: () => importPhotos(context, ref),
-          child: const Text('Add photos you already have'),
-        ),
+        const ImportButton(first: false),
       ],
     );
   }
@@ -449,11 +446,7 @@ class _NoPhotos extends ConsumerWidget {
         label: const Text('Take photos'),
       ),
       const SizedBox(height: 10),
-      ElevatedButton.icon(
-        onPressed: () => importPhotos(context, ref),
-        icon: const Icon(Icons.photo_library_outlined),
-        label: const Text('Add photos you already have'),
-      ),
+      const ImportButton(first: true),
       const SizedBox(height: 18),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,

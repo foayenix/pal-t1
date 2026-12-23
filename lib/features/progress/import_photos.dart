@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
@@ -14,58 +13,122 @@ import 'stored_photo.dart';
 
 typedef PhotoDetails = ({Pose pose, DateTime date});
 
-/// Brings in photos someone took before PAL. Asks for the pose and the date of
-/// each one, because a year of old photos is worth more than one new one.
-Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
-  final services = ref.read(servicesProvider);
-  final files = await pickSeveralFromLibrary(limit: 24);
-  var added = 0;
-  var unreadable = 0;
-  Pose pose = Pose.front;
-  for (final (i, file) in files.indexed) {
-    final bytes = await file.readAsBytes();
-    if (!context.mounted) return;
-    final now = services.now();
-    final details = await askPhotoDetails(
-      context,
-      title: files.length == 1
-          ? 'Add this photo'
-          : 'Photo ${i + 1} of ${files.length}',
-      picture: Image.memory(
-        bytes,
-        cacheWidth: 480,
-        fit: BoxFit.cover,
-        errorBuilder: (context, _, _) => ColoredBox(color: context.pal.control),
-      ),
-      pose: pose,
-      date: dateTaken(bytes) ?? now,
-      now: now,
-      yes: 'Add photo',
-      no: files.length == 1 ? null : 'Leave this one out',
-    );
-    if (details == null) continue;
-    pose = details.pose;
-    try {
-      await ref
-          .read(photosProvider.notifier)
-          .add(bytes, pose: details.pose, takenAt: details.date);
-      added++;
-    } on UnreadablePhoto {
-      unreadable++;
-    }
-  }
-  await services.clearCopies();
-  if (!context.mounted || (added == 0 && unreadable == 0)) return;
-  showNote(
-    context,
-    unreadable == 0
-        ? '${plural(added, 'photo')} added. The originals stay in your photo '
-              'library.'
-        : '${plural(unreadable, 'photo')} could not be read.',
-  );
+/// Brings in photos someone took before PAL. A year of old photos is worth more
+/// than one new one.
+class ImportButton extends ConsumerStatefulWidget {
+  const ImportButton({super.key, required this.first});
+
+  /// Whether there are no photos yet, so that this is a main thing to do.
+  final bool first;
+
+  @override
+  ConsumerState<ImportButton> createState() => _ImportButtonState();
 }
 
-/// Asks which pose a photo shows and when it was taken.
+class _ImportButtonState extends ConsumerState<ImportButton> {
+  /// Whether the phone still has to hand over the photos. Old ones often have to
+  /// be downloaded first.
+  bool _waiting = false;
+
+  Future<void> _import() async {
+    setState(() => _waiting = true);
+    final files = await pickSeveralFromLibrary(context, limit: 24);
+    if (!mounted) return;
+    setState(() => _waiting = false);
+    if (files.isNotEmpty) await _add(files);
+  }
+
+  /// Asks for the pose and the date of each photo and saves it.
+  Future<void> _add(List<XFile> files) async {
+    // The first photo ever replaces the page this button is on. From here on
+    // only things that outlive the page count.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    final services = ref.read(servicesProvider);
+    final photos = ref.read(photosProvider.notifier);
+    var added = 0;
+    var unreadable = 0;
+    var pose = Pose.front;
+    try {
+      for (final (i, file) in files.indexed) {
+        final bytes = await file.readAsBytes();
+        if (!navigator.mounted) return;
+        final now = services.now();
+        var skip = false;
+        final details = await askPhotoDetails(
+          navigator.context,
+          title: files.length == 1
+              ? 'Add this photo'
+              : 'Photo ${i + 1} of ${files.length}',
+          picture: Image.memory(
+            bytes,
+            cacheWidth: 480,
+            fit: BoxFit.cover,
+            errorBuilder: (context, _, _) =>
+                ColoredBox(color: context.pal.control),
+          ),
+          pose: pose,
+          date: dateTaken(bytes) ?? now,
+          now: now,
+          yes: 'Add photo',
+          onSkip: files.length == 1 ? null : () => skip = true,
+        );
+        if (skip) continue;
+        // Someone who closes the question is done with all of them.
+        if (details == null) break;
+        pose = details.pose;
+        try {
+          await photos.add(bytes, pose: pose, takenAt: details.date);
+          added++;
+        } on UnreadablePhoto {
+          unreadable++;
+        }
+      }
+    } finally {
+      await services.clearCopies();
+    }
+    if (!messenger.mounted || (added == 0 && unreadable == 0)) return;
+    showNoteOn(
+      messenger,
+      [
+        if (added > 0)
+          '${added < files.length ? '$added of ' : ''}'
+              '${plural(files.length, 'photo')} added. The originals stay in '
+              'your photo library.',
+        if (unreadable > 0) '${plural(unreadable, 'photo')} could not be read.',
+      ].join(' '),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onPressed = _waiting ? null : _import;
+    final label = Text(
+      _waiting ? 'Getting your photos…' : 'Add photos you already have',
+    );
+    final busy = SizedBox.square(
+      dimension: 18,
+      child: CircularProgressIndicator(
+        strokeWidth: 2.5,
+        color: context.pal.soft,
+      ),
+    );
+    return widget.first
+        ? ElevatedButton.icon(
+            onPressed: onPressed,
+            icon: _waiting ? busy : const Icon(Icons.photo_library_outlined),
+            label: label,
+          )
+        : TextButton.icon(
+            onPressed: onPressed,
+            icon: _waiting ? busy : null,
+            label: label,
+          );
+  }
+}
+
+/// Asks which pose a photo shows and when it was taken. With [onSkip] there is
+/// a button to leave the photo out.
 Future<PhotoDetails?> askPhotoDetails(
   BuildContext context, {
   required String title,
@@ -74,7 +137,7 @@ Future<PhotoDetails?> askPhotoDetails(
   required DateTime date,
   required DateTime now,
   required String yes,
-  String? no,
+  VoidCallback? onSkip,
 }) => showPalSheet<PhotoDetails>(
   context,
   title: title,
@@ -84,7 +147,7 @@ Future<PhotoDetails?> askPhotoDetails(
     date: date,
     now: now,
     yes: yes,
-    no: no,
+    onSkip: onSkip,
   ),
 );
 
@@ -95,7 +158,7 @@ class _DetailsForm extends StatefulWidget {
     required this.date,
     required this.now,
     required this.yes,
-    required this.no,
+    required this.onSkip,
   });
 
   final Widget picture;
@@ -103,7 +166,7 @@ class _DetailsForm extends StatefulWidget {
   final DateTime date;
   final DateTime now;
   final String yes;
-  final String? no;
+  final VoidCallback? onSkip;
 
   @override
   State<_DetailsForm> createState() => _DetailsFormState();
@@ -169,10 +232,13 @@ class _DetailsFormState extends State<_DetailsForm> {
         onPressed: () => Navigator.pop(context, (pose: _pose, date: _date)),
         child: Text(widget.yes),
       ),
-      if (widget.no != null)
+      if (widget.onSkip != null)
         TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(widget.no!),
+          onPressed: () {
+            widget.onSkip!();
+            Navigator.pop(context);
+          },
+          child: const Text('Leave this one out'),
         ),
     ],
   );

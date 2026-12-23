@@ -1,14 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/common.dart';
 
 // Asking for a size makes the phone turn formats such as HEIC into JPEG.
 const _longest = 2400.0;
 const _quality = 92;
 
 /// Lets the person choose one picture they already have.
-Future<Uint8List?> pickFromLibrary() async {
-  final file = await _guard(
+Future<Uint8List?> pickFromLibrary(BuildContext context) async {
+  final file = await _pick(
+    context,
     () => ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: _longest,
@@ -16,13 +20,20 @@ Future<Uint8List?> pickFromLibrary() async {
       imageQuality: _quality,
       requestFullMetadata: false,
     ),
+    problem:
+        'Your phone could not open that photo. If it is stored online, '
+        'download it first.',
   );
   return file?.readAsBytes();
 }
 
 /// Lets the person choose several pictures they already have.
-Future<List<XFile>> pickSeveralFromLibrary({required int limit}) async =>
-    await _guard(
+Future<List<XFile>> pickSeveralFromLibrary(
+  BuildContext context, {
+  required int limit,
+}) async =>
+    await _pick(
+      context,
       () => ImagePicker().pickMultiImage(
         limit: limit,
         maxWidth: _longest,
@@ -30,14 +41,27 @@ Future<List<XFile>> pickSeveralFromLibrary({required int limit}) async =>
         imageQuality: _quality,
         requestFullMetadata: false,
       ),
+      // One bad photo makes the phone hold back all of them.
+      problem:
+          'Your phone could not open one of those photos, so none were added. '
+          'If it is stored online, download it first, or add them one by one.',
     ) ??
     const [];
 
-Future<T?> _guard<T>(Future<T?> Function() pick) async {
+/// What [pick] returns, or null with a note that says the [problem].
+Future<T?> _pick<T>(
+  BuildContext context,
+  Future<T?> Function() pick, {
+  required String problem,
+}) async {
   try {
     return await pick();
-  } on PlatformException {
-    // Closed halfway, or a picture the phone itself cannot open.
+  } on PlatformException catch (error) {
+    // Someone tapped twice. The first window is still open.
+    if (const {'already_active', 'multiple_request'}.contains(error.code)) {
+      return null;
+    }
+    if (context.mounted) showNote(context, problem);
     return null;
   }
 }

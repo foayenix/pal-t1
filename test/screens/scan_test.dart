@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:pal_app/services/vision/recognition_api.dart';
 
 import 'demo.dart';
@@ -76,13 +77,30 @@ void main() {
 
   inEveryLook('scan without the camera', (tester, look) async {
     await FakeCamera.use(const PulldownScene(), problem: 'CameraAccessDenied');
-    await tester.openPal(
-      () => demo(now: now, api: FakeApi(), profile: look.person),
+    final api = FakeApi(
+      scan: const ScanResult(ScanMatch.sure, ['lat_pulldown']),
     );
+    final onPhone = FakeLibrary([
+      (await tester.runAsync(() => paintedJpeg(const PulldownScene())))!,
+    ])..problem = 'no_valid_image_uri';
+    ImagePickerPlatform.instance = onPhone;
+    await tester.openPal(() => demo(now: now, api: api, profile: look.person));
     await tester.tap(find.bySemanticsLabel('Scan equipment'));
     await tester.work();
     await tester.go(find.text('Agree and scan'));
     await tester.shot('scan_denied');
+    await tester.tap(find.text('Photos'));
+    await tester.waitFor(find.textContaining('could not open that photo'));
+    await tester.shot('scan_photo_problem');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.work();
+    onPhone.problem = null;
+    await tester.tap(find.text('Photos'));
+    await tester.waitFor(find.text('Yes, show me how'));
+    await tester.tap(find.byTooltip('Close'));
+    await tester.work();
+    await tester.tap(find.bySemanticsLabel('Scan equipment'));
+    await tester.work();
     await tester.go(find.text('By name'));
     await tester.shot('scan_by_name');
   });

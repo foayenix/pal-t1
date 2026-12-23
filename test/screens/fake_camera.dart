@@ -1,4 +1,5 @@
-/// A camera and an AI for tests: they show and say what a test wants.
+/// A camera, a photo library and an AI for tests: they show and say what a test
+/// wants.
 library;
 
 import 'dart:async';
@@ -7,6 +8,12 @@ import 'dart:ui' as ui;
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart'
+    show
+        ImagePickerOptions,
+        ImagePickerPlatform,
+        ImageSource,
+        MultiImagePickerOptions;
 import 'package:material_ui/material_ui.dart';
 import 'package:pal_app/services/vision/recognition_api.dart';
 
@@ -97,6 +104,38 @@ class FakeCamera extends CameraPlatform {
 
   @override
   Future<void> dispose(int cameraId) async {}
+}
+
+/// The phone's own photo library, from which someone chooses [photos].
+class FakeLibrary extends ImagePickerPlatform {
+  FakeLibrary(this.photos);
+
+  final List<Uint8List> photos;
+
+  /// An error code, to act out a photo the phone cannot open.
+  String? problem;
+
+  /// Holds back the photos until a test completes it.
+  Completer<void>? wait;
+
+  Future<List<XFile>> _choose() async {
+    await wait?.future;
+    if (problem != null) throw PlatformException(code: problem!);
+    return [
+      for (final photo in photos) XFile.fromData(photo, mimeType: 'image/jpeg'),
+    ];
+  }
+
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) => _choose();
+
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async => (await _choose()).firstOrNull;
 }
 
 /// Answers without a server.

@@ -64,7 +64,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final bytes = await pickFromLibrary();
+    final bytes = await pickFromLibrary(context);
     if (bytes != null) await _look(bytes);
   }
 
