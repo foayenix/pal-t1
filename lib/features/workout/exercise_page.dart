@@ -335,12 +335,15 @@ class _SetRow extends ConsumerWidget {
               onPressed: () async {
                 if (missing) {
                   await editWeight(context, ref, logged, set);
-                  return;
+                } else if (set.done) {
+                  tapFeedback();
+                  ref.read(restProvider.notifier).stop();
+                  await ref
+                      .read(activeWorkoutProvider.notifier)
+                      .setDone(set, done: false);
+                } else {
+                  await finishSet(ref, logged, set);
                 }
-                tapFeedback();
-                await ref
-                    .read(activeWorkoutProvider.notifier)
-                    .setDone(set, done: !set.done);
               },
               icon: Icon(
                 set.done ? Icons.check_circle : Icons.circle_outlined,

@@ -264,16 +264,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     final exercise = library.exercise(current.exerciseId)!;
     final next = current.nextSet;
     if (next != null) {
-      final left = workout.exercises
-          .expand((e) => e.sets)
-          .where((set) => !set.done)
-          .length;
-      return SetPanel(
-        logged: current,
-        exercise: exercise,
-        set: next,
-        restAfter: left > 1,
-      );
+      return SetPanel(logged: current, exercise: exercise, set: next);
     }
     if (current.effort == null && !exercise.isCardio) {
       return EffortPanel(logged: current, onNext: _goOn);

@@ -20,30 +20,17 @@ class SetPanel extends ConsumerWidget {
     required this.logged,
     required this.exercise,
     required this.set,
-    required this.restAfter,
   });
 
   final WorkoutExercise logged;
   final Exercise exercise;
   final LoggedSet set;
 
-  /// Whether anything is left to rest for.
-  final bool restAfter;
-
   String get _title {
     if (exercise.isCardio) return 'Cardio';
     if (set.warmup) return 'Warm-up';
     final sets = logged.sets.where((set) => !set.warmup).toList();
     return 'Set ${sets.indexWhere((s) => s.id == set.id) + 1} of ${sets.length}';
-  }
-
-  Future<void> _done(WidgetRef ref) async {
-    tapFeedback();
-    final wantsRest = ref.read(profileProvider).restTimer;
-    await ref.read(activeWorkoutProvider.notifier).setDone(set, done: true);
-    if (wantsRest && restAfter && !set.warmup && !exercise.isCardio) {
-      ref.read(restProvider.notifier).start(logged.target.rest);
-    }
   }
 
   @override
@@ -132,7 +119,7 @@ class SetPanel extends ConsumerWidget {
               ? () => editWeight(context, ref, logged, set)
               : timed
               ? () => _hold(context, ref)
-              : () => _done(ref),
+              : () => finishSet(ref, logged, set),
           child: Text(
             missing
                 ? 'Choose a weight'
@@ -155,12 +142,8 @@ class SetPanel extends ConsumerWidget {
       ),
     );
     if (seconds == null) return;
-    final log = ref.read(activeWorkoutProvider.notifier);
-    await log.changeReps(set, seconds);
-    await log.setDone(set.withReps(seconds), done: true);
-    if (ref.read(profileProvider).restTimer && restAfter) {
-      ref.read(restProvider.notifier).start(logged.target.rest);
-    }
+    await ref.read(activeWorkoutProvider.notifier).changeReps(set, seconds);
+    await finishSet(ref, logged, set.withReps(seconds));
   }
 }
 

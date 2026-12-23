@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/format.dart';
+import '../../core/utils/haptics.dart';
 import '../../core/widgets/number_sheet.dart';
 import '../../models/exercise.dart';
 import '../../models/workout.dart';
@@ -17,6 +18,30 @@ bool needsWeight(Exercise exercise, LoggedSet set) =>
 /// True for lifts on the long bar, whose plates PAL can work out.
 bool usesLongBar(Exercise exercise) =>
     exercise.load == LoadType.barbell && exercise.usesEquipment('barbell');
+
+/// Marks [set] as done and starts the rest, if there is a set to rest for.
+Future<void> finishSet(
+  WidgetRef ref,
+  WorkoutExercise logged,
+  LoggedSet set,
+) async {
+  tapFeedback();
+  final log = ref.read(activeWorkoutProvider.notifier);
+  final timer = ref.read(restProvider.notifier);
+  final exercise = ref.read(libraryProvider).exercise(logged.exerciseId)!;
+  final rests =
+      ref.read(profileProvider).restTimer &&
+      !set.warmup &&
+      !exercise.isCardio &&
+      ref
+          .read(activeWorkoutProvider)
+          .value!
+          .exercises
+          .expand((exercise) => exercise.sets)
+          .any((other) => !other.done && other.id != set.id);
+  await log.setDone(set, done: true);
+  if (rests) timer.start(logged.target.rest);
+}
 
 /// Asks for the weight of [set] and saves it. The sets after it follow.
 Future<void> editWeight(

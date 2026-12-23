@@ -14,7 +14,13 @@ void main() {
     await tester.tap(find.text('Start workout'));
     await tester.work();
     await tester.shot('workout');
+    // Ticking a set off in the table does the same as the big button.
+    await tester.go(find.byTooltip('Mark as done'));
+    expect(find.text('Rest'), findsOneWidget);
+    await tester.go(find.byTooltip('Mark as not done'));
+    expect(find.text('Rest'), findsNothing);
     await tester.go(find.text('Done').last);
+    expect(find.text('Rest'), findsOneWidget);
     await tester.shot('workout_rest');
     while (find.text('How hard was the last set?').evaluate().isEmpty) {
       if (find.text('Skip').evaluate().isNotEmpty) {
