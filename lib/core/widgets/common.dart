@@ -427,8 +427,66 @@ Future<bool> confirm(
   return answer ?? false;
 }
 
-void showNote(BuildContext context, String text) {
+void showNote(BuildContext context, String text, {VoidCallback? undo}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+    ..showSnackBar(SnackBar(
+      content: Text(text),
+      persist: false,
+      action:
+          undo == null ? null : SnackBarAction(label: 'Undo', onPressed: undo),
+    ));
+}
+
+/// A number with a minus and a plus next to it.
+class StepperRow extends StatelessWidget {
+  const StepperRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onLess,
+    required this.onMore,
+  });
+
+  final String label;
+  final String value;
+
+  /// Null when it cannot go lower or higher.
+  final VoidCallback? onLess;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(IconData icon, String hint, VoidCallback? onTap) =>
+        IconButton(
+          tooltip: '$hint, $label',
+          onPressed: onTap,
+          icon: Icon(icon, size: 24),
+          style: IconButton.styleFrom(
+            backgroundColor: context.pal.control,
+            fixedSize: const Size.square(48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.text.titleMedium)),
+          button(Icons.remove, 'Less', onLess),
+          SizedBox(
+            width: 92,
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              style: context.text.column,
+            ),
+          ),
+          button(Icons.add, 'More', onMore),
+        ],
+      ),
+    );
+  }
 }

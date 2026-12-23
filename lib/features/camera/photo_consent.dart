@@ -19,7 +19,12 @@ final photoConsentProvider = Provider.family<bool, PhotoUse>((ref, use) {
 });
 
 Future<void> setPhotoConsent(WidgetRef ref, PhotoUse use, {required bool on}) {
-  final at = on ? ref.read(servicesProvider).now() : null;
+  final services = ref.read(servicesProvider);
+  final now = services.now();
+  final text = services.privacy.updated;
+  // On a phone with a clock that runs behind, "now" can be before the text
+  // that was just agreed to.
+  final at = !on ? null : (now.isBefore(text) ? text : now);
   return ref.read(profileProvider.notifier).change(
         (profile) => switch (use) {
           PhotoUse.equipment => profile.copyWith(scanConsentAt: () => at),

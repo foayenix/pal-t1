@@ -53,7 +53,7 @@ Future<PalServices> demo({
   bool onboarded = true,
   List<DayFocus> week = demoWeek,
   Profile? profile,
-  RecognitionApi Function(PalServices services)? api,
+  RecognitionApi? api,
 }) async {
   final folder = await Directory.systemTemp.createTemp('pal_demo');
   final person = (profile ?? gymProfile).copyWith(onboarded: onboarded);
@@ -65,6 +65,7 @@ Future<PalServices> demo({
     photos: PhotoStore(folder),
     cache: folder,
     profile: person,
+    api: api,
     now: () => now,
   );
   await services.settings.saveProfile(person);

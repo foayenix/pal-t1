@@ -3,7 +3,7 @@ import '../../models/library.dart';
 import '../../models/muscle.dart';
 
 /// How well [other] can take the place of [exercise], from 0 upwards.
-double _similarity(Exercise exercise, Exercise other) {
+double similarity(Exercise exercise, Exercise other) {
   final shared =
       exercise.primary.where(other.primary.contains).length.toDouble();
   if (shared == 0) return 0;
@@ -27,7 +27,7 @@ List<Exercise> alternatives(
           !exclude.contains(other.id) &&
           !other.isCardio &&
           other.canDoWith(equipment))
-        (other, _similarity(exercise, other)),
+        (other, similarity(exercise, other)),
   ]
     ..removeWhere((entry) => entry.$2 == 0)
     ..sort((a, b) {

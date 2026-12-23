@@ -17,9 +17,18 @@ import 'action_panel.dart';
 import 'exercise_page.dart';
 import 'rest_bar.dart';
 
+/// Opens the running workout at one exercise, wherever the person is now.
+void openWorkoutAt(BuildContext context, String exerciseId) {
+  final router = GoRouter.of(context)..go('/today');
+  unawaited(router.push('/workout?exercise=$exerciseId'));
+}
+
 /// The running workout, one exercise per page and an overview at the end.
 class WorkoutScreen extends ConsumerStatefulWidget {
-  const WorkoutScreen({super.key});
+  const WorkoutScreen({super.key, this.exerciseId});
+
+  /// Open here instead of at the first exercise that is not finished.
+  final String? exerciseId;
 
   @override
   ConsumerState<WorkoutScreen> createState() => _WorkoutScreenState();
@@ -48,7 +57,9 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
 
   PageController _controller(Workout workout) {
     if (_pages != null) return _pages!;
-    final open = workout.exercises.indexWhere((e) => !e.finished);
+    var open = workout.exercises
+        .indexWhere((e) => e.exerciseId == widget.exerciseId);
+    if (open < 0) open = workout.exercises.indexWhere((e) => !e.finished);
     _page = open < 0 ? workout.exercises.length : open;
     return _pages = PageController(initialPage: _page);
   }

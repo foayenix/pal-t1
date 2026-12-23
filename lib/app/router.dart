@@ -3,6 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/exercise/exercise_screen.dart';
+import '../features/plan/day_screen.dart';
+import '../features/plan/plan_screen.dart';
+import '../features/scan/equipment_screen.dart';
+import '../features/scan/scan_screen.dart';
+import '../features/setup/setup_screen.dart';
+import '../features/setup/welcome_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/workout/report_screen.dart';
 import '../features/workout/workout_screen.dart';
@@ -27,8 +33,11 @@ GoRouter buildRouter(WidgetRef ref) {
   return GoRouter(
     navigatorKey: root,
     initialLocation: '/today',
+    // Nobody gets past the first questions without a plan.
     redirect: (context, state) =>
-        ref.read(profileProvider).onboarded || state.matchedLocation == '/welcome'
+        ref.read(profileProvider).onboarded ||
+                const {'/welcome', '/setup', '/you/privacy'}
+                    .contains(state.matchedLocation)
             ? null
             : '/welcome',
     routes: [
@@ -36,12 +45,37 @@ GoRouter buildRouter(WidgetRef ref) {
         builder: (context, state, shell) => PalShell(shell: shell),
         branches: [
           tab('/today', const TodayScreen()),
-          tab('/plan', const Scaffold()),
+          tab('/plan', const PlanScreen()),
           tab('/progress', const Scaffold()),
           tab('/you', const Scaffold()),
         ],
       ),
-      full('/workout', (_) => const WorkoutScreen()),
+      full('/welcome', (_) => const WelcomeScreen()),
+      full(
+        '/setup',
+        (state) => SetupScreen(
+          from: SetupStep.values.asNameMap()[state.uri.queryParameters['from']] ??
+              SetupStep.goal,
+        ),
+      ),
+      full(
+        '/plan/day/:id',
+        (state) => DayScreen(id: state.pathParameters['id']!),
+      ),
+      full('/scan', (_) => const ScanScreen()),
+      full(
+        '/equipment/:id',
+        (state) => EquipmentScreen(
+          key: ValueKey(state.pathParameters['id']),
+          id: state.pathParameters['id']!,
+        ),
+      ),
+      full(
+        '/workout',
+        (state) => WorkoutScreen(
+          exerciseId: state.uri.queryParameters['exercise'],
+        ),
+      ),
       full(
         '/workout/done/:id',
         (state) => ReportScreen(

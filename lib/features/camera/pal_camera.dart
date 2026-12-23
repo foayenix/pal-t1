@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
@@ -37,12 +37,14 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> start() async {
     _set(CameraStatus.starting);
+    CameraController? next;
     try {
       final cameras = await availableCameras();
       if (_gone) return;
       if (cameras.isEmpty) return _set(CameraStatus.unavailable);
-      canSwitch = cameras.map((camera) => camera.lensDirection).toSet().length > 1;
-      final next = CameraController(
+      canSwitch =
+          cameras.map((camera) => camera.lensDirection).toSet().length > 1;
+      next = CameraController(
         cameras.firstWhere(
           (camera) => camera.lensDirection == lens,
           orElse: () => cameras.first,
@@ -52,18 +54,26 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
       await next.initialize();
+      // PAL stays upright on a phone, so the picture has to as well.
+      if (_isPhone) {
+        await next.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      }
       if (_gone) return await next.dispose();
       lens = next.description.lensDirection;
       controller = next;
       torch = false;
       _set(CameraStatus.ready);
-    } on CameraException catch (error) {
-      _set(error.code.startsWith('CameraAccess')
+    } on Exception catch (error) {
+      unawaited(next?.dispose().catchError((Object _) {}));
+      _set(error is CameraException && error.code.startsWith('CameraAccess')
           ? CameraStatus.denied
           : CameraStatus.unavailable);
-    } on Exception {
-      _set(CameraStatus.unavailable);
     }
+  }
+
+  static bool get _isPhone {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    return view.physicalSize.shortestSide / view.devicePixelRatio < 600;
   }
 
   void _set(CameraStatus next) {

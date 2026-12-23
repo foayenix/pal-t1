@@ -196,7 +196,10 @@ final nextUpProvider = FutureProvider<NextUp?>((ref) async {
   return nextUp(
     plan,
     now: today,
-    lastDayId: last?.planDayId,
+    // Day ids start again in every plan.
+    lastDayId: last == null || last.startedAt.isBefore(plan.createdAt)
+        ? null
+        : last.planDayId,
     lastAt: last?.startedAt,
   );
 });
