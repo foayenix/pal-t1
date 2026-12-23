@@ -8,7 +8,7 @@ import 'recognition_service.dart';
 ///
 /// This service simulates recognition for development and testing.
 /// It randomly selects from known equipment IDs with varying confidence scores.
-class MockEquipmentRecognitionService implements EquipmentRecognitionService {
+class MockEquipmentRecognitionService extends EquipmentRecognitionService {
   final Random _random = Random();
 
   /// List of known equipment IDs that can be "recognised".

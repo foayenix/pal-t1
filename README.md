@@ -21,19 +21,22 @@ A gym companion app that recognises equipment and shows exercise instructions.
 
 ### Prerequisites
 
-- Flutter SDK 3.0+
-- Dart SDK 3.0+
+- Flutter SDK 3.50 or newer (tested with 3.50.4)
 - Android Studio / Xcode
 - Firebase project (optional for MVP)
 
 ### Installation
 
 1. Clone the repository
-2. Install dependencies:
+2. Create the Android and iOS folders (first time only, they are not in this repository):
+   ```bash
+   flutter create --platforms=android,ios .
+   ```
+3. Install dependencies:
    ```bash
    flutter pub get
    ```
-3. Run the app:
+4. Run the app:
    ```bash
    flutter run
    ```
