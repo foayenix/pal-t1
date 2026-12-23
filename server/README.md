@@ -53,7 +53,7 @@ What the page quotes from the app is checked by the app's `test/screens/website_
 ## Put it online
 
 - **One machine that keeps running** (Fly.io, Render, Railway, a VPS): start `node src/node.ts`. It also serves the files in `public`. The daily limits are counted in memory. Set `PAL_ADDRESS_HEADER` to the header in which your host passes on the caller's address, or everyone shares one limit.
-- **Vercel**: set `server` as the root directory. Many copies run at once there, so the limits only hold with a shared counter: add Upstash Redis and set its two variables.
+- **Vercel**: set `server` as the root directory. Many copies run at once there, so the limits only hold with a shared counter: add Upstash Redis and set its two variables. The free plan is not for the scanner: see step 2 of [the launch checklist](../docs/LAUNCH.md).
 
 Set a monthly spend limit in the Claude Console as well. The limits here stop ordinary overuse, not someone determined.
 

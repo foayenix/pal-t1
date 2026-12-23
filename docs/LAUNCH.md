@@ -15,7 +15,7 @@ Do it in this order. Steps 1 to 3 decide things that everything after them needs
 
 Both are in `server/`. [server/README.md](../server/README.md) explains how to run them.
 
-The website comes first, because it finds the testers that step 5 asks for. It needs no AI key and costs nothing per visit.
+The website comes first, because it finds the testers that step 5 asks for. It needs no AI key, so all it costs is the domain and the hosting.
 
 - [ ] Host `server/` on your domain and set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL`. The website is off until both are there.
 - [ ] Open it on a phone and on a computer. Send yourself a message with the button for testers.
@@ -23,6 +23,7 @@ The website comes first, because it finds the testers that step 5 asks for. It n
 
 The scanner and the AI photo comparison need the same server with a key. Everything else in the app works without it.
 
+- [ ] **Host.** The privacy policy promises that people's photos train no AI, so check your host's terms before the first photo goes through it. On Vercel's free plan, for example, training with your content is on until you turn it off in the team settings, and the [terms](https://vercel.com/legal/terms) (section 3) leave open whether visitors' photos count. That plan is also only for "personal or non-commercial use" (section 4). It can do for the website alone, with the setting off. For the scanner, take the paid plan, where it is off from the start, or another host.
 - [ ] Create an API key in the Claude Console, only for PAL, and set a monthly spend limit there.
 - [ ] Set `ANTHROPIC_API_KEY`. On a host that runs several copies, such as Vercel, also set the two Upstash variables, or the daily limits do not hold.
 - [ ] Open `https://your-domain/health`. It must say `"recognition": true`.
