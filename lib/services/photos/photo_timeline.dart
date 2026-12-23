@@ -17,7 +17,8 @@ class PhotoMonth {
 
 /// Lays photos out over the years, twelve months at a time. A year starts in
 /// the month of the first photo, so someone who begins in November does not
-/// see ten empty months.
+/// see ten empty months. After the first year the newest page is the last
+/// twelve months, so it is never almost empty.
 class PhotoTimeline {
   /// [photos] is newest first.
   PhotoTimeline(this.photos, this.now)
@@ -38,10 +39,18 @@ class PhotoTimeline {
     return months < 0 ? 1 : months ~/ 12 + 1;
   }
 
-  List<PhotoMonth> year(int index, Pose pose) => [
-    for (var i = 0; i < 12; i++)
-      _month(DateTime(_start.year, _start.month + index * 12 + i), pose),
-  ];
+  /// Whether this year is the last twelve months.
+  bool isRecent(int index) => index > 0 && index == years - 1;
+
+  List<PhotoMonth> year(int index, Pose pose) {
+    final first = isRecent(index)
+        ? DateTime(now.year, now.month - 11)
+        : DateTime(_start.year, _start.month + index * 12);
+    return [
+      for (var i = 0; i < 12; i++)
+        _month(DateTime(first.year, first.month + i), pose),
+    ];
+  }
 
   PhotoMonth _month(DateTime month, Pose pose) => PhotoMonth(
     month,

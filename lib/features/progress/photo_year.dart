@@ -41,7 +41,9 @@ class _PhotoYearViewState extends State<PhotoYearView> {
     final last = timeline.years - 1;
     final year = (_year ?? last).clamp(0, last);
     final months = timeline.year(year, widget.pose);
-    final title = year < _names.length
+    final title = timeline.isRecent(year)
+        ? 'The last 12 months'
+        : year < _names.length
         ? 'Your ${_names[year]} year'
         : 'Year ${year + 1}';
     return Column(

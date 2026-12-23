@@ -33,14 +33,26 @@ void main() {
 
     test('keeps poses apart and shows the newest of a month', () {
       expect(timeline.year(0, Pose.back)[8].photo, photos[2]);
-      expect(timeline.year(1, Pose.front)[1].photo, photos.first);
+      expect(timeline.year(1, Pose.front)[10].photo, photos.first);
     });
 
-    test('knows which months are still to come', () {
-      final second = timeline.year(1, Pose.front);
-      expect(second[2].month, DateTime(2027, 7));
-      expect(second[2].ahead, isFalse);
-      expect(second[3].ahead, isTrue);
+    test('ends with the last twelve months', () {
+      expect(timeline.isRecent(0), isFalse);
+      expect(timeline.isRecent(1), isTrue);
+      final recent = timeline.year(1, Pose.front);
+      expect(recent, hasLength(12));
+      expect(recent.first.month, DateTime(2026, 8));
+      expect(recent.last.month, DateTime(2027, 7));
+    });
+
+    test('knows which months of the first year are still to come', () {
+      final early = PhotoTimeline([photos.last], DateTime(2026, 7, 4));
+      expect(early.years, 1);
+      expect(early.isRecent(0), isFalse);
+      final first = early.year(0, Pose.front);
+      expect(first[2].month, DateTime(2026, 7));
+      expect(first[2].ahead, isFalse);
+      expect(first[3].ahead, isTrue);
     });
   });
 

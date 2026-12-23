@@ -10,7 +10,7 @@ bool largeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 21;
 
 /// Text with a picture next to it, or below it when text is very large. On a
-/// narrow phone the picture shrinks, so that the text keeps more than half.
+/// narrow phone the picture shrinks, so that a title stays on two lines.
 class WithPicture extends StatelessWidget {
   const WithPicture({super.key, required this.text, required this.picture});
 
@@ -30,7 +30,7 @@ class WithPicture extends StatelessWidget {
               Expanded(child: text),
               const SizedBox(width: 14),
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
+                constraints: BoxConstraints(maxWidth: box.maxWidth * .37),
                 child: FittedBox(fit: BoxFit.scaleDown, child: picture),
               ),
             ],
