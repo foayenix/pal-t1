@@ -54,6 +54,8 @@ Future<T?> _pick<T>(
   Future<T?> Function() pick, {
   required String problem,
 }) async {
+  // It may still say what went wrong the last time.
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
   try {
     return await pick();
   } on PlatformException catch (error) {

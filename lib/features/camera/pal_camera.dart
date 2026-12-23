@@ -131,7 +131,7 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
       if (!torch) await camera.setFlashMode(FlashMode.off);
       final file = await camera.takePicture();
       return await file.readAsBytes();
-    } on CameraException {
+    } on Exception {
       return null;
     }
   }
@@ -323,7 +323,7 @@ class OnPhotoText extends StatelessWidget {
   );
 }
 
-/// Darkens the bottom of a picture that has the shutter on top of it.
+/// Darkens the bottom of a picture, behind the page's buttons and a bit above.
 class ShutterShade extends StatelessWidget {
   const ShutterShade({super.key});
 
@@ -331,7 +331,7 @@ class ShutterShade extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: Alignment.bottomCenter,
     child: Container(
-      height: 170 + MediaQuery.paddingOf(context).bottom,
+      height: 54 + MediaQuery.paddingOf(context).bottom,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,

@@ -173,63 +173,49 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   ),
                 ),
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: ListView(
-                  key: ValueKey(_step),
-                  padding: const EdgeInsets.fromLTRB(
-                    pagePadding,
-                    8,
-                    pagePadding,
-                    28,
-                  ),
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        _step.title,
-                        style: context.text.headlineLarge,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    OneByOne(child: _body()),
-                  ],
-                ),
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: ListView(
+            key: ValueKey(_step),
+            padding: const EdgeInsets.fromLTRB(pagePadding, 8, pagePadding, 28),
+            children: [
+              Semantics(
+                header: true,
+                child: Text(_step.title, style: context.text.headlineLarge),
               ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.background,
-                border: Border(top: BorderSide(color: c.line)),
+              const SizedBox(height: 20),
+              OneByOne(child: _body()),
+            ],
+          ),
+        ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.background,
+            border: Border(top: BorderSide(color: c.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                pagePadding,
+                12,
+                pagePadding,
+                12,
               ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    pagePadding,
-                    12,
-                    pagePadding,
-                    12,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: blocked != null || _saving ? null : _next,
-                      child: Text(
-                        blocked ??
-                            (_step == SetupStep.preview
-                                ? 'Use this plan'
-                                : 'Continue'),
-                      ),
-                    ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: blocked != null || _saving ? null : _next,
+                  child: Text(
+                    blocked ??
+                        (_step == SetupStep.preview
+                            ? 'Use this plan'
+                            : 'Continue'),
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

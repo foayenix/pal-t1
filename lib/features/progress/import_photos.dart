@@ -64,8 +64,14 @@ class _ImportButtonState extends ConsumerState<ImportButton> {
             bytes,
             cacheWidth: 480,
             fit: BoxFit.cover,
-            errorBuilder: (context, _, _) =>
-                ColoredBox(color: context.pal.control),
+            errorBuilder: (context, _, _) => ColoredBox(
+              color: context.pal.control,
+              child: Icon(
+                Icons.broken_image_outlined,
+                size: 40,
+                color: context.pal.soft,
+              ),
+            ),
           ),
           pose: pose,
           date: dateTaken(bytes) ?? now,

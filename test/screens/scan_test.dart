@@ -92,11 +92,10 @@ void main() {
     await tester.tap(find.text('Photos'));
     await tester.waitFor(find.textContaining('could not open that photo'));
     await tester.shot('scan_photo_problem');
-    await tester.pump(const Duration(seconds: 5));
-    await tester.work();
     onPhone.problem = null;
     await tester.tap(find.text('Photos'));
     await tester.waitFor(find.text('Yes, show me how'));
+    expect(find.textContaining('could not open that photo'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.work();
     await tester.tap(find.bySemanticsLabel('Scan equipment'));

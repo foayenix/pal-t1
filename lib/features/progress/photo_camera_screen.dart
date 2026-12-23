@@ -105,6 +105,7 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
   Future<void> _take() async {
     final pose = _pose;
     if (pose == null) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => _flash = true);
     final bytes = await _camera?.take();
     if (!mounted) return;
@@ -176,22 +177,38 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
     },
     child: AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: _camera == null
-              ? _Review(
-                  shots: _shots,
-                  saving: _saving,
-                  onAgain: _again,
-                  onSave: _save,
-                  onClose: _leave,
-                )
-              : ListenableBuilder(
-                  listenable: _camera!,
-                  builder: (context, _) => _viewfinder(_camera!),
-                ),
-        ),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_camera]),
+        builder: (context, _) {
+          final camera = _camera;
+          return Scaffold(
+            backgroundColor: Colors.black,
+            body: SafeArea(
+              child: camera == null
+                  ? _Review(
+                      shots: _shots,
+                      saving: _saving,
+                      onAgain: _again,
+                      onClose: _leave,
+                    )
+                  : _viewfinder(camera),
+            ),
+            bottomNavigationBar: SafeArea(
+              top: false,
+              child: camera == null ? _saveButton() : _controls(camera),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _saveButton() => Padding(
+    padding: const EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 12),
+    child: FilledButton(
+      onPressed: _saving ? null : _save,
+      child: Text(
+        _saving ? 'Saving' : 'Save ${plural(_shots.length, 'photo')}',
       ),
     ),
   );
@@ -204,82 +221,83 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
         .where((photo) => photo.pose == pose)
         .firstOrNull;
     final figure = ref.watch(profileProvider.select((p) => p.figure));
-    return Column(
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: AspectRatio(
-                  aspectRatio: ready
-                      ? 1 / camera.controller!.value.aspectRatio
-                      : 9 / 16,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CameraFill(camera: camera, onRetry: camera.start),
-                        if (ready && _guide)
-                          _Guide(
-                            pose: pose,
-                            before: before,
-                            figure: figure,
-                            mirrored: camera.lens == CameraLensDirection.front,
-                          ),
-                        IgnorePointer(
-                          child: AnimatedOpacity(
-                            duration: Duration(milliseconds: _flash ? 0 : 350),
-                            opacity: _flash ? .9 : 0,
-                            child: const ColoredBox(color: Colors.white),
-                          ),
-                        ),
-                      ],
+        Center(
+          child: AspectRatio(
+            aspectRatio: ready
+                ? 1 / camera.controller!.value.aspectRatio
+                : 9 / 16,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CameraFill(camera: camera, onRetry: camera.start),
+                  if (ready && _guide)
+                    _Guide(
+                      pose: pose,
+                      before: before,
+                      figure: figure,
+                      mirrored: camera.lens == CameraLensDirection.front,
+                    ),
+                  IgnorePointer(
+                    child: AnimatedOpacity(
+                      duration: Duration(milliseconds: _flash ? 0 : 350),
+                      opacity: _flash ? .9 : 0,
+                      child: const ColoredBox(color: Colors.white),
                     ),
                   ),
-                ),
+                ],
               ),
-              if (counting) _Count(seconds: _count!, pose: pose),
-              Positioned(
-                left: 12,
-                right: 12,
-                top: 8,
-                child: Row(
-                  children: [
-                    OnPhotoButton(
-                      icon: Icons.close,
-                      label: 'Close',
-                      onTap: _leave,
-                    ),
-                    const Spacer(),
-                    OnPhotoButton(
-                      icon: Icons.accessibility_new,
-                      label: _guide ? 'Hide the guide' : 'Show the guide',
-                      on: _guide,
-                      onTap: () => setState(() => _guide = !_guide),
-                    ),
-                    const SizedBox(width: 10),
-                    OnPhotoButton(
-                      icon: Icons.cameraswitch_outlined,
-                      label: 'Switch camera',
-                      onTap: ready && camera.canSwitch && !counting
-                          ? camera.switchLens
-                          : null,
-                    ),
-                  ],
-                ),
+            ),
+          ),
+        ),
+        if (counting) _Count(seconds: _count!, pose: pose),
+        Positioned(
+          left: 12,
+          right: 12,
+          top: 8,
+          child: Row(
+            children: [
+              OnPhotoButton(icon: Icons.close, label: 'Close', onTap: _leave),
+              const Spacer(),
+              OnPhotoButton(
+                icon: Icons.accessibility_new,
+                label: _guide ? 'Hide the guide' : 'Show the guide',
+                on: _guide,
+                onTap: () => setState(() => _guide = !_guide),
               ),
-              if (ready && !counting)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 12,
-                  child: OnPhotoText(_hint(pose, before)),
-                ),
+              const SizedBox(width: 10),
+              OnPhotoButton(
+                icon: Icons.cameraswitch_outlined,
+                label: 'Switch camera',
+                onTap: ready && camera.canSwitch && !counting
+                    ? camera.switchLens
+                    : null,
+              ),
             ],
           ),
         ),
+        if (ready && !counting)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 12,
+            child: OnPhotoText(_hint(pose, before)),
+          ),
+      ],
+    );
+  }
+
+  Widget _controls(PalCamera camera) {
+    final pose = _pose!;
+    final ready = camera.status == CameraStatus.ready;
+    final counting = _count != null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         const SizedBox(height: 10),
         Visibility.maintain(
           visible: !counting && _shots.isEmpty,
@@ -543,14 +561,12 @@ class _Review extends StatelessWidget {
     required this.shots,
     required this.saving,
     required this.onAgain,
-    required this.onSave,
     required this.onClose,
   });
 
   final Map<Pose, Uint8List> shots;
   final bool saving;
   final ValueChanged<Pose> onAgain;
-  final VoidCallback onSave;
   final VoidCallback onClose;
 
   @override
@@ -619,15 +635,6 @@ class _Review extends StatelessWidget {
                     ),
                   ),
               ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 12),
-          child: FilledButton(
-            onPressed: saving ? null : onSave,
-            child: Text(
-              saving ? 'Saving' : 'Save ${plural(poses.length, 'photo')}',
             ),
           ),
         ),

@@ -487,6 +487,8 @@ Future<bool> confirm(
   return answer ?? false;
 }
 
+/// Says [text] at the bottom of the page. It shows above what is in the page's
+/// bottomNavigationBar, so that is where the main button belongs.
 void showNote(BuildContext context, String text, {VoidCallback? undo}) =>
     showNoteOn(ScaffoldMessenger.of(context), text, undo: undo);
 
@@ -500,6 +502,8 @@ void showNoteOn(
     SnackBar(
       content: Text(text),
       persist: false,
+      // The usual four seconds are too short for more than one line.
+      duration: Duration(milliseconds: 2500 + 50 * text.length),
       action: undo == null
           ? null
           : SnackBarAction(label: 'Undo', onPressed: undo),

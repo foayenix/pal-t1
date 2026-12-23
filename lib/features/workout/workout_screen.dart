@@ -226,9 +226,12 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 ],
               ),
             ),
-            _panel(workout, current),
           ],
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: _panel(workout, current),
       ),
     );
   }

@@ -54,6 +54,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Future<void> _shoot() async {
     tapFeedback();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final bytes = await _camera?.take();
     if (!mounted) return;
     if (bytes == null) {
@@ -136,14 +137,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.black,
+        // The camera's picture goes on behind the buttons.
+        extendBody: true,
         body: _photo == null
-            ? _Viewfinder(
+            ? _Viewfinder(camera: _camera!)
+            : _Looking(photo: _photo!, onCancel: _again),
+        bottomNavigationBar: _photo == null
+            ? _Buttons(
                 camera: _camera!,
                 onShoot: _shoot,
                 onPick: _pickPhoto,
                 onChoose: _choose,
               )
-            : _Looking(photo: _photo!, onCancel: _again),
+            : null,
       ),
     );
   }
@@ -202,17 +208,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 }
 
 class _Viewfinder extends StatelessWidget {
-  const _Viewfinder({
-    required this.camera,
-    required this.onShoot,
-    required this.onPick,
-    required this.onChoose,
-  });
+  const _Viewfinder({required this.camera});
 
   final PalCamera camera;
-  final VoidCallback onShoot;
-  final VoidCallback onPick;
-  final VoidCallback onChoose;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -248,32 +246,56 @@ class _Viewfinder extends StatelessWidget {
                 ),
                 const Spacer(),
                 if (ready) const OnPhotoText('Fit in the whole machine'),
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CameraAction(
-                        icon: Icons.photo_library_outlined,
-                        label: 'Photos',
-                        onTap: onPick,
-                      ),
-                      Shutter(label: 'Scan', onTap: ready ? onShoot : null),
-                      CameraAction(
-                        icon: Icons.format_list_bulleted,
-                        label: 'By name',
-                        onTap: onChoose,
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
         ],
       );
     },
+  );
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({
+    required this.camera,
+    required this.onShoot,
+    required this.onPick,
+    required this.onChoose,
+  });
+
+  final PalCamera camera;
+  final VoidCallback onShoot;
+  final VoidCallback onPick;
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          CameraAction(
+            icon: Icons.photo_library_outlined,
+            label: 'Photos',
+            onTap: onPick,
+          ),
+          ListenableBuilder(
+            listenable: camera,
+            builder: (context, _) => Shutter(
+              label: 'Scan',
+              onTap: camera.status == CameraStatus.ready ? onShoot : null,
+            ),
+          ),
+          CameraAction(
+            icon: Icons.format_list_bulleted,
+            label: 'By name',
+            onTap: onChoose,
+          ),
+        ],
+      ),
+    ),
   );
 }
 

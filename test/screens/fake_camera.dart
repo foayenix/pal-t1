@@ -27,6 +27,9 @@ class FakeCamera extends CameraPlatform {
   /// A camera error code, to act out a refused permission.
   final String? problem;
 
+  /// Acts out a camera that shows a picture but does not take one.
+  bool stuck = false;
+
   static Future<FakeCamera> use(CustomPainter scene, {String? problem}) async {
     final camera = FakeCamera(scene, problem: problem);
     CameraPlatform.instance = camera;
@@ -95,8 +98,10 @@ class FakeCamera extends CameraPlatform {
   Future<void> setFlashMode(int cameraId, FlashMode mode) async {}
 
   @override
-  Future<XFile> takePicture(int cameraId) async =>
-      XFile.fromData(await paintedJpeg(scene), mimeType: 'image/jpeg');
+  Future<XFile> takePicture(int cameraId) async {
+    if (stuck) throw PlatformException(code: 'IOError');
+    return XFile.fromData(await paintedJpeg(scene), mimeType: 'image/jpeg');
+  }
 
   @override
   Widget buildPreview(int cameraId) =>
