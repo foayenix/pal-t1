@@ -87,6 +87,31 @@ void main() {
     expect(trend, closeTo(.1, .001));
   });
 
+  test('a lighter spell after getting stuck is not a loss', () {
+    final bench = library.exercise('barbell_bench_press')!;
+    final trend = strengthTrend(bench, [
+      _session(62, [5]), // Newest first, on the way back up.
+      _session(60, [5]),
+      _session(58, [5]),
+      _session(66, [5]),
+      _session(66, [5]),
+      _session(64, [5]),
+      _session(62, [5]),
+      _session(60, [5]),
+      _session(58, [5]),
+    ]);
+    expect(trend, closeTo(.1, .001));
+  });
+
+  test('but weaker for longer is', () {
+    final bench = library.exercise('barbell_bench_press')!;
+    final trend = strengthTrend(bench, [
+      for (var i = 0; i < 4; i++) _session(54, [5]),
+      for (var i = 0; i < 4; i++) _session(60, [5]),
+    ]);
+    expect(trend, closeTo(-.1, .001));
+  });
+
   group('the body counts', () {
     final pullUp = library.exercise('pull_up')!;
     final assisted = library.exercise('assisted_pull_up')!;

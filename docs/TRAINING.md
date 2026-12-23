@@ -71,7 +71,7 @@ PAL suggests two more sets for an area when all of these are true:
 - The photos are at least 8 weeks apart.
 - The person sees no change in that area. A photo comparison by AI can help, but the person's own answer counts.
 - They did at least 70% of the planned sessions. Otherwise more sets are not the answer.
-- Their lifts for that area went up by less than 5%.
+- Their lifts for that area went up by less than 5%. PAL compares the best of the first two sessions with the best of the last four, so a lighter week that PAL asked for does not count as losing strength.
 - The area is not already near the top of the useful range.
 
 It suggests at most two changes at a time.

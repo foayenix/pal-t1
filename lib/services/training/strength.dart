@@ -114,8 +114,9 @@ PersonalRecord? newRecord({
 /// How much a lift changed from its first to its last weeks in [sessions]
 /// (newest first), as a part of the start. Null with too little to compare.
 ///
-/// Uses the best of the two sessions at each end, so one bad day does not
-/// decide it.
+/// Takes the best of the first two sessions and of up to four at the end. So
+/// one bad day does not decide it, and neither do the lighter sessions that PAL
+/// asks for when someone is stuck or was away.
 double? strengthTrend(
   Exercise exercise,
   List<ExerciseSession> sessions, {
@@ -127,6 +128,7 @@ double? strengthTrend(
   ];
   if (values.length < 4) return null;
   final start = max(values[0], values[1]);
-  final end = max(values[values.length - 1], values[values.length - 2]);
+  final recent = min(4, values.length ~/ 2);
+  final end = values.sublist(values.length - recent).reduce(max);
   return end / start - 1;
 }

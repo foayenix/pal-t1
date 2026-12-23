@@ -103,7 +103,7 @@ void main() {
       );
       expect(facts.sessionsDone, 10);
       expect(facts.sessionsPlanned, 40);
-      // From 61 to 69 kg: the best of the two sessions at each end.
+      // From 61 to 69 kg: the best of the first two and of the last four.
       expect(facts.strength[MuscleGroup.chest], closeTo(8 / 61, .001));
       expect(facts.strength[MuscleGroup.back], isNull);
     });
