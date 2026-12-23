@@ -94,7 +94,15 @@ class RecognitionApi {
 
   static const _timeout = Duration(seconds: 45);
 
-  bool get available => baseUrl.isNotEmpty;
+  /// A photo never travels without encryption, except to a server on the
+  /// computer that PAL is being developed on.
+  bool get available {
+    final address = Uri.tryParse(baseUrl);
+    if (address == null) return false;
+    return address.isScheme('https') ||
+        address.isScheme('http') &&
+            const {'localhost', '127.0.0.1', '10.0.2.2'}.contains(address.host);
+  }
 
   Future<ScanResult> identify(Uint8List jpeg) async {
     final json = await _post('/v1/equipment', {'image': base64Encode(jpeg)});

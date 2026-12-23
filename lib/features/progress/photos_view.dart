@@ -62,6 +62,7 @@ class _PhotosViewState extends ConsumerState<PhotosView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(pagePadding, 6, pagePadding, 36),
       children: [
+        const _LostPhotos(),
         if (poses.length > 1) ...[
           Wrap(
             spacing: 8,
@@ -378,6 +379,40 @@ class _CheckIns extends ConsumerWidget {
   }
 }
 
+class _LostPhotos extends ConsumerWidget {
+  const _LostPhotos();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lost = ref.watch(lostPhotosProvider).value ?? 0;
+    if (lost == 0) return const SizedBox.shrink();
+    final photos = plural(lost, 'photo');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Remark(
+        '$photos did not come along to this phone. Android leaves photos out '
+        'of its own backup. If you saved a backup in PAL, restore it under '
+        'You.',
+        caution: true,
+        action: TextButton(
+          onPressed: () async {
+            final sure = await confirm(
+              context,
+              title: 'Forget $photos?',
+              text: 'PAL stops looking for them. A backup you saved still has '
+                  'them.',
+              yes: 'Forget',
+              danger: true,
+            );
+            if (sure) await ref.read(photosProvider.notifier).forgetLost();
+          },
+          child: const Text('Forget them'),
+        ),
+      ),
+    );
+  }
+}
+
 class _NoPhotos extends ConsumerWidget {
   const _NoPhotos();
 
@@ -385,6 +420,7 @@ class _NoPhotos extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ListView(
         padding: const EdgeInsets.fromLTRB(pagePadding, 6, pagePadding, 36),
         children: [
+          const _LostPhotos(),
           const PosePreview(),
           const SizedBox(height: 22),
           Text('Take your first photos', style: context.text.headlineMedium),

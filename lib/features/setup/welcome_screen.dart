@@ -29,7 +29,6 @@ class WelcomeScreen extends ConsumerWidget {
                       size: 116,
                       corners: c.ink,
                       plate: c.accent,
-                      hole: c.background,
                     ),
                   ),
                   Column(

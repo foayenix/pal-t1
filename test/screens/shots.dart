@@ -58,7 +58,8 @@ const _ratio = 1.5;
 var _folder = '';
 
 Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
+  // The flutter command sets this.
+  final root = Platform.environment['FLUTTER_ROOT'];
   for (final (family, files) in [
     ('Barlow', [
       'assets/fonts/Barlow-400Regular.ttf',

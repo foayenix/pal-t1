@@ -4,21 +4,19 @@ import 'package:material_ui/material_ui.dart';
 class PalMark extends StatelessWidget {
   const PalMark({
     super.key,
-    this.size = 96,
+    required this.size,
     required this.corners,
     required this.plate,
-    required this.hole,
   });
 
   final double size;
   final Color corners;
   final Color plate;
-  final Color hole;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size.square(size),
-        painter: MarkPainter(corners: corners, plate: plate, hole: hole),
+        painter: MarkPainter(corners: corners, plate: plate),
       );
 }
 
@@ -58,16 +56,24 @@ void paintCorners(
   canvas.drawPath(path, paint);
 }
 
+/// The measures of the mark, in hundredths of its size. `tool/build_icons.dart`
+/// makes the app icons from the same numbers.
+abstract final class MarkShape {
+  static const frame = 88.0;
+  static const arm = 24.0;
+  static const stroke = 7.0;
+  static const radius = 12.0;
+
+  /// The edges of the plate from outside to inside: a rim, a gap, a disc and
+  /// the hole.
+  static const plate = [29.0, 21.8, 19.2, 7.5];
+}
+
 class MarkPainter extends CustomPainter {
-  const MarkPainter({
-    required this.corners,
-    required this.plate,
-    required this.hole,
-  });
+  const MarkPainter({required this.corners, required this.plate});
 
   final Color corners;
   final Color plate;
-  final Color hole;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -75,26 +81,24 @@ class MarkPainter extends CustomPainter {
     final middle = size.center(Offset.zero);
     paintCorners(
       canvas,
-      Rect.fromCenter(center: middle, width: 88 * unit, height: 88 * unit),
+      Rect.fromCenter(
+        center: middle,
+        width: MarkShape.frame * unit,
+        height: MarkShape.frame * unit,
+      ),
       color: corners,
-      length: 24 * unit,
-      width: 7 * unit,
-      radius: 12 * unit,
+      length: MarkShape.arm * unit,
+      width: MarkShape.stroke * unit,
+      radius: MarkShape.radius * unit,
     );
-    canvas
-      ..drawCircle(middle, 29 * unit, Paint()..color = plate)
-      ..drawCircle(
-        middle,
-        20.5 * unit,
-        Paint()
-          ..color = hole
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.6 * unit,
-      )
-      ..drawCircle(middle, 7.5 * unit, Paint()..color = hole);
+    final rings = Path()..fillType = PathFillType.evenOdd;
+    for (final edge in MarkShape.plate) {
+      rings.addOval(Rect.fromCircle(center: middle, radius: edge * unit));
+    }
+    canvas.drawPath(rings, Paint()..color = plate);
   }
 
   @override
   bool shouldRepaint(MarkPainter old) =>
-      old.corners != corners || old.plate != plate || old.hole != hole;
+      old.corners != corners || old.plate != plate;
 }

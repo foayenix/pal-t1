@@ -174,7 +174,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 size: 72,
                 corners: context.pal.ink,
                 plate: context.pal.accent,
-                hole: context.pal.background,
               ),
             ),
             const SizedBox(height: 20),

@@ -406,19 +406,27 @@ class RestNotifier extends Notifier<RestState?> {
 
 // --- Photos, body weight and check-ins ---
 
-/// Every progress photo, newest first.
+/// Every progress photo on this phone, newest first.
 final photosProvider =
     AsyncNotifierProvider<PhotosNotifier, List<ProgressPhoto>>(PhotosNotifier.new);
 
 class PhotosNotifier extends AsyncNotifier<List<ProgressPhoto>> {
   @override
-  Future<List<ProgressPhoto>> build() =>
-      ref.watch(servicesProvider).progress.photos();
+  Future<List<ProgressPhoto>> build() async =>
+      (await _find(ref.watch(servicesProvider))).here;
 
   PalServices get _services => ref.read(servicesProvider);
 
   Future<void> _reload() async =>
-      state = AsyncData(await _services.progress.photos());
+      state = AsyncData((await _find(_services)).here);
+
+  /// Stops looking for the photos in [lostPhotosProvider].
+  Future<void> forgetLost() async {
+    for (final photo in (await _find(_services)).lost) {
+      await _services.progress.deletePhoto(photo.id);
+    }
+    await _reload();
+  }
 
   Future<void> add(
     Uint8List bytes, {
@@ -444,6 +452,24 @@ class PhotosNotifier extends AsyncNotifier<List<ProgressPhoto>> {
     await _reload();
     await _services.photos.remove(photo.file);
   }
+}
+
+/// Photos that are in the list but whose files are not on this phone. Android
+/// leaves the files out of its own backup, so this happens on a new phone.
+final lostPhotosProvider = FutureProvider<int>((ref) async {
+  await ref.watch(photosProvider.future);
+  return (await _find(ref.watch(servicesProvider))).lost.length;
+});
+
+Future<({List<ProgressPhoto> here, List<ProgressPhoto> lost})> _find(
+  PalServices services,
+) async {
+  final here = <ProgressPhoto>[];
+  final lost = <ProgressPhoto>[];
+  for (final photo in await services.progress.photos()) {
+    (services.photos.file(photo.file).existsSync() ? here : lost).add(photo);
+  }
+  return (here: here, lost: lost);
 }
 
 /// Body weight, oldest first.

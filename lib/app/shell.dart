@@ -150,7 +150,6 @@ class _ScanButton extends StatelessWidget {
                 size: 32,
                 corners: c.onAccent,
                 plate: c.onAccent,
-                hole: c.accent,
               ),
             ),
           ),

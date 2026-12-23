@@ -111,4 +111,17 @@ void main() {
     expect(api.available, isFalse);
     expect(() => api.identify(_image), throwsA(isA<RecognitionException>()));
   });
+
+  test('a photo only travels encrypted', () {
+    bool available(String address) => RecognitionApi(
+          baseUrl: address,
+          installId: () async => 'abc',
+          library: library,
+        ).available;
+    expect(available('https://pal.test'), isTrue);
+    expect(available('http://pal.test'), isFalse);
+    expect(available('pal.test'), isFalse);
+    // The computer that PAL is being developed on, seen from an emulator.
+    expect(available('http://10.0.2.2:8787'), isTrue);
+  });
 }
