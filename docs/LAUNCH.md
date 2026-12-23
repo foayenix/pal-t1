@@ -99,7 +99,7 @@ flutter build ipa --dart-define-from-file=release.json
 
 - [ ] **Content rating and target age.** The app asks people to confirm that they are 18 or older. Choose 18 and over.
 - [ ] Privacy policy: `https://your-server/privacy`. No ads. No login needed for review.
-- [ ] Listing: `store/play-icon.png`, `store/play-banner.png`, screenshots and text from `store/`.
+- [ ] Listing: [store/LISTING.md](../store/LISTING.md) has the texts and says which picture goes where.
 
 The app targets Android 16 (API level 36), which [Google requires since 31 August 2026](https://support.google.com/googleplay/android-developer/answer/11926878).
 
@@ -108,8 +108,8 @@ The app targets Android 16 (API level 36), which [Google requires since 31 Augus
 - [ ] **App privacy.** Photos or Videos, and Device ID. Purpose: App Functionality. Not linked to the person, not used for tracking. The file `ios/Runner/PrivacyInfo.xcprivacy` says the same. Photos count as collected because Anthropic can keep them for up to 30 days.
 - [ ] **AI consent.** Guideline 5.1.2(i): "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so." The app asks before the first photo and names Anthropic. Keep it that way when you change texts.
 - [ ] **Server on.** Reviewers test the scanner. It has to work during the review, so check the spend limit first.
-- [ ] **Notes for the reviewer.** Say that no login exists, that the scanner can be tried on any photo of gym equipment from the library, and that every scan can also be done from a list.
-- [ ] Age rating questions, privacy policy address, support address and screenshots. App Store Connect shows which screenshot sizes it wants now.
+- [ ] Listing and notes for the reviewer: [store/LISTING.md](../store/LISTING.md). App Store Connect shows which picture sizes it wants now.
+- [ ] Age rating questions, privacy policy address and a support address.
 
 The rules are in [Apple's guidelines](https://developer.apple.com/app-store/review/guidelines/).
 

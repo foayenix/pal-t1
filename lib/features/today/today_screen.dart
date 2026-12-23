@@ -7,7 +7,6 @@ import '../../core/utils/exercise_text.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/body_map.dart';
 import '../../core/widgets/common.dart';
-import '../../models/muscle.dart';
 import '../../models/plan.dart';
 import '../../models/workout.dart';
 import '../../providers/providers.dart';
@@ -76,17 +75,9 @@ class _Heading extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final running = active;
     final items = next.day.items;
-    final ids = running == null
-        ? items.map((item) => item.exerciseId)
-        : running.exercises.map((exercise) => exercise.exerciseId);
     final sets = running == null
         ? plannedSets(items, library)
-        : <Muscle, double>{
-            for (final id in ids)
-              for (final muscle
-                  in library.exercise(id)?.primary ?? const <Muscle>[])
-                muscle: 3,
-          };
+        : workoutSets(running.exercises, library);
     final when = running != null
         ? 'Workout in progress'
         : switch (next.inDays) {

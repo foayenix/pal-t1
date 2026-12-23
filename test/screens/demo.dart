@@ -57,14 +57,15 @@ Future<PalServices> demo({
   RecognitionApi? api,
 }) async {
   final folder = await Directory.systemTemp.createTemp('pal_demo');
+  final cache = await Directory('${folder.path}/cache').create();
   final person = (profile ?? gymProfile).copyWith(onboarded: onboarded);
   final services = PalServices(
     db: await openTestDatabase(),
     library: library,
     drawings: drawings,
     privacy: privacy,
-    photos: PhotoStore(folder),
-    cache: folder,
+    photos: PhotoStore(Directory('${folder.path}/photos')),
+    cache: cache,
     profile: person,
     api: api,
     now: () => now,
@@ -217,10 +218,17 @@ Future<void> _photograph(
 /// A drawn figure in a plain room, a little broader as [growth] goes to 1. It
 /// stands in for a photo of a real person.
 class MannequinScene extends CustomPainter {
-  const MannequinScene({this.pose = Pose.front, this.growth = 0});
+  const MannequinScene({
+    this.pose = Pose.front,
+    this.growth = 0,
+    this.whiteWall = false,
+  });
 
   final Pose pose;
   final double growth;
+
+  /// To see whether what is drawn on top stays visible.
+  final bool whiteWall;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -235,7 +243,9 @@ class MannequinScene extends CustomPainter {
           ..shader = ui.Gradient.linear(
             Offset.zero,
             const Offset(0, 800),
-            const [Color(0xFFB9B4AA), Color(0xFF8E887D)],
+            whiteWall
+                ? const [Color(0xFFFFFFFF), Color(0xFFF1F1EF)]
+                : const [Color(0xFFB9B4AA), Color(0xFF8E887D)],
           ),
       )
       ..drawRect(
@@ -244,7 +254,10 @@ class MannequinScene extends CustomPainter {
       )
       ..drawRect(
         const Rect.fromLTWH(396, 90, 130, 600),
-        Paint()..color = const Color(0xFF9D978C),
+        Paint()
+          ..color = whiteWall
+              ? const Color(0xFFF8F8F6)
+              : const Color(0xFF9D978C),
       );
     final body = drawings.outline(
       BodyFigure.male,

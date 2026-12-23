@@ -37,6 +37,7 @@ dependencies:
 
 dev_dependencies:
   camera_platform_interface: ^2.15.1
+  file_picker_platform_interface: ^4.5.0
   flutter_test:
     sdk: flutter
   integration_test:

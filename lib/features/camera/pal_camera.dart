@@ -262,6 +262,10 @@ class Shutter extends StatelessWidget {
   );
 }
 
+/// Behind words and icons on top of a picture. White stays readable on it when
+/// the picture is bright, and its shape shows up on black.
+const _behind = Color(0xB3303236);
+
 /// A round icon button that stays readable on top of a picture.
 class OnPhotoButton extends StatelessWidget {
   const OnPhotoButton({
@@ -283,8 +287,9 @@ class OnPhotoButton extends StatelessWidget {
     onPressed: onTap,
     icon: Icon(icon),
     style: IconButton.styleFrom(
-      // Grey, so it is visible on black next to the picture too.
-      backgroundColor: on ? Colors.white : const Color(0xB3303236),
+      backgroundColor: on ? Colors.white : _behind,
+      // White on a white wall still looks like a button.
+      side: on ? const BorderSide(color: Colors.black38) : null,
       foregroundColor: on ? Colors.black : Colors.white,
       disabledForegroundColor: Colors.white38,
       disabledBackgroundColor: const Color(0x80303236),
@@ -293,9 +298,6 @@ class OnPhotoButton extends StatelessWidget {
   );
 }
 
-/// Keeps white words readable on a bright picture.
-const onPhotoShadow = [Shadow(blurRadius: 6)];
-
 /// Says what to do, on top of a picture.
 class OnPhotoText extends StatelessWidget {
   const OnPhotoText(this.text, {super.key});
@@ -303,14 +305,40 @@ class OnPhotoText extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: context.text.titleMedium?.copyWith(
-        color: Colors.white,
-        shadows: onPhotoShadow,
+  Widget build(BuildContext context) => Center(
+    heightFactor: 1,
+    child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: _behind,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: context.text.titleMedium?.copyWith(color: Colors.white),
+      ),
+    ),
+  );
+}
+
+/// Darkens the bottom of a picture that has the shutter on top of it.
+class ShutterShade extends StatelessWidget {
+  const ShutterShade({super.key});
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: Container(
+      height: 170 + MediaQuery.paddingOf(context).bottom,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00000000), Color(0xA6000000), Color(0xA6000000)],
+          stops: [0, .5, 1],
+        ),
       ),
     ),
   );
@@ -343,9 +371,8 @@ class CameraAction extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(12),
-              // Shows up on a picture and on black.
               decoration: const BoxDecoration(
-                color: Color(0xA62F343A),
+                color: _behind,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -359,10 +386,7 @@ class CameraAction extends StatelessWidget {
               label,
               maxLines: 1,
               textScaler: TextScaler.noScaling,
-              style: context.text.labelSmall?.copyWith(
-                color: Colors.white,
-                shadows: onPhotoShadow,
-              ),
+              style: context.text.labelSmall?.copyWith(color: Colors.white),
             ),
           ],
         ),

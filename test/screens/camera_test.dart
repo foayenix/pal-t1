@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'demo.dart';
@@ -14,10 +16,12 @@ void main() {
       }
     }
 
-    await FakeCamera.use(const MannequinScene());
+    await FakeCamera.use(MannequinScene(whiteWall: look == Look.dark));
     final services = await tester.openPal(
       () => demo(now: now, profile: look.person),
     );
+    // What a real camera leaves behind.
+    final copy = File('${services.cache.path}/CAP1.jpg')..createSync();
     await tester.tap(find.text('Progress'));
     await tester.work();
     await tester.go(find.text('Take photos'));
@@ -39,5 +43,6 @@ void main() {
     await tester.shot('camera_saved');
 
     expect(await tester.runAsync(services.progress.photos), hasLength(3));
+    expect(copy.existsSync(), isFalse);
   });
 }

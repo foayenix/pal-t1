@@ -9,7 +9,8 @@ const pagePadding = 20.0;
 bool largeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 21;
 
-/// Text with a picture next to it, or below it when text is very large.
+/// Text with a picture next to it, or below it when text is very large. On a
+/// narrow phone the picture shrinks, so that the text keeps more than half.
 class WithPicture extends StatelessWidget {
   const WithPicture({super.key, required this.text, required this.picture});
 
@@ -22,13 +23,18 @@ class WithPicture extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [text, const SizedBox(height: 14), picture],
         )
-      : Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: text),
-            const SizedBox(width: 14),
-            picture,
-          ],
+      : LayoutBuilder(
+          builder: (context, box) => Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: 14),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
+                child: FittedBox(fit: BoxFit.scaleDown, child: picture),
+              ),
+            ],
+          ),
         );
 }
 

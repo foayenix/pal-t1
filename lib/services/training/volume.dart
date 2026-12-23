@@ -19,35 +19,40 @@ typedef MuscleSets = Map<Muscle, double>;
   Experience.experienced => (10, 20),
 };
 
-MuscleSets plannedSets(Iterable<PlanItem> items, Library library) {
+MuscleSets _count(Iterable<(String, int)> setsPerExercise, Library library) {
   final total = <Muscle, double>{};
-  for (final item in items) {
-    final exercise = library.exercise(item.exerciseId);
+  for (final (id, sets) in setsPerExercise) {
+    final exercise = library.exercise(id);
     if (exercise == null || exercise.isCardio) continue;
     for (final muscle in exercise.muscles) {
-      total[muscle] =
-          (total[muscle] ?? 0) + exercise.creditFor(muscle) * item.sets;
+      total[muscle] = (total[muscle] ?? 0) + exercise.creditFor(muscle) * sets;
     }
   }
   return total;
 }
+
+MuscleSets plannedSets(Iterable<PlanItem> items, Library library) =>
+    _count(items.map((item) => (item.exerciseId, item.sets)), library);
 
 MuscleSets weeklyPlanSets(Plan plan, Library library) =>
     plannedSets(plan.days.expand((day) => day.items), library);
 
-MuscleSets loggedSets(Iterable<WorkoutExercise> exercises, Library library) {
-  final total = <Muscle, double>{};
-  for (final logged in exercises) {
-    final exercise = library.exercise(logged.exerciseId);
-    if (exercise == null || exercise.isCardio) continue;
-    for (final muscle in exercise.muscles) {
-      total[muscle] =
-          (total[muscle] ?? 0) +
-          exercise.creditFor(muscle) * logged.workingSets.length;
-    }
-  }
-  return total;
-}
+/// The sets that were done, without warm-ups.
+MuscleSets loggedSets(Iterable<WorkoutExercise> exercises, Library library) =>
+    _count(
+      exercises.map((logged) => (logged.exerciseId, logged.workingSets.length)),
+      library,
+    );
+
+/// The sets a workout has, done or still to do, without warm-ups.
+MuscleSets workoutSets(Iterable<WorkoutExercise> exercises, Library library) =>
+    _count(
+      exercises.map(
+        (logged) =>
+            (logged.exerciseId, logged.sets.where((set) => !set.warmup).length),
+      ),
+      library,
+    );
 
 /// Everything that was lifted, in kg: weight times reps, with both dumbbells
 /// and both sides counted.

@@ -157,7 +157,10 @@ Future<Uint8List> paintedJpeg(
 
 /// A drawing of a lat pulldown in a corner of a gym.
 class PulldownScene extends CustomPainter {
-  const PulldownScene();
+  const PulldownScene({this.bright = false});
+
+  /// Almost white, to see whether words on top stay readable.
+  final bool bright;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -250,16 +253,16 @@ class PulldownScene extends CustomPainter {
     box(216, 520, 14, 90, 0xFF50585F);
 
     // Light from the window.
-    canvas
-      ..drawRect(
-        const Rect.fromLTWH(0, 0, 540, 960),
-        Paint()
-          ..shader = ui.Gradient.radial(const Offset(110, 180), 640, const [
-            Color(0x33FFFFFF),
-            Color(0x00FFFFFF),
-          ]),
-      )
-      ..restore();
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 540, 960),
+      Paint()
+        ..shader = ui.Gradient.radial(const Offset(110, 180), 640, const [
+          Color(0x33FFFFFF),
+          Color(0x00FFFFFF),
+        ]),
+    );
+    if (bright) box(0, 0, 540, 960, 0xD9FFFFFF, 0);
+    canvas.restore();
   }
 
   @override

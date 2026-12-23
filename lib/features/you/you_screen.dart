@@ -167,7 +167,7 @@ class YouScreen extends ConsumerWidget {
                   detail:
                       'Everything in one file, photos included. Anyone who '
                       'has the file can open it.',
-                  onTap: () => shareBackup(context, ref),
+                  onTap: () => saveBackup(context, ref),
                 ),
               ),
               _Row(
@@ -280,7 +280,9 @@ class YouScreen extends ConsumerWidget {
     )) {
       return;
     }
-    await ref.read(servicesProvider).backup.deleteEverything();
+    final services = ref.read(servicesProvider);
+    await services.backup.deleteEverything();
+    await services.clearCopies();
     PaintingBinding.instance.imageCache
       ..clear()
       ..clearLiveImages();

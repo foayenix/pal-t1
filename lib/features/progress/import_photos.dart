@@ -17,6 +17,7 @@ typedef PhotoDetails = ({Pose pose, DateTime date});
 /// Brings in photos someone took before PAL. Asks for the pose and the date of
 /// each one, because a year of old photos is worth more than one new one.
 Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
+  final services = ref.read(servicesProvider);
   final files = await pickSeveralFromLibrary(limit: 24);
   var added = 0;
   var unreadable = 0;
@@ -24,7 +25,7 @@ Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
   for (final (i, file) in files.indexed) {
     final bytes = await file.readAsBytes();
     if (!context.mounted) return;
-    final now = ref.read(servicesProvider).now();
+    final now = services.now();
     final details = await askPhotoDetails(
       context,
       title: files.length == 1
@@ -53,6 +54,7 @@ Future<void> importPhotos(BuildContext context, WidgetRef ref) async {
       unreadable++;
     }
   }
+  await services.clearCopies();
   if (!context.mounted || (added == 0 && unreadable == 0)) return;
   showNote(
     context,

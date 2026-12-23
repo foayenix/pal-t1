@@ -132,13 +132,18 @@ class FigureChoice extends StatelessWidget {
                   onTap: () => onChanged(figure),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: BodyMap(
-                        height: 128,
-                        figure: figure,
-                        label: '',
-                        levels: const {},
+                    // One is wider than the other and shrinks more on a narrow
+                    // phone, so the cards need a height of their own.
+                    child: SizedBox(
+                      height: 128,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: BodyMap(
+                          height: 128,
+                          figure: figure,
+                          label: '',
+                          levels: const {},
+                        ),
                       ),
                     ),
                   ),
@@ -531,9 +536,8 @@ class PreviewStep extends ConsumerWidget {
       children: [
         WithPicture(
           text: Text(
-            '$compound of $all exercises are compound lifts, which train '
-            'several muscles at once. They come first in a workout, while you '
-            'are fresh.',
+            '$compound of $all exercises are compound lifts. They train '
+            'several muscles at once, so they come first.',
             style: context.text.bodyMedium,
           ),
           picture: BodyMap(

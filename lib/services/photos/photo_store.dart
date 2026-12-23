@@ -69,6 +69,12 @@ class PhotoStore {
 
   static bool isOwnName(String name) => _ownName.hasMatch(name);
 
+  /// The kinds of files [deleteCopies] looks for.
+  static const _copies = {
+    '.jpg', '.jpeg', '.png', '.heic', '.heif', '.webp', '.gif', //
+    '.bmp', '.tif', '.tiff', '.dng', '.avif', '.zip',
+  };
+
   File file(String name) => File(p.join(folder.path, name));
 
   /// A small version for lists.
@@ -87,6 +93,33 @@ class PhotoStore {
   Future<void> remove(String name) async {
     for (final file in [file(name), small(name)]) {
       if (await file.exists()) await file.delete();
+    }
+  }
+
+  /// Deletes the copies of photos and backups that the camera, the pickers and
+  /// the share sheet leave in a [temporary] folder of the app. A photo that was
+  /// deleted in PAL must not live on there.
+  Future<void> deleteCopies(Directory temporary) async {
+    // Never the photos themselves, wherever a phone puts its folders.
+    if (p.equals(temporary.path, folder.path) ||
+        p.isWithin(temporary.path, folder.path)) {
+      return;
+    }
+    try {
+      await for (final entry in temporary.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        final kind = p.extension(entry.path).toLowerCase();
+        if (entry is! File || !_copies.contains(kind)) continue;
+        try {
+          await entry.delete();
+        } on FileSystemException {
+          // Gone already, or in use. The next time gets it.
+        }
+      }
+    } on FileSystemException {
+      // There is no such folder yet.
     }
   }
 

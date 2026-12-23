@@ -66,17 +66,17 @@ cd server && npm install && npm run check && npm test
 | --- | --- |
 | `lib/features` | The screens, one folder per part of the app |
 | `lib/services/training` | The rules: plan, progression, weekly sets, check-ins. [docs/TRAINING.md](docs/TRAINING.md) explains them |
-| `lib/services/photos` | Keeps progress photos and lines them up over time |
+| `lib/services/photos` | Keeps progress photos, lines them up over time and deletes the copies a phone leaves behind |
 | `lib/services/vision` | Talks to the server |
 | `lib/services/backup` | Saves everything in one file and reads it back |
 | `lib/repositories` | The database on the phone |
 | `lib/core` | Design, shared widgets, formatting |
 | `assets/data` | 113 exercises, 47 pieces of equipment, the body drawing and the privacy policy |
 | `server` | Keeps the AI key off phones and asks Claude about photos |
-| `store` | Pictures for the store listing |
-| `tool` | Rebuilds the body drawing and the app icons |
+| `store` | Pictures and texts for the store listing |
+| `tool` | Rebuilds the body drawing, the app icons and the store pictures |
 
-To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon.
+To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the store pictures again.
 
 ## Work by others
 

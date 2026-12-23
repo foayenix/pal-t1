@@ -12,6 +12,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/reticle.dart';
 import '../../models/equipment.dart';
 import '../../providers/providers.dart';
+import '../../services/pal_services.dart';
 import '../../services/photos/photo_store.dart';
 import '../../services/vision/recognition_api.dart';
 import '../camera/pal_camera.dart';
@@ -28,6 +29,7 @@ class ScanScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
+  late final PalServices _services;
   PalCamera? _camera;
   Uint8List? _photo;
   ScanResult? _result;
@@ -38,8 +40,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   int _run = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _services = ref.read(servicesProvider);
+  }
+
+  @override
   void dispose() {
     _camera?.dispose();
+    unawaited(_services.clearCopies());
     super.dispose();
   }
 
@@ -73,10 +82,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ScanResult? result;
     RecognitionProblem? problem;
     try {
-      result = await ref
-          .read(servicesProvider)
-          .api
-          .identify(await photoForUpload(bytes));
+      result = await _services.api.identify(await photoForUpload(bytes));
     } on RecognitionException catch (error) {
       problem = error.problem;
     } on UnreadablePhoto {
@@ -109,7 +115,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final api = ref.read(servicesProvider).api;
+    final api = _services.api;
     if (!api.available || _byHand) return _list(explain: !api.available);
     if (!ref.watch(photoConsentProvider(PhotoUse.equipment))) return _ask();
     if (_photo != null && (_result != null || _problem != null)) {
@@ -217,7 +223,7 @@ class _Viewfinder extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           CameraFill(camera: camera, onRetry: camera.start),
-          if (ready) const _Frame(),
+          if (ready) ...[const ShutterShade(), const _Frame()],
           SafeArea(
             child: Column(
               children: [
@@ -241,8 +247,7 @@ class _Viewfinder extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (ready)
-                  const OnPhotoText('Get the whole machine in the frame'),
+                if (ready) const OnPhotoText('Fit in the whole machine'),
                 const SizedBox(height: 18),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),

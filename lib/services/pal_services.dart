@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -57,7 +58,7 @@ class PalServices {
   final BackupService backup;
   late final RecognitionApi api;
 
-  /// Where a backup is written before it is shared.
+  /// Where a backup is written before it goes where the person wants it.
   final Directory cache;
 
   /// The profile as it was when the app opened.
@@ -67,7 +68,7 @@ class PalServices {
   static Future<PalServices> open() async {
     final support = await getApplicationSupportDirectory();
     final db = await openAppDatabase(p.join(support.path, 'pal.db'));
-    return PalServices(
+    final services = PalServices(
       db: db,
       library: Library.parse(
         exercisesJson: await rootBundle.loadString(
@@ -90,6 +91,16 @@ class PalServices {
       profile: await SettingsRepository(db).loadProfile(),
       apiUrl: palApiUrl,
     );
+    unawaited(services.clearCopies());
+    return services;
+  }
+
+  /// Deletes the copies of photos and backups that other parts of the phone
+  /// left behind. See [PhotoStore.deleteCopies].
+  Future<void> clearCopies() async {
+    await photos.deleteCopies(cache);
+    // The iPhone has a second folder for them.
+    if (Platform.isIOS) await photos.deleteCopies(Directory.systemTemp);
   }
 
   /// The same services with the profile read again, after a restore or after

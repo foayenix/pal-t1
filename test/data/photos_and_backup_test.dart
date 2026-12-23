@@ -92,6 +92,33 @@ void main() {
       await store.remove(name);
       expect(await store.files(), isEmpty);
     });
+
+    test('do not live on as copies in the temporary folder', () async {
+      final photo = await store.add(_picture(), pose: Pose.front);
+      final cache = p.join(folder.path, 'cache');
+      Future<File> put(String name) =>
+          File(p.join(cache, name)).create(recursive: true);
+      final copies = [
+        await put('CAP123.jpg'),
+        await put('9f1c/IMG_1.HEIC'),
+        await put('share_plus/photo.png'),
+        await put('file_picker/pal-backup.zip'),
+      ];
+      final other = await put('oat_primary/app.prof');
+
+      await store.deleteCopies(Directory(cache));
+      for (final copy in copies) {
+        expect(copy.existsSync(), isFalse, reason: copy.path);
+      }
+      expect(other.existsSync(), isTrue);
+
+      // The photos themselves are safe, whatever folder this is called with.
+      await store.deleteCopies(folder);
+      await store.deleteCopies(store.folder);
+      await store.deleteCopies(Directory(p.join(folder.path, 'missing')));
+      expect(store.file(photo).existsSync(), isTrue);
+      expect(store.small(photo).existsSync(), isTrue);
+    });
   });
 
   group('backup', () {

@@ -11,7 +11,7 @@ void main() {
   setUpAll(loadFonts);
 
   inEveryLook('scan a machine', (tester, look) async {
-    await FakeCamera.use(const PulldownScene());
+    await FakeCamera.use(PulldownScene(bright: look == Look.large));
     final api = FakeApi(
       scan: const ScanResult(ScanMatch.sure, ['lat_pulldown', 'cable_machine']),
     )..wait = Completer();

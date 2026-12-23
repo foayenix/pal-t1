@@ -15,6 +15,7 @@ import '../../core/widgets/common.dart';
 import '../../models/photo.dart';
 import '../../models/profile.dart';
 import '../../providers/providers.dart';
+import '../../services/pal_services.dart';
 import '../camera/pal_camera.dart';
 import 'stored_photo.dart';
 
@@ -31,6 +32,7 @@ class PhotoCameraScreen extends ConsumerStatefulWidget {
 const _turnTime = 6;
 
 class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
+  late final PalServices _services;
   PalCamera? _camera;
   List<Pose> _wanted = Pose.values;
   final _shots = <Pose, Uint8List>{};
@@ -46,6 +48,7 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
   @override
   void initState() {
     super.initState();
+    _services = ref.read(servicesProvider);
     keepAwake(true);
     _openCamera();
   }
@@ -55,6 +58,7 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
     keepAwake(false);
     _clock?.cancel();
     _camera?.dispose();
+    unawaited(_services.clearCopies());
     super.dispose();
   }
 
@@ -126,7 +130,7 @@ class _PhotoCameraScreenState extends ConsumerState<PhotoCameraScreen> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    final now = ref.read(servicesProvider).now();
+    final now = _services.now();
     final notifier = ref.read(photosProvider.notifier);
     await Future.wait([
       for (final MapEntry(key: pose, value: bytes) in _shots.entries.toList())
@@ -403,12 +407,12 @@ class _OutlinePainter extends CustomPainter {
     // The drawing is made of single muscles. A thick line closes the gaps
     // between them, so only the shape of the body is left.
     final gap = size.height * .017;
-    void body(double line, [BlendMode mode = BlendMode.srcOver]) {
+    void body(double line, Color color, [BlendMode mode = BlendMode.srcOver]) {
       for (final style in PaintingStyle.values) {
         canvas.drawPath(
           path,
           Paint()
-            ..color = Colors.white
+            ..color = color
             ..style = style
             ..strokeWidth = line
             ..strokeJoin = StrokeJoin.round
@@ -418,12 +422,14 @@ class _OutlinePainter extends CustomPainter {
     }
 
     canvas.saveLayer(null, Paint()..color = const Color(0x26FFFFFF));
-    body(gap);
+    body(gap, Colors.white);
     canvas
       ..restore()
       ..saveLayer(null, Paint()..color = const Color(0xCCFFFFFF));
-    body(gap + 4);
-    body(gap, BlendMode.dstOut);
+    // A dark edge around the white line, for people in front of a white wall.
+    body(gap + 7, Colors.black54);
+    body(gap + 4, Colors.white);
+    body(gap, Colors.white, BlendMode.dstOut);
     canvas.restore();
   }
 

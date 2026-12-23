@@ -479,6 +479,7 @@ class PhotosNotifier extends AsyncNotifier<List<ProgressPhoto>> {
     await _services.progress.deletePhoto(photo.id);
     await _reload();
     await _services.photos.remove(photo.file);
+    await _services.clearCopies();
   }
 }
 

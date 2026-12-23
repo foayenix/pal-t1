@@ -11,6 +11,7 @@ import 'package:pal_app/providers/providers.dart';
 import 'package:pal_app/services/pal_services.dart';
 import 'package:pal_app/services/photos/photo_store.dart';
 import 'package:pal_app/services/training/plan_builder.dart';
+import 'package:pal_app/services/training/volume.dart';
 
 import '../helpers.dart';
 
@@ -33,8 +34,8 @@ void main() {
         publisher: 'Test',
         email: 'test@example.com',
       ),
-      photos: PhotoStore(folder),
-      cache: folder,
+      photos: PhotoStore(Directory('${folder.path}/photos')),
+      cache: Directory('${folder.path}/cache'),
       profile: gymProfile,
       now: () => now,
     );
@@ -70,6 +71,11 @@ void main() {
       expect(first.inDays, 0);
 
       await log.start(first.day);
+      expect(
+        workoutSets((await active()).exercises, library),
+        plannedSets(first.day.items, library),
+        reason: 'the drawing on Today stays the same once it starts',
+      );
       final exercise = (await active()).exercises.firstWhere(
         (e) => library.exercise(e.exerciseId)!.usesWeight,
       );

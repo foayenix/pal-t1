@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pal_app/models/profile.dart';
 
@@ -55,6 +59,29 @@ void main() {
     expect((await saved()).scanConsentAt, isNull);
   });
 
+  inEveryLook('save a backup to a folder', (tester, look) async {
+    final picker = _FakePicker();
+    FilePickerPlatform.instance = picker;
+    final services = await tester.openPal(
+      () => demo(now: now, weeks: 3, photoMonths: 2, profile: look.person),
+    );
+    await tester.tap(find.text('You'));
+    await tester.work();
+    await tester.go(find.text('Save a backup'));
+    await tester.waitFor(find.text('Backup saved.'));
+    await tester.shot('backup_saved');
+
+    expect(picker.name, 'pal-backup-2027-03-09.zip');
+    final files = ZipDecoder()
+        .decodeBytes(picker.saved.takeBytes())
+        .files
+        .map((file) => file.name);
+    expect(files, contains('pal.json'));
+    // Two months, front and back, each with a small version.
+    expect(files.where((name) => name.startsWith('photos/')), hasLength(8));
+    expect(services.cache.listSync(), isEmpty);
+  });
+
   inEveryLook('delete everything', (tester, look) async {
     final services = await tester.openPal(
       () => demo(now: now, weeks: 3, photoMonths: 2, profile: look.person),
@@ -70,4 +97,31 @@ void main() {
     expect(await tester.runAsync(services.progress.photos), isEmpty);
     expect(await tester.runAsync(services.photos.files), isEmpty);
   });
+}
+
+/// Acts like Android's window for saving a file.
+class _FakePicker extends FilePickerPlatform {
+  final saved = BytesBuilder();
+  String? name;
+
+  @override
+  bool get supportsSaveFileFromStream => true;
+
+  @override
+  Future<Uri?> saveFileFromStream({
+    required String fileName,
+    required Stream<Uint8List> data,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    name = fileName;
+    await data.forEach(saved.add);
+    return Uri.parse('content://downloads/$fileName');
+  }
 }
