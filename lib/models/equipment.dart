@@ -1,53 +1,69 @@
-import '../core/constants/app_constants.dart';
+enum EquipmentKind {
+  free('Free weights'),
+  bench('Benches'),
+  rack('Racks'),
+  machine('Machines'),
+  cable('Cables'),
+  body('Bodyweight'),
+  cardio('Cardio');
 
-/// Represents a piece of gym equipment.
+  const EquipmentKind(this.label);
+
+  final String label;
+}
+
+/// One kind of gym equipment PAL can recognise and explain.
 class Equipment {
-  final String id;
-  final String name;
-  final EquipmentCategory category;
-  final String? imageExampleUrl;
-  final String defaultExerciseId;
-
   const Equipment({
     required this.id,
     required this.name,
-    required this.category,
-    this.imageExampleUrl,
-    required this.defaultExerciseId,
+    required this.aka,
+    required this.kind,
+    required this.home,
+    required this.covers,
+    required this.looks,
+    required this.setup,
+    required this.safety,
   });
 
-  /// Creates Equipment from Firestore document data.
-  factory Equipment.fromMap(Map<String, dynamic> map, String documentId) {
-    return Equipment(
-      id: documentId,
-      name: map['name'] as String,
-      category: EquipmentCategory.values.firstWhere(
-        (e) => e.name == map['category'],
-        orElse: () => EquipmentCategory.other,
-      ),
-      imageExampleUrl: map['imageExampleUrl'] as String?,
-      defaultExerciseId: map['defaultExerciseId'] as String,
-    );
-  }
+  factory Equipment.fromJson(Map<String, dynamic> json) => Equipment(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        aka: List<String>.from(json['aka'] as List? ?? const []),
+        kind: EquipmentKind.values.byName(json['kind'] as String),
+        home: json['home'] as bool? ?? false,
+        covers: List<String>.from(json['covers'] as List? ?? const []),
+        looks: json['looks'] as String,
+        setup: List<String>.from(json['setup'] as List),
+        safety: json['safety'] as String,
+      );
 
-  /// Converts Equipment to Firestore document data.
-  Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'category': category.name,
-      'imageExampleUrl': imageExampleUrl,
-      'defaultExerciseId': defaultExerciseId,
-    };
-  }
+  final String id;
+  final String name;
+  final List<String> aka;
+  final EquipmentKind kind;
 
-  @override
-  String toString() => 'Equipment(id: $id, name: $name, category: ${category.displayName})';
+  /// Shown first when someone lists what they have at home.
+  final bool home;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Equipment && runtimeType == other.runtimeType && id == other.id;
+  /// Other equipment this can stand in for, such as an adjustable bench for a
+  /// flat one.
+  final List<String> covers;
+  final String looks;
+  final List<String> setup;
+  final String safety;
 
-  @override
-  int get hashCode => id.hashCode;
+  bool matches(String query) => matchesWords(query, [name, ...aka, kind.label]);
+}
+
+/// True when every word of [query] starts a word somewhere in [texts].
+bool matchesWords(String query, Iterable<String> texts) {
+  final words = texts
+      .expand((text) => text.toLowerCase().split(RegExp(r'[^a-z0-9]+')))
+      .toList();
+  return query
+      .toLowerCase()
+      .split(RegExp(r'[^a-z0-9]+'))
+      .where((part) => part.isNotEmpty)
+      .every((part) => words.any((word) => word.startsWith(part)));
 }
