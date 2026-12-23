@@ -25,7 +25,7 @@ SEE YOUR YEAR
 Take progress photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year. Next to it you see how your lifts and your weight changed.
 
 CHECK YOUR PLAN
-After eight weeks you can compare your photos, by yourself or with AI. If an area stays behind, the app can suggest more sets for it. You decide.
+After four weeks you can compare your photos, by yourself or with AI. After eight, the app can suggest more sets for an area that stays behind. You decide.
 
 PRIVATE
 No account. No ads. No tracking. Your plan, your log and your photos stay on your phone. A photo leaves it only when you scan a machine or ask for an AI comparison, and only after you agreed to that. You can save everything in one file and move it to a new phone.
@@ -34,7 +34,9 @@ GOOD TO KNOW
 The app uses AI to name equipment and compare photos. AI can be wrong, so check that the name fits before you load weight. For people of 18 and older. This is not medical advice. Ask your doctor first if you are pregnant, injured or have a health problem.
 ```
 
-**Privacy policy:** `https://your-server/privacy`
+**Website:** `https://your-domain`
+
+**Privacy policy:** `https://your-domain/privacy`
 
 ## Google Play only
 
@@ -65,6 +67,8 @@ workout,log,tracker,strength,muscle,exercise,machine,scanner,progress,photo,sets
 **Pictures:** the five in `iphone/`. App Store Connect says which sizes it wants now.
 
 **Category:** Health and Fitness
+
+**Support address:** `https://your-domain/support`
 
 **Notes for the reviewer**
 

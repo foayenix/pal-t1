@@ -8,7 +8,7 @@ A gym app for Android and iPhone. It plans your week, tells you what to lift nex
 - **Adapts from your log.** After every workout it works out the next weight and reps, and says why.
 - **Explains equipment.** Take a photo of a machine and PAL names it, shows how to use it, and says how it fits into today's workout: part of it, a swap for something, or better on another day.
 - **Shows your growth.** Take photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year.
-- **Checks your plan.** From 8 weeks on you can compare photos, by yourself or with AI. Together with your log they can suggest more sets for an area that stays behind. Photos never change your weights, because a photo cannot show how strong you are.
+- **Checks your plan.** After four weeks you can compare photos, by yourself or with AI. After eight, and together with your log, they can suggest more sets for an area that stays behind. Photos never change your weights, because a photo cannot show how strong you are.
 
 Everything stays on the phone. There are no accounts. A photo leaves the phone only for a scan or an AI comparison, and only after you agreed.
 
@@ -73,16 +73,16 @@ cd server && npm install && npm run check && npm test
 | `lib/core` | Design, shared widgets, formatting |
 | `assets/data` | 113 exercises, 47 pieces of equipment, the body drawing and the privacy policy |
 | `assets/exercises` | Drawings of the start and the end of 102 exercises. They are not PAL's own, see below |
-| `server` | Keeps the AI key off phones and asks Claude about photos |
+| `server` | The website, and the part that keeps the AI key off phones and asks Claude about photos. [server/README.md](server/README.md) explains both |
 | `store` | Pictures and texts for the store listing |
-| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons and the store pictures |
+| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons and the pictures for the stores and the website |
 
-To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the store pictures again.
+To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the pictures for the stores and the website again.
 
 ## Work by others
 
 - The body drawings come from [MuscleMap](https://github.com/melihcolpan/MuscleMap) by Melih Colpan, MIT licence.
 - The typeface is [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, SIL Open Font License.
-- [Exercise data by RepDB (repdb.co)](https://repdb.co): the drawings that show how to do an exercise, in other colours. The licence allows them inside apps, as long as this link stays here and in the app under You. It forbids passing them on as a data set and giving them to an image model.
+- [Exercise data by RepDB (repdb.co)](https://repdb.co): the drawings that show how to do an exercise, in other colours. The licence allows them inside apps, as long as this link stays here, on the website and in the app under You. It forbids passing them on as a data set and giving them to an image model.
 
 The licences are in `assets/licenses` and in the app under You, Licences. PAL contains no code, pictures or texts from [openGym](https://github.com/DuarteSantos8/openGym). Its licence (AGPL-3.0) would oblige PAL to publish all its code under the same terms, its exception for app stores covers only its own author, and its exercise animations belong to another company.

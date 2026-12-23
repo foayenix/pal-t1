@@ -48,7 +48,15 @@
       "text": [
         "Under You, then Privacy, you can take back your permission to send photos at any time.",
         "Under You you can also save everything into one file, or delete everything. Removing the app removes its data too.",
-        "We have no account and no copy of your data, so there is nothing we could look up, correct or delete for you."
+        "We have no account and no copy of what you record in PAL, so there is nothing we could look up, correct or delete for you."
+      ]
+    },
+    {
+      "title": "Our website, and when you write to us",
+      "text": [
+        "Our website sets no cookies, counts no visitors and loads nothing from other companies. The company that hosts it may keep short technical logs.",
+        "When you write to us, we use your address and your message to answer you. When you ask to test PAL, we also put your address on the list of testers at Google Play, which is how you get the test version.",
+        "We delete your address and your messages when the test is over or your question is answered, or earlier when you ask us to."
       ]
     },
     {

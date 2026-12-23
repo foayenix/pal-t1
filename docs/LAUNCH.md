@@ -6,19 +6,26 @@ Do it in this order. Steps 1 to 3 decide things that everything after them needs
 
 ## 1. Decide these first
 
-- [ ] **App id.** It is `com.pointandlift.app` now, as a placeholder. Neither store lets you change it after the first upload. Pick one that belongs to a domain you own. It stands in `android/app/build.gradle.kts` (twice), in the folder and first line of `MainActivity.kt`, and in `ios/Runner.xcodeproj/project.pbxproj`.
+- [ ] **Domain and app id.** They are one decision. Get a domain for the website first, then turn it around for the app id: `example.com` becomes `com.example.pal`. The id is `com.pointandlift.app` now, as a placeholder, and neither store lets you change it after the first upload. It stands in `android/app/build.gradle.kts` (twice), in the folder and first line of `MainActivity.kt`, and in `ios/Runner.xcodeproj/project.pbxproj`.
 - [ ] **Name.** Search the stores and the trademark registers of the countries you start in for "PAL" and "Point and Lift". "PAL" is a common name, so use "Point and Lift" in the listing.
-- [ ] **Publisher.** A name and an email address that you are willing to show in public. Both go into the privacy policy.
+- [ ] **Publisher.** A name and an email address that you are willing to show in public. Both go on the website and into the privacy policy. Testers write to that address.
 - [ ] **Developer accounts.** Google Play and Apple each need one. If you open a personal account with Google, read step 5 now, because it adds at least two weeks.
 
-## 2. Put the server online
+## 2. Put the website and the server online
 
-The scanner and the AI photo comparison need the small server in `server/`. Everything else in the app works without it. [server/README.md](../server/README.md) explains how to run it.
+Both are in `server/`. [server/README.md](../server/README.md) explains how to run them.
+
+The website comes first, because it finds the testers that step 5 asks for. It needs no AI key and costs nothing per visit.
+
+- [ ] Host `server/` on your domain and set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL`. The website is off until both are there.
+- [ ] Open it on a phone and on a computer. Send yourself a message with the button for testers.
+- [ ] Open `https://your-domain/privacy` and `https://your-domain/support`. The store forms ask for these addresses.
+
+The scanner and the AI photo comparison need the same server with a key. Everything else in the app works without it.
 
 - [ ] Create an API key in the Claude Console, only for PAL, and set a monthly spend limit there.
-- [ ] Host the server and set `ANTHROPIC_API_KEY`, `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL`. On a host that runs several copies, such as Vercel, also set the two Upstash variables, or the daily limits do not hold.
-- [ ] Open `https://your-server/health`. It must say `"recognition": true`.
-- [ ] Open `https://your-server/privacy`. This is the address for the store forms.
+- [ ] Set `ANTHROPIC_API_KEY`. On a host that runs several copies, such as Vercel, also set the two Upstash variables, or the daily limits do not hold.
+- [ ] Open `https://your-domain/health`. It must say `"recognition": true`.
 
 **What it costs.** These are estimates, nobody has measured them yet. With the default model a scan is about 2 cents and a photo comparison up to 10 cents. The server stops after 500 requests a day (`PAL_DAILY_TOTAL`), so a day costs at most about 50 dollars, or 10 dollars if all of them are scans. A smaller model costs about a fortieth. Measure it before you switch, see the next step.
 
@@ -87,7 +94,8 @@ flutter build ipa --dart-define-from-file=release.json
 
 ## 5. Google Play
 
-- [ ] **12 testers for 14 days.** Personal accounts created after 13 November 2023 "must run a closed test for their app with a minimum of 12 testers who have been opted in continuously for at least 14 days" ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)). Ask people now.
+- [ ] **12 testers for 14 days.** Personal accounts created after 13 November 2023 "must run a closed test for their app with a minimum of 12 testers who have been opted in continuously for at least 14 days" ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)). Ask people now, and send them to the website. It asks them to write from the Google account on their phone. Add that address to the testers of your closed test and answer with the link that the Play Console shows for joining. Ask more than 12, because some will leave.
+- [ ] **After the test, delete the testers' addresses and messages.** The privacy policy promises it.
 - [ ] **Health apps declaration.** Every app has to fill it in. PAL fits "Activity and Fitness" ([Google](https://support.google.com/googleplay/android-developer/answer/14738291)).
 - [ ] **Data safety.** Answers that match this code:
 
@@ -101,10 +109,12 @@ flutter build ipa --dart-define-from-file=release.json
 | Can people ask for deletion? | The server keeps nothing. Anthropic says it deletes within 30 days |
 
 - [ ] **Content rating and target age.** The app asks people to confirm that they are 18 or older. Choose 18 and over.
-- [ ] Privacy policy: `https://your-server/privacy`. No ads. No login needed for review.
+- [ ] Privacy policy: `https://your-domain/privacy`. No ads. No login needed for review.
 - [ ] Listing: [store/LISTING.md](../store/LISTING.md) has the texts and says which picture goes where.
 
 The app targets Android 16 (API level 36), which [Google requires since 31 August 2026](https://support.google.com/googleplay/android-developer/answer/11926878).
+
+- [ ] **On launch day**, set `PAL_PLAY_URL` on the server to the app's page on Google Play. The website then stops looking for testers and offers the app. `PAL_APP_STORE_URL` does the same for the App Store.
 
 ## 6. App Store
 
@@ -112,7 +122,7 @@ The app targets Android 16 (API level 36), which [Google requires since 31 Augus
 - [ ] **AI consent.** Guideline 5.1.2(i): "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so." The app asks before the first photo and names Anthropic. Keep it that way when you change texts.
 - [ ] **Server on.** Reviewers test the scanner. It has to work during the review, so check the spend limit first.
 - [ ] Listing and notes for the reviewer: [store/LISTING.md](../store/LISTING.md). App Store Connect shows which picture sizes it wants now.
-- [ ] Age rating questions, privacy policy address and a support address.
+- [ ] Age rating questions, the privacy policy at `https://your-domain/privacy` and the support address `https://your-domain/support`.
 
 The rules are in [Apple's guidelines](https://developer.apple.com/app-store/review/guidelines/).
 
@@ -120,6 +130,7 @@ The rules are in [Apple's guidelines](https://developer.apple.com/app-store/revi
 
 - [ ] The privacy text in `assets/data/privacy.json`. It was written to match what the code does. No lawyer has read it.
 - [ ] Photos of bodies are sensitive, and some countries treat them as health data. Ask whether the consent in the app is enough where you launch.
+- [ ] What the website has to say about you. It shows a name and an email address. Some countries, Germany among them, also want a postal address.
 - [ ] Terms of use, and who is responsible when someone gets hurt. The app says that it is not medical advice. It has no terms of use yet.
 
 Never use a customer's progress photo in a listing or an ad without written permission.
@@ -138,4 +149,5 @@ Never use a customer's progress photo in a listing or an ad without written perm
 2. When you change `assets/data/privacy.json`, set its `updated` date. The app then asks for permission again before the next photo is sent.
 3. Run `npm run sync` in `server/` after a change to `equipment.json` or `privacy.json`.
 4. When you change the steps of an exercise, check that its drawing still fits.
-5. Run the tests, then build as in step 4.
+5. The website quotes the app. When `test/screens/website_test.dart` fails, change the quote in `server/src/home.ts`. After a change to the workout or the equipment screen, take their pictures again: `flutter test tool/build_screenshots.dart --name website`.
+6. Run the tests, then build as in step 4.

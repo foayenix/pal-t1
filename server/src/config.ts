@@ -13,10 +13,12 @@ export function appFrom(env: Record<string, string | undefined>): App {
     install: count(env.PAL_DAILY_PER_INSTALL, 40),
   };
   const { PAL_PUBLISHER: name, PAL_CONTACT_EMAIL: email } = env;
+  const stores = { play: link(env.PAL_PLAY_URL), apple: link(env.PAL_APP_STORE_URL) };
   return createApp({
     ask: env.ANTHROPIC_API_KEY ? createAsk({ model: env.PAL_MODEL || defaultModel }) : undefined,
     limiter: new Limiter(counter, limits, token),
     publisher: name && email ? { name, email } : undefined,
+    stores,
     log: console.log,
   });
 }
@@ -26,4 +28,10 @@ function count(text: string | undefined, fallback: number): number {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 0) throw new Error(`Not a whole number: ${text}`);
   return value;
+}
+
+function link(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  if (!/^https:\/\/\S+$/.test(text)) throw new Error(`Not a web address: ${text}`);
+  return text;
 }

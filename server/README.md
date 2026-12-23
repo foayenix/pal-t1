@@ -1,6 +1,9 @@
 # PAL server
 
-Phones send a photo here, and this server asks Claude about it. It exists for one reason: an AI key inside an app can be copied by anyone who downloads it.
+It does two things:
+
+- **Answers photos.** Phones send a photo here, and this server asks Claude about it. An AI key inside an app could be copied by anyone who downloads it.
+- **Shows the website**, with the privacy policy and the support address that the app stores ask for. This part needs no AI key.
 
 It keeps no photos, answers or accounts. It logs one line per request, without anything about the person.
 
@@ -8,7 +11,9 @@ It keeps no photos, answers or accounts. It logs one line per request, without a
 | --- | --- |
 | `POST /v1/equipment` | Names the gym equipment in one photo |
 | `POST /v1/check-in` | Says in which muscle areas growth is visible between photos of the same pose |
-| `GET /privacy` | The privacy policy as a web page. App stores need this address |
+| `GET /` | The website. It looks for testers, or offers the app once `PAL_PLAY_URL` or `PAL_APP_STORE_URL` is set |
+| `GET /privacy` | The privacy policy. App stores need this address |
+| `GET /support` | Leads to the questions on the website. The App Store needs this address |
 | `GET /health` | Says whether the server runs and has a key |
 
 ## Run it
@@ -29,9 +34,25 @@ node --env-file=.env src/node.ts
 
 Build the app with `--dart-define=PAL_API_URL=https://your-server` to connect it.
 
+To see the website, set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL` in `.env` too and open `http://localhost:8787`. It is off until both are set.
+
+## The website
+
+| File | What is in it |
+| --- | --- |
+| `src/home.ts` | The words, and the answers of the four machines |
+| `src/gym.ts` | The drawn gym |
+| `src/page.ts` | Top, footer and what every page shares |
+| `public/site.css`, `public/site.js` | Looks and movement. The page also works without the script |
+| `public/img` | `machine.webp` and `workout.webp` are the app's real screens, from `flutter test tool/build_screenshots.dart --name website`. `then.svg` and `now.svg` come from `npm run pictures`. `social.png` is the top of the page at 1200 × 630, for links in chats |
+
+It sets no cookies and loads nothing from anyone else. The privacy policy says so, so change that first if you add a visitor counter or a form.
+
+What the page quotes from the app is checked by the app's `test/screens/website_test.dart`.
+
 ## Put it online
 
-- **One machine that keeps running** (Fly.io, Render, Railway, a VPS): start `node src/node.ts`. The daily limits are counted in memory. Set `PAL_ADDRESS_HEADER` to the header in which your host passes on the caller's address, or everyone shares one limit.
+- **One machine that keeps running** (Fly.io, Render, Railway, a VPS): start `node src/node.ts`. It also serves the files in `public`. The daily limits are counted in memory. Set `PAL_ADDRESS_HEADER` to the header in which your host passes on the caller's address, or everyone shares one limit.
 - **Vercel**: set `server` as the root directory. Many copies run at once there, so the limits only hold with a shared counter: add Upstash Redis and set its two variables.
 
 Set a monthly spend limit in the Claude Console as well. The limits here stop ordinary overuse, not someone determined.

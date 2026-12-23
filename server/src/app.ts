@@ -1,9 +1,11 @@
 import { comparePhotos, poses, type Pair } from "./check-in.ts";
 import { nameEquipment } from "./equipment.ts";
+import { homePage, type Stores } from "./home.ts";
 import type { Limiter } from "./limits.ts";
 import { NoAnswer, type Ask } from "./model.ts";
+import { notFoundPage, type Publisher } from "./page.ts";
 import { maxPhotoBytes, readPhoto } from "./photo.ts";
-import { privacyPage, type Publisher } from "./privacy.ts";
+import { privacyPage } from "./privacy.ts";
 
 export type App = (request: Request, address: string) => Promise<Response>;
 
@@ -11,7 +13,9 @@ export type AppOptions = {
   /** Missing when no API key is set. Photo questions then answer 503. */
   ask?: Ask;
   limiter: Limiter;
+  /** Missing until the settings name one. The website is off until then. */
   publisher?: Publisher;
+  stores?: Stores;
   /** Gets one line per request. Never anything about the person or photo. */
   log?: (line: string) => void;
 };
@@ -27,14 +31,18 @@ class Refused extends Error {
   }
 }
 
-export function createApp({ ask, limiter, publisher, log = () => {} }: AppOptions): App {
+export function createApp({ ask, limiter, publisher, stores, log = () => {} }: AppOptions): App {
   async function answer(request: Request, address: string): Promise<Response> {
-    const path = new URL(request.url).pathname.replace(/(.)\/$/, "$1");
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/(.)\/$/, "$1");
     if (path === "/health") return json({ ok: true, recognition: ask !== undefined });
-    if (path === "/privacy" && publisher) {
-      return new Response(privacyPage(publisher), {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
-      });
+    if (publisher) {
+      // Hosts end the encryption before the request gets here.
+      const origin = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? url.origin : `https://${url.host}`;
+      if (path === "/") return html(homePage({ publisher, stores, origin }));
+      if (path === "/privacy") return html(privacyPage(publisher, origin));
+      if (path === "/support") return new Response(null, { status: 302, headers: { location: "/#questions" } });
+      if (request.method === "GET" && !path.startsWith("/v1/")) return html(notFoundPage(publisher, origin), 404);
     }
     if (path !== "/v1/equipment" && path !== "/v1/check-in") throw new Refused(404, "not_found");
     if (request.method !== "POST") throw new Refused(405, "use_post");
@@ -118,6 +126,31 @@ async function readJson(request: Request, limit: number): Promise<Record<string,
     // Falls through to the same answer.
   }
   throw new Refused(400, "bad_json");
+}
+
+/** The pages load nothing from anywhere else, and nobody can put them in a frame. */
+const pageRules = [
+  "default-src 'none'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+function html(text: string, status = 200): Response {
+  return new Response(text, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "content-security-policy": pageRules,
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-content-type-options": "nosniff",
+    },
+  });
 }
 
 function json(value: unknown, status = 200): Response {

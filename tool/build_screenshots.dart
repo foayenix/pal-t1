@@ -1,4 +1,5 @@
-/// Makes the pictures for the store listings from the real screens:
+/// Makes the pictures for the store listings and the website from the real
+/// screens:
 ///
 ///     flutter test tool/build_screenshots.dart
 ///
@@ -6,11 +7,13 @@
 /// that one with photos of someone who agreed to it in writing.
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:pal_app/core/theme/pal_theme.dart';
@@ -45,6 +48,43 @@ const _pixels = 3.0;
 
 void main() {
   setUpAll(loadFonts);
+
+  // The website puts its own frame and words around these.
+  void bare(String file, Future<void> Function(WidgetTester tester) open) {
+    testWidgets('website: $file', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844) * 2
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await open(tester);
+      await tester.runAsync(() async {
+        final screen = await _screen(tester);
+        File('server/public/img/$file.webp')
+          ..parent.createSync(recursive: true)
+          ..writeAsBytesSync(
+            img.encodeWebP(
+              await _pixelsOf(screen),
+              lossless: false,
+              quality: 88,
+            ),
+          );
+      });
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  bare('machine', (tester) async {
+    await tester.openPal(() => demo(now: now, weeks: 26));
+    final context = tester.element(find.byType(Scaffold).first);
+    unawaited(GoRouter.of(context).push('/equipment/lat_pulldown'));
+    await tester.waitFor(find.text('How to do it'));
+  });
+
+  bare('workout', (tester) async {
+    await tester.openPal(() => demo(now: now, weeks: 26));
+    await tester.tap(find.text('Start workout'));
+    await tester.work();
+  });
 
   for (final store in _Store.values) {
     void picture(
@@ -163,14 +203,16 @@ Future<List<int>> _compose(_Store store, String heading, ui.Image app) async {
     pixels.width.round(),
     pixels.height.round(),
   );
+  return img.encodePng(await _pixelsOf(picture));
+}
+
+/// The stores refuse pictures with transparency, so this leaves it out.
+Future<img.Image> _pixelsOf(ui.Image picture) async {
   final data = await picture.toByteData(format: ui.ImageByteFormat.rawRgba);
-  // The stores refuse pictures with transparency, so leave that channel out.
-  return img.encodePng(
-    img.Image.fromBytes(
-      width: picture.width,
-      height: picture.height,
-      bytes: data!.buffer,
-      numChannels: 4,
-    ).convert(numChannels: 3),
-  );
+  return img.Image.fromBytes(
+    width: picture.width,
+    height: picture.height,
+    bytes: data!.buffer,
+    numChannels: 4,
+  ).convert(numChannels: 3);
 }
