@@ -40,12 +40,14 @@ class PhotoConsent extends ConsumerWidget {
     required this.use,
     required this.onAgree,
     required this.onRefuse,
+    required this.agreeLabel,
     required this.refuseLabel,
   });
 
   final PhotoUse use;
   final VoidCallback onAgree;
   final VoidCallback onRefuse;
+  final String agreeLabel;
   final String refuseLabel;
 
   @override
@@ -106,7 +108,7 @@ class PhotoConsent extends ConsumerWidget {
             await setPhotoConsent(ref, use, on: true);
             onAgree();
           },
-          child: Text(scan ? 'Agree and scan' : 'Agree and compare'),
+          child: Text(agreeLabel),
         ),
         const SizedBox(height: 10),
         ElevatedButton(onPressed: onRefuse, child: Text(refuseLabel)),
@@ -130,8 +132,9 @@ class PhotoConsent extends ConsumerWidget {
 Future<bool> askPhotoConsent(
   BuildContext context,
   WidgetRef ref,
-  PhotoUse use,
-) async {
+  PhotoUse use, {
+  required String agreeLabel,
+}) async {
   if (ref.read(photoConsentProvider(use))) return true;
   final agreed = await showPalSheet<bool>(
     context,
@@ -140,6 +143,7 @@ Future<bool> askPhotoConsent(
       use: use,
       onAgree: () => Navigator.pop(context, true),
       onRefuse: () => Navigator.pop(context, false),
+      agreeLabel: agreeLabel,
       refuseLabel: 'Not now',
     ),
   );

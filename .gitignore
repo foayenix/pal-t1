@@ -90,5 +90,5 @@ coverage/
 .env.*
 secrets/
 
-# Pictures of the screens, made by test/shots
-/test/shots/out/
+# Pictures of the screens, made by test/screens
+/test/screens/out/

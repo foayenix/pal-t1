@@ -121,9 +121,9 @@ class _PhotosViewState extends ConsumerState<PhotosView> {
               ],
             ),
           const SizedBox(height: 10),
-          _Dates(
-            before: before,
-            after: after,
+          PhotoDates(
+            before: before.takenAt,
+            after: after.takenAt,
             today: today,
             onBefore: () async {
               final photo = await _choose(mine, 'Compare with');
@@ -217,53 +217,6 @@ class _Thumbnail extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// The two dates of the comparison, each a button to choose another.
-class _Dates extends StatelessWidget {
-  const _Dates({
-    required this.before,
-    required this.after,
-    required this.today,
-    required this.onBefore,
-    required this.onAfter,
-  });
-
-  final ProgressPhoto before;
-  final ProgressPhoto after;
-  final DateTime today;
-  final VoidCallback onBefore;
-  final VoidCallback onAfter;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget button(ProgressPhoto photo, String hint, VoidCallback onTap) =>
-        Semantics(
-          hint: hint,
-          child: TextButton.icon(
-            onPressed: onTap,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            iconAlignment: IconAlignment.end,
-            icon: Icon(Icons.expand_more, size: 20, color: context.pal.soft),
-            label: Text(shortDate(photo.takenAt, now: today)),
-          ),
-        );
-    return Row(
-      children: [
-        button(before, 'Choose the older photo', onBefore),
-        Expanded(
-          child: Text(
-            span(daysBetween(before.takenAt, after.takenAt).abs()),
-            textAlign: TextAlign.center,
-            style: context.text.bodySmall,
-          ),
-        ),
-        button(after, 'Choose the newer photo', onAfter),
-      ],
-    );
-  }
 }
 
 /// What the log says about the time between two photos.

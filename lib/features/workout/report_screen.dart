@@ -59,38 +59,35 @@ class ReportScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(
                     pagePadding, 0, pagePadding, 28),
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              justDone
-                                  ? 'Done'
-                                  : '${weekdayName(workout.startedAt.weekday)}, '
-                                      '${shortDate(workout.startedAt, now: today)}',
-                              style: context.text.titleSmall
-                                  ?.copyWith(color: context.pal.good),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(workout.name,
-                                style: context.text.headlineLarge),
-                          ],
+                  WithPicture(
+                    text: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          justDone
+                              ? 'Done'
+                              : '${weekdayName(workout.startedAt.weekday)}, '
+                                  '${shortDate(workout.startedAt, now: today)}',
+                          style: context.text.titleSmall
+                              ?.copyWith(color: context.pal.good),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      BodyMap(
-                        height: 128,
-                        figure: profile.figure,
-                        label: 'Muscles you trained',
-                        levels: {
-                          for (final entry in sets.entries)
-                            entry.key: (entry.value / 4).clamp(.25, 1),
-                        },
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Semantics(
+                          header: true,
+                          child: Text(workout.name,
+                              style: context.text.headlineLarge),
+                        ),
+                      ],
+                    ),
+                    picture: BodyMap(
+                      height: 128,
+                      figure: profile.figure,
+                      label: 'Muscles you trained',
+                      levels: {
+                        for (final entry in sets.entries)
+                          entry.key: (entry.value / 4).clamp(.25, 1),
+                      },
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _Numbers(values: [

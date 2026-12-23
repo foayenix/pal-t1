@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/pal_theme.dart';
 import '../models/profile.dart';
 import '../providers/providers.dart';
+import 'problems.dart';
 import 'router.dart';
 
 class PalApp extends ConsumerStatefulWidget {
@@ -39,6 +42,7 @@ class _PalAppState extends ConsumerState<PalApp> {
         AppearanceMode.light => ThemeMode.light,
         AppearanceMode.dark => ThemeMode.dark,
       },
+      scaffoldMessengerKey: problemMessenger,
       routerConfig: _router,
       builder: (context, child) =>
           // The camera plugin still draws with the old Material library.
@@ -46,7 +50,41 @@ class _PalAppState extends ConsumerState<PalApp> {
           MaterialUiCompatibilityBridge(
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: Theme.of(context).appBarTheme.systemOverlayStyle!,
-          child: child!,
+          child: _Fit(child: child!),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps lines short enough to read on a tablet or an unfolded phone, and
+/// stops very large text before it pushes the buttons off the screen.
+class _Fit extends StatelessWidget {
+  const _Fit({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final width = min(media.size.width, 640.0);
+    final scaler = media.textScaler.clamp(maxScaleFactor: 2);
+    return ColoredBox(
+      color: context.pal.background,
+      child: Center(
+        child: SizedBox(
+          width: width,
+          height: double.infinity,
+          child: MediaQuery(
+            data: media.copyWith(
+              size: Size(width, media.size.height),
+              textScaler: scaler,
+            ),
+            child: Theme(
+              data: withCalmHeadings(Theme.of(context), scaler),
+              child: child,
+            ),
+          ),
         ),
       ),
     );

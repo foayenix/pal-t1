@@ -17,6 +17,9 @@ import '../features/setup/welcome_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/workout/report_screen.dart';
 import '../features/workout/workout_screen.dart';
+import '../features/you/how_screen.dart';
+import '../features/you/privacy_screen.dart';
+import '../features/you/you_screen.dart';
 import '../providers/providers.dart';
 import 'shell.dart';
 
@@ -52,7 +55,7 @@ GoRouter buildRouter(WidgetRef ref) {
           tab('/today', const TodayScreen()),
           tab('/plan', const PlanScreen()),
           tab('/progress', const ProgressScreen()),
-          tab('/you', const Scaffold()),
+          tab('/you', const YouScreen()),
         ],
       ),
       full('/welcome', (_) => const WelcomeScreen()),
@@ -106,6 +109,8 @@ GoRouter buildRouter(WidgetRef ref) {
         '/exercise/:id',
         (state) => ExerciseScreen(id: state.pathParameters['id']!),
       ),
+      full('/you/privacy', (_) => const PrivacyScreen()),
+      full('/you/how', (_) => const HowScreen()),
     ],
   );
 }

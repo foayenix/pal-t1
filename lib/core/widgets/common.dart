@@ -5,6 +5,33 @@ import '../theme/pal_theme.dart';
 /// Space between the screen edge and everything on it.
 const pagePadding = 20.0;
 
+/// Whether text is set so large that two columns do not fit on a phone.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 21;
+
+/// Text with a picture next to it, or below it when text is very large.
+class WithPicture extends StatelessWidget {
+  const WithPicture({super.key, required this.text, required this.picture});
+
+  final Widget text;
+  final Widget picture;
+
+  @override
+  Widget build(BuildContext context) => largeText(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [text, const SizedBox(height: 14), picture],
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: text),
+            const SizedBox(width: 14),
+            picture,
+          ],
+        );
+}
+
 /// The start of a group of content.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.title, {super.key, this.action, this.top = 32});
@@ -221,15 +248,18 @@ class Segmented<T> extends StatelessWidget {
                         horizontal: 6, vertical: 8),
                     decoration: BoxDecoration(
                       color: value == selected
-                          ? c.surface
-                          : c.surface.withValues(alpha: 0),
+                          ? c.raised
+                          : c.raised.withValues(alpha: 0),
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Text(
-                      label(value),
-                      textAlign: TextAlign.center,
-                      style: context.text.labelMedium?.copyWith(
-                        color: value == selected ? c.ink : c.soft,
+                    // Shrinks rather than breaking a word.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label(value),
+                        style: context.text.labelMedium?.copyWith(
+                          color: value == selected ? c.ink : c.soft,
+                        ),
                       ),
                     ),
                   ),
@@ -427,16 +457,23 @@ Future<bool> confirm(
   return answer ?? false;
 }
 
-void showNote(BuildContext context, String text, {VoidCallback? undo}) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(text),
-      persist: false,
-      action:
-          undo == null ? null : SnackBarAction(label: 'Undo', onPressed: undo),
-    ));
-}
+void showNote(BuildContext context, String text, {VoidCallback? undo}) =>
+    showNoteOn(ScaffoldMessenger.of(context), text, undo: undo);
+
+void showNoteOn(
+  ScaffoldMessengerState messenger,
+  String text, {
+  VoidCallback? undo,
+}) =>
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(text),
+        persist: false,
+        action: undo == null
+            ? null
+            : SnackBarAction(label: 'Undo', onPressed: undo),
+      ));
 
 /// A number with a minus and a plus next to it.
 class StepperRow extends StatelessWidget {
@@ -470,23 +507,32 @@ class StepperRow extends StatelessWidget {
             ),
           ),
         );
+    final name = Text(label, style: context.text.titleMedium);
+    final large = largeText(context);
+    final stepper = [
+      button(Icons.remove, 'Less', onLess),
+      SizedBox(
+        width: large ? 130 : 92,
+        child: Text(
+          value,
+          textAlign: TextAlign.center,
+          style: context.text.column,
+        ),
+      ),
+      button(Icons.add, 'More', onMore),
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: context.text.titleMedium)),
-          button(Icons.remove, 'Less', onLess),
-          SizedBox(
-            width: 92,
-            child: Text(
-              value,
-              textAlign: TextAlign.center,
-              style: context.text.column,
-            ),
-          ),
-          button(Icons.add, 'More', onMore),
-        ],
-      ),
+      child: large
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                name,
+                const SizedBox(height: 6),
+                Row(children: stepper),
+              ],
+            )
+          : Row(children: [Expanded(child: name), ...stepper]),
     );
   }
 }

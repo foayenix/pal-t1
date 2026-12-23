@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../core/build.dart';
 import '../core/widgets/body_map.dart';
 import '../models/library.dart';
 import '../models/privacy_text.dart';
@@ -76,13 +77,13 @@ class PalServices {
       ),
       privacy: PrivacyText.parse(
         await rootBundle.loadString('assets/data/privacy.json'),
-        publisher: const String.fromEnvironment('PAL_PUBLISHER'),
-        email: const String.fromEnvironment('PAL_CONTACT'),
+        publisher: palPublisher,
+        email: palContact,
       ),
       photos: PhotoStore(Directory(p.join(support.path, 'photos'))),
       cache: await getTemporaryDirectory(),
       profile: await SettingsRepository(db).loadProfile(),
-      apiUrl: const String.fromEnvironment('PAL_API_URL'),
+      apiUrl: palApiUrl,
     );
   }
 

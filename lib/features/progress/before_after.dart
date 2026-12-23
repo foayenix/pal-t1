@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/pal_theme.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/common.dart';
 import '../../models/photo.dart';
 import '../../providers/providers.dart';
 import 'stored_photo.dart';
@@ -102,4 +104,64 @@ class _LeftOf extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_LeftOf old) => old.x != x;
+}
+
+/// The dates of the two photos, each a button to choose another.
+class PhotoDates extends StatelessWidget {
+  const PhotoDates({
+    super.key,
+    required this.before,
+    required this.after,
+    required this.today,
+    required this.onBefore,
+    required this.onAfter,
+  });
+
+  final DateTime before;
+  final DateTime after;
+  final DateTime today;
+  final VoidCallback onBefore;
+  final VoidCallback onAfter;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(DateTime date, String hint, VoidCallback onTap) => Semantics(
+          hint: hint,
+          child: TextButton.icon(
+            onPressed: onTap,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            iconAlignment: IconAlignment.end,
+            icon: Icon(Icons.expand_more, size: 20, color: context.pal.soft),
+            label: Text(shortDate(date, now: today)),
+          ),
+        );
+    final first = button(before, 'Choose the older photo', onBefore);
+    final last = button(after, 'Choose the newer photo', onAfter);
+    final between = Text(
+      span(daysBetween(before, after).abs()),
+      textAlign: TextAlign.center,
+      style: context.text.bodySmall,
+    );
+    if (largeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Align(alignment: Alignment.centerLeft, child: first),
+              ),
+              Expanded(
+                child: Align(alignment: Alignment.centerRight, child: last),
+              ),
+            ],
+          ),
+          between,
+        ],
+      );
+    }
+    return Row(children: [first, Expanded(child: between), last]);
+  }
 }

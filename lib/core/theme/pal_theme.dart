@@ -9,6 +9,7 @@ class PalColors extends ThemeExtension<PalColors> {
     required this.background,
     required this.surface,
     required this.control,
+    required this.raised,
     required this.line,
     required this.ink,
     required this.soft,
@@ -30,6 +31,7 @@ class PalColors extends ThemeExtension<PalColors> {
     background: Color(0xFFF4F5F7),
     surface: Color(0xFFFFFFFF),
     control: Color(0xFFE7E9ED),
+    raised: Color(0xFFFFFFFF),
     line: Color(0xFFD9DDE3),
     ink: Color(0xFF121417),
     soft: Color(0xFF565E69),
@@ -51,6 +53,7 @@ class PalColors extends ThemeExtension<PalColors> {
     background: Color(0xFF121417),
     surface: Color(0xFF1B1E23),
     control: Color(0xFF2A2F37),
+    raised: Color(0xFF4A515C),
     line: Color(0xFF343A43),
     ink: Color(0xFFF4F5F7),
     soft: Color(0xFFA9B1BC),
@@ -75,6 +78,9 @@ class PalColors extends ThemeExtension<PalColors> {
 
   /// Buttons and fields that are not the main action.
   final Color control;
+
+  /// The chosen part of a [control].
+  final Color raised;
   final Color line;
   final Color ink;
 
@@ -111,6 +117,7 @@ class PalColors extends ThemeExtension<PalColors> {
       background: mix(background, other.background),
       surface: mix(surface, other.surface),
       control: mix(control, other.control),
+      raised: mix(raised, other.raised),
       line: mix(line, other.line),
       ink: mix(ink, other.ink),
       soft: mix(soft, other.soft),
@@ -148,6 +155,43 @@ extension PalText on TextTheme {
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 }
+
+/// The theme with headings that grow less than other text when someone sets
+/// text very large. At twice the size they would fill the screen and break in
+/// the middle of words.
+ThemeData withCalmHeadings(ThemeData theme, TextScaler scaler) {
+  final grown = scaler.scale(16) / 16 - 1;
+  if (grown < .15) return theme;
+  TextStyle calm(TextStyle? style, double share) {
+    final size = style!.fontSize!;
+    final wanted = size * (1 + grown * share);
+    // Phones can scale big text less than small text, so this looks for the
+    // size that ends up right instead of dividing once.
+    var base = size;
+    for (var i = 0; i < 4; i++) {
+      base *= wanted / scaler.scale(base);
+    }
+    return style.copyWith(fontSize: base);
+  }
+
+  final text = theme.textTheme;
+  return theme.copyWith(
+    textTheme: text.copyWith(
+      displaySmall: calm(text.displaySmall, .3),
+      headlineLarge: calm(text.headlineLarge, .3),
+      headlineMedium: calm(text.headlineMedium, .4),
+      headlineSmall: calm(text.headlineSmall, .5),
+      titleLarge: calm(text.titleLarge, .75),
+    ),
+  );
+}
+
+/// Centres a button's words when they take more than one line.
+Widget _centred(BuildContext context, Set<WidgetState> states, Widget? child) =>
+    DefaultTextStyle.merge(
+      textAlign: TextAlign.center,
+      child: child ?? const SizedBox.shrink(),
+    );
 
 ThemeData palTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
@@ -260,7 +304,7 @@ ThemeData palTheme(Brightness brightness) {
         padding: buttonPadding,
         shape: buttonShape,
         textStyle: text.labelLarge,
-      ),
+      ).copyWith(foregroundBuilder: _centred),
     ),
     // The quiet button: same size, no colour.
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -275,7 +319,7 @@ ThemeData palTheme(Brightness brightness) {
         padding: buttonPadding,
         shape: buttonShape,
         textStyle: text.labelLarge,
-      ),
+      ).copyWith(foregroundBuilder: _centred),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
@@ -284,7 +328,7 @@ ThemeData palTheme(Brightness brightness) {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: buttonShape,
         textStyle: text.labelLarge?.copyWith(fontSize: 16),
-      ),
+      ).copyWith(foregroundBuilder: _centred),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(

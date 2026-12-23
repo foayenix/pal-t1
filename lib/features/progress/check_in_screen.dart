@@ -41,46 +41,43 @@ class CheckInScreen extends ConsumerWidget {
           MediaQuery.paddingOf(context).bottom + 32,
         ),
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${shortDate(checkIn.fromDate, now: today)} to '
-                      '${shortDate(checkIn.toDate, now: today)}',
-                      style: context.text.titleSmall
-                          ?.copyWith(color: context.pal.soft),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      changed.isEmpty
-                          ? 'No clear change yet'
-                          : 'Growth in ${joinWords(changed.map((g) => g.label.toLowerCase()))}',
-                      style: context.text.headlineLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${span(daysBetween(checkIn.fromDate, checkIn.toDate))}'
-                      '${checkIn.usedAi ? ', with help from AI' : ''}',
-                      style: context.text.bodySmall,
-                    ),
-                  ],
+          WithPicture(
+            text: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${shortDate(checkIn.fromDate, now: today)} to '
+                  '${shortDate(checkIn.toDate, now: today)}',
+                  style: context.text.titleSmall
+                      ?.copyWith(color: context.pal.soft),
                 ),
-              ),
-              const SizedBox(width: 12),
-              BodyMap(
-                height: 128,
-                figure: profile.figure,
-                label: 'Areas that changed',
-                levels: {
-                  for (final group in changed)
-                    for (final muscle in group.muscles) muscle: 1,
-                },
-              ),
-            ],
+                const SizedBox(height: 4),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    changed.isEmpty
+                        ? 'No clear change yet'
+                        : 'Growth in ${joinWords(changed.map((g) => g.label.toLowerCase()))}',
+                    style: context.text.headlineLarge,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${span(daysBetween(checkIn.fromDate, checkIn.toDate))}'
+                  '${checkIn.usedAi ? ', with help from AI' : ''}',
+                  style: context.text.bodySmall,
+                ),
+              ],
+            ),
+            picture: BodyMap(
+              height: 128,
+              figure: profile.figure,
+              label: 'Areas that changed',
+              levels: {
+                for (final group in changed)
+                  for (final muscle in group.muscles) muscle: 1,
+              },
+            ),
           ),
           if (checkIn.proposals.isNotEmpty) ...[
             const SectionTitle('Change your plan?'),

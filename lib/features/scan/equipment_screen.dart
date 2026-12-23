@@ -210,8 +210,10 @@ class _ForToday extends ConsumerWidget {
                   style: context.text.titleSmall,
                 ),
               ),
-              if (load != null)
+              if (load != null) ...[
+                const SizedBox(width: 12),
                 Text(load, style: context.text.headlineSmall),
+              ],
             ],
           ),
           if (target != null && fit.fit != Fit.nowhere) ...[

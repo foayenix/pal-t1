@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pal_app/services/vision/recognition_api.dart';
+
+import 'demo.dart';
+import 'fake_camera.dart';
+import 'shots.dart';
+
+void main() {
+  setUpAll(loadFonts);
+
+  inEveryLook('scan a machine', (tester, look) async {
+    await FakeCamera.use(const PulldownScene());
+    final api = FakeApi(
+      scan: const ScanResult(
+          ScanMatch.sure, ['lat_pulldown', 'cable_machine']),
+    )..wait = Completer();
+    await tester.openPal(
+        () => demo(now: now, weeks: 6, api: api, profile: look.person));
+    await tester.tap(find.bySemanticsLabel('Scan equipment'));
+    await tester.work();
+    await tester.shot('scan_consent');
+    await tester.go(find.text('Agree and scan'));
+    await tester.shot('scan_camera');
+    await tester.tap(find.bySemanticsLabel('Scan'));
+    await tester.waitFor(find.text('Looking at it…'));
+    await tester.shot('scan_looking');
+    api.wait!.complete();
+    await tester.waitFor(find.text('Yes, show me how'));
+    await tester.shot('scan_sure');
+    await tester.go(find.text('Yes, show me how'));
+    await tester.shot('equipment');
+    await tester.scroll(700);
+    await tester.shot('equipment_2');
+  });
+
+  const answers = <(String, {ScanResult? scan, RecognitionProblem? problem})>[
+    (
+      'maybe',
+      scan: ScanResult(
+          ScanMatch.maybe, ['leg_press', 'hack_squat', 'smith_machine']),
+      problem: null,
+    ),
+    (
+      'other',
+      scan: ScanResult(ScanMatch.other, [], otherName: 'Climbing rope'),
+      problem: null,
+    ),
+    ('none', scan: ScanResult(ScanMatch.none, []), problem: null),
+    ('offline', scan: null, problem: RecognitionProblem.offline),
+    ('limit', scan: null, problem: RecognitionProblem.limit),
+    ('failed', scan: null, problem: RecognitionProblem.failed),
+  ];
+  for (final (name, :scan, :problem) in answers) {
+    inEveryLook('scan with the answer $name', (tester, look) async {
+      await FakeCamera.use(const PulldownScene());
+      await tester.openPal(() => demo(
+            now: now,
+            api: FakeApi(scan: scan, problem: problem),
+            profile: look.person,
+          ));
+      await tester.tap(find.bySemanticsLabel('Scan equipment'));
+      await tester.work();
+      await tester.go(find.text('Agree and scan'));
+      await tester.tap(find.bySemanticsLabel('Scan'));
+      await tester.work(12);
+      await tester.shot('scan_$name');
+    });
+  }
+
+  inEveryLook('scan without the camera', (tester, look) async {
+    await FakeCamera.use(const PulldownScene(), problem: 'CameraAccessDenied');
+    await tester.openPal(
+        () => demo(now: now, api: FakeApi(), profile: look.person));
+    await tester.tap(find.bySemanticsLabel('Scan equipment'));
+    await tester.work();
+    await tester.go(find.text('Agree and scan'));
+    await tester.shot('scan_denied');
+    await tester.go(find.text('By name'));
+    await tester.shot('scan_by_name');
+  });
+
+  inEveryLook('scan in a build without a server', (tester, look) async {
+    await tester.openPal(() => demo(now: now, profile: look.person));
+    await tester.tap(find.bySemanticsLabel('Scan equipment'));
+    await tester.work();
+    await tester.shot('scan_no_server');
+  });
+}

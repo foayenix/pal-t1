@@ -48,13 +48,7 @@ class AboutStep extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final experience in Experience.values)
-            ChoiceRow(
-              title: experience.label,
-              detail: experience.detail,
-              selected: profile.experience == experience,
-              onTap: () => onEdit((p) => p.copyWith(experience: experience)),
-            ),
+          ExperienceChoice(profile: profile, onEdit: onEdit),
           const SectionTitle('Weights in', top: 18),
           Segmented(
             values: WeightUnit.values,
@@ -70,6 +64,30 @@ class AboutStep extends StatelessWidget {
             selected: profile.figure,
             onChanged: (figure) => onEdit((p) => p.copyWith(figure: figure)),
           ),
+        ],
+      );
+}
+
+class ExperienceChoice extends StatelessWidget {
+  const ExperienceChoice({
+    super.key,
+    required this.profile,
+    required this.onEdit,
+  });
+
+  final Profile profile;
+  final ProfileEdit onEdit;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          for (final experience in Experience.values)
+            ChoiceRow(
+              title: experience.label,
+              detail: experience.detail,
+              selected: profile.experience == experience,
+              onTap: () => onEdit((p) => p.copyWith(experience: experience)),
+            ),
         ],
       );
 }
@@ -437,8 +455,8 @@ class OrderRemark extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Remark(
         '${clashes.join(' ')} '
-        '${better == null ? 'That is one night of rest. It works when one of '
-            'the two days stays light, and PAL plans it that way.' : 'Muscles '
+        '${better == null ? 'That is one night of rest. It works because PAL '
+            'shares the sets of the week between the two days.' : 'Muscles '
             'do better with a day in between. This order gives them one: '
             '${better.map((i) => PlanDay.nameFor(week.groups[i])).join(', ')}.'}',
         caution: true,
@@ -506,27 +524,22 @@ class PreviewStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            BodyMap(
-              height: 150,
-              figure: profile.figure,
-              label: 'What this week trains',
-              levels: {
-                for (final entry in sets.entries)
-                  entry.key: (entry.value / low).clamp(0, 1).toDouble(),
-              },
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                '$compound of $all exercises are compound lifts, which train '
-                'several muscles at once. They come first in a workout, while '
-                'you are fresh.',
-                style: context.text.bodyMedium,
-              ),
-            ),
-          ],
+        WithPicture(
+          text: Text(
+            '$compound of $all exercises are compound lifts, which train '
+            'several muscles at once. They come first in a workout, while you '
+            'are fresh.',
+            style: context.text.bodyMedium,
+          ),
+          picture: BodyMap(
+            height: 150,
+            figure: profile.figure,
+            label: 'What this week trains',
+            levels: {
+              for (final entry in sets.entries)
+                entry.key: (entry.value / low).clamp(0, 1).toDouble(),
+            },
+          ),
         ),
         const SizedBox(height: 20),
         if (replaces)

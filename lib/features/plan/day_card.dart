@@ -35,13 +35,20 @@ class DayCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(
-                  weekdayName(day.weekday),
-                  style:
-                      context.text.labelMedium?.copyWith(color: c.accentText),
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        weekdayName(day.weekday),
+                        style: context.text.labelMedium
+                            ?.copyWith(color: c.accentText),
+                      ),
+                      if (tag != null) Tag(tag!),
+                    ],
+                  ),
                 ),
-                if (tag != null) ...[const SizedBox(width: 8), Tag(tag!)],
-                const Spacer(),
                 if (day.items.isNotEmpty)
                   Text('${dayMinutes(day, ref)} min',
                       style: context.text.bodySmall),

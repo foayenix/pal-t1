@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pal_app/models/profile.dart';
+
+import 'demo.dart';
+import 'fake_camera.dart';
+import 'shots.dart';
+
+void main() {
+  setUpAll(loadFonts);
+
+  inEveryLook('answers, plan and settings', (tester, look) async {
+    final services = await tester.openPal(() => demo(
+          now: now,
+          weeks: 12,
+          api: FakeApi(),
+          profile: look.person,
+        ));
+    Future<Profile> saved() async =>
+        (await tester.runAsync(services.settings.loadProfile))!;
+
+    await tester.tap(find.text('You'));
+    await tester.work();
+    await tester.shot('you');
+    await tester.go(find.text('Goal'));
+    await tester.shot('you_goal');
+    await tester.go(find.text('Get stronger'));
+    await tester.go(find.text('Save'));
+    await tester.shot('you_new_plan');
+    await tester.go(find.text('Show me'));
+    await tester.shot('you_preview');
+    await tester.go(find.text('Use this plan'));
+    expect((await saved()).goal, Goal.strength);
+    await tester.tap(find.text('You'));
+    await tester.work();
+    await tester.go(find.text('Smallest jumps in your gym'));
+    await tester.shot('you_jumps');
+    await tester.go(find.byTooltip('More, Barbell'));
+    expect((await saved()).steps.values, contains(4));
+    await tester.binding.handlePopRoute();
+    await tester.work();
+    await tester.reach(find.text('Photo reminder'));
+    await tester.shot('you_2');
+    await tester.reach(find.text('Licences'));
+    await tester.shot('you_3');
+    await tester.go(find.text('How PAL decides'));
+    await tester.shot('how');
+    await tester.scroll(900);
+    await tester.shot('how_2');
+    await tester.tap(find.byTooltip('Back').hitTestable());
+    await tester.work();
+    await tester.go(find.text('Privacy'));
+    await tester.shot('privacy');
+    await tester.go(find.text('Send equipment photos'));
+    await tester.shot('privacy_agree');
+    await tester.go(find.text('I agree'));
+    expect((await saved()).scanConsentAt, isNotNull);
+    await tester.go(find.text('Send equipment photos'));
+    expect((await saved()).scanConsentAt, isNull);
+  });
+
+  inEveryLook('delete everything', (tester, look) async {
+    final services = await tester.openPal(() => demo(
+        now: now, weeks: 3, photoMonths: 2, profile: look.person));
+    await tester.tap(find.text('You'));
+    await tester.work();
+    await tester.go(find.text('Delete everything'));
+    await tester.shot('delete');
+    await tester.tap(find.text('Delete everything').last);
+    await tester.waitFor(find.text('Point and Lift'));
+    await tester.shot('deleted');
+    expect(await tester.runAsync(services.plans.active), isNull);
+    expect(await tester.runAsync(services.progress.photos), isEmpty);
+    expect(await tester.runAsync(services.photos.files), isEmpty);
+  });
+}

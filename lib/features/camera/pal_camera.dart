@@ -281,10 +281,11 @@ class OnPhotoButton extends StatelessWidget {
         onPressed: onTap,
         icon: Icon(icon),
         style: IconButton.styleFrom(
-          backgroundColor: on ? Colors.white : Colors.black45,
+          // Grey, so it is visible on black next to the picture too.
+          backgroundColor: on ? Colors.white : const Color(0xB3303236),
           foregroundColor: on ? Colors.black : Colors.white,
           disabledForegroundColor: Colors.white38,
-          disabledBackgroundColor: Colors.black26,
+          disabledBackgroundColor: const Color(0x80303236),
           fixedSize: const Size.square(50),
         ),
       );

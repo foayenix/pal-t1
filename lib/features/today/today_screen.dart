@@ -93,50 +93,44 @@ class _Heading extends ConsumerWidget {
                     .weekday),
           };
     final minutes = (PlanBuilder.secondsFor(items, library) / 300).round() * 5;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                when,
-                style: context.text.titleSmall?.copyWith(
-                  color: running == null && next.inDays > 0
-                      ? context.pal.soft
-                      : context.pal.accentText,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Semantics(
-                header: true,
-                child: Text(
-                  running?.name ?? next.day.name,
-                  style: context.text.headlineLarge,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                running == null
-                    ? '${plural(items.length, 'exercise')}, about $minutes min'
-                    : '${plural(running.setsDone, 'set')} done',
-                style: context.text.bodySmall,
-              ),
-            ],
+    return WithPicture(
+      text: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            when,
+            style: context.text.titleSmall?.copyWith(
+              color: running == null && next.inDays > 0
+                  ? context.pal.soft
+                  : context.pal.accentText,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        BodyMap(
-          height: 128,
-          figure: figure,
-          label: 'Trains ${muscleText(sets.keys.where((m) => sets[m]! >= 2))}',
-          levels: {
-            for (final entry in sets.entries)
-              entry.key: entry.value >= 3 ? 1 : (entry.value >= 1.5 ? .4 : 0),
-          },
-        ),
-      ],
+          const SizedBox(height: 4),
+          Semantics(
+            header: true,
+            child: Text(
+              running?.name ?? next.day.name,
+              style: context.text.headlineLarge,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            running == null
+                ? '${plural(items.length, 'exercise')}, about $minutes min'
+                : '${plural(running.setsDone, 'set')} done',
+            style: context.text.bodySmall,
+          ),
+        ],
+      ),
+      picture: BodyMap(
+        height: 128,
+        figure: figure,
+        label: 'Trains ${muscleText(sets.keys.where((m) => sets[m]! >= 2))}',
+        levels: {
+          for (final entry in sets.entries)
+            entry.key: entry.value >= 3 ? 1 : (entry.value >= 1.5 ? .4 : 0),
+        },
+      ),
     );
   }
 }

@@ -78,40 +78,35 @@ class _LastWeek extends ConsumerWidget {
     final (low, _) = weeklyRange(profile.experience);
     final count = recent.fold(0, (sum, workout) => sum + workout.setsDone);
     return Panel(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Last 7 days', style: context.text.titleMedium),
-                const SizedBox(height: 6),
-                Text(
-                  recent.isEmpty
-                      ? 'No workouts'
-                      : '${plural(recent.length, 'workout')}\n'
-                          '${plural(count, 'set')}',
-                  style: context.text.headlineSmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'The fuller the colour, the closer a muscle is to $low sets.',
-                  style: context.text.bodySmall,
-                ),
-              ],
+      child: WithPicture(
+        text: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Last 7 days', style: context.text.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              recent.isEmpty
+                  ? 'No workouts'
+                  : '${plural(recent.length, 'workout')}\n'
+                      '${plural(count, 'set')}',
+              style: context.text.headlineSmall,
             ),
-          ),
-          const SizedBox(width: 14),
-          BodyMap(
-            height: 150,
-            figure: profile.figure,
-            label: 'What you trained in the last 7 days',
-            levels: {
-              for (final entry in sets.entries)
-                entry.key: (entry.value / low).clamp(0, 1).toDouble(),
-            },
-          ),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              'The fuller the colour, the closer a muscle is to $low sets.',
+              style: context.text.bodySmall,
+            ),
+          ],
+        ),
+        picture: BodyMap(
+          height: 150,
+          figure: profile.figure,
+          label: 'What you trained in the last 7 days',
+          levels: {
+            for (final entry in sets.entries)
+              entry.key: (entry.value / low).clamp(0, 1).toDouble(),
+          },
+        ),
       ),
     );
   }

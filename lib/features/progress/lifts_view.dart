@@ -127,7 +127,7 @@ class _LiftRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (lift.values.length > 1)
+            if (lift.values.length > 1 && !largeText(context))
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: CustomPaint(
@@ -135,8 +135,8 @@ class _LiftRow extends StatelessWidget {
                   painter: _Spark(lift.values, context.pal.accent),
                 ),
               ),
-            SizedBox(
-              width: 66,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 66),
               child: Text(
                 change != null
                     ? (change.abs() < .02 ? 'same' : changeText(change))

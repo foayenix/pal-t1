@@ -87,12 +87,12 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
         ? _pose!
         : poses.where((pose) => _seenFrom[pose]!.contains(group)).firstOrNull ??
             poses.firstOrNull;
-    final dates = _Dates(
-      from: from.date,
-      to: to.date,
+    final dates = PhotoDates(
+      before: from.date,
+      after: to.date,
       today: today,
-      onFrom: () => _choose(days, before: to, after: null),
-      onTo: () => _choose(days, before: null, after: from),
+      onBefore: () => _choose(days, before: to, after: null),
+      onAfter: () => _choose(days, before: null, after: from),
     );
     if (shown == null) {
       return Scaffold(
@@ -136,39 +136,37 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
         body: SafeArea(
           top: false,
           child: group != null
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: pagePadding),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      dates,
-                      if (poses.length > 1) choosePose,
-                      const SizedBox(height: 10),
-                      Expanded(child: Center(child: photos)),
-                      _Question(
-                        group: group,
-                        number: _question + 1,
-                        of: groups.length,
-                        answer: _changes[group],
-                        onAnswer: (change) {
-                          tapFeedback();
-                          _changes[group] = change;
-                          _goTo(_question + 1);
-                        },
-                      ),
-                      if (_question == 0 &&
-                          ref.read(servicesProvider).api.available)
-                        _looking
-                            ? const _Looking()
-                            : TextButton.icon(
-                                onPressed: look,
-                                icon: const Icon(Icons.auto_awesome_outlined),
-                                label: const Text('Let AI fill this in first'),
-                              )
-                      else
-                        const SizedBox(height: 16),
-                    ],
-                  ),
+              ? _AskedPage(
+                  top: [
+                    dates,
+                    if (poses.length > 1) choosePose,
+                    const SizedBox(height: 10),
+                  ],
+                  photos: photos,
+                  bottom: [
+                    _Question(
+                      group: group,
+                      number: _question + 1,
+                      of: groups.length,
+                      answer: _changes[group],
+                      onAnswer: (change) {
+                        tapFeedback();
+                        _changes[group] = change;
+                        _goTo(_question + 1);
+                      },
+                    ),
+                    if (_question == 0 &&
+                        ref.read(servicesProvider).api.available)
+                      _looking
+                          ? const _Looking()
+                          : TextButton.icon(
+                              onPressed: look,
+                              icon: const Icon(Icons.auto_awesome_outlined),
+                              label: const Text('Let AI fill this in first'),
+                            )
+                    else
+                      const SizedBox(height: 16),
+                  ],
                 )
               : Column(
                   children: [
@@ -279,9 +277,9 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     int gap,
     List<MuscleGroup> groups,
   ) async {
-    if (!await askPhotoConsent(context, ref, PhotoUse.progress) || !mounted) {
-      return;
-    }
+    final agreed = await askPhotoConsent(context, ref, PhotoUse.progress,
+        agreeLabel: 'Agree and compare');
+    if (!agreed || !mounted) return;
     final services = ref.read(servicesProvider);
     setState(() {
       _looking = true;
@@ -439,50 +437,40 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   }
 }
 
-/// The two days, each a button to choose another.
-class _Dates extends StatelessWidget {
-  const _Dates({
-    required this.from,
-    required this.to,
-    required this.today,
-    required this.onFrom,
-    required this.onTo,
+/// The photos take the room that the question leaves. With very large text
+/// that is too little, so then the page scrolls.
+class _AskedPage extends StatelessWidget {
+  const _AskedPage({
+    required this.top,
+    required this.photos,
+    required this.bottom,
   });
 
-  final DateTime from;
-  final DateTime to;
-  final DateTime today;
-  final VoidCallback onFrom;
-  final VoidCallback onTo;
+  final List<Widget> top;
+  final Widget photos;
+  final List<Widget> bottom;
 
   @override
-  Widget build(BuildContext context) {
-    Widget button(DateTime date, VoidCallback onTap) => Semantics(
-          hint: 'Choose another date',
-          child: TextButton.icon(
-            onPressed: onTap,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-            ),
-            iconAlignment: IconAlignment.end,
-            icon: Icon(Icons.expand_more, size: 20, color: context.pal.soft),
-            label: Text(shortDate(date, now: today)),
+  Widget build(BuildContext context) => largeText(context)
+      ? ListView(
+          padding: const EdgeInsets.symmetric(horizontal: pagePadding),
+          children: [
+            ...top,
+            SizedBox(height: 300, child: Center(child: photos)),
+            ...bottom,
+          ],
+        )
+      : Padding(
+          padding: const EdgeInsets.symmetric(horizontal: pagePadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...top,
+              Expanded(child: Center(child: photos)),
+              ...bottom,
+            ],
           ),
         );
-    return Row(
-      children: [
-        button(from, onFrom),
-        Expanded(
-          child: Text(
-            span(daysBetween(from, to)),
-            textAlign: TextAlign.center,
-            style: context.text.bodySmall,
-          ),
-        ),
-        button(to, onTo),
-      ],
-    );
-  }
 }
 
 /// Asks about one area, with the photos still in view.
@@ -503,7 +491,6 @@ class _Question extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.pal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -525,33 +512,42 @@ class _Question extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, change) in Change.values.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: Semantics(
-                    selected: change == answer,
-                    child: ElevatedButton(
-                      onPressed: () => onAnswer(change),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 64),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
-                        backgroundColor: change == answer ? c.ink : null,
-                        foregroundColor: change == answer ? c.background : null,
-                      ),
-                      child: Text(change.label, textAlign: TextAlign.center),
-                    ),
-                  ),
-                ),
+        if (largeText(context))
+          for (final change in Change.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _button(context, change),
+            )
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, change) in Change.values.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _button(context, change)),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
       ],
+    );
+  }
+
+  Widget _button(BuildContext context, Change change) {
+    final c = context.pal;
+    return Semantics(
+      selected: change == answer,
+      child: ElevatedButton(
+        onPressed: () => onAnswer(change),
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(0, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          backgroundColor: change == answer ? c.ink : null,
+          foregroundColor: change == answer ? c.background : null,
+        ),
+        child: Text(change.label),
+      ),
     );
   }
 }
@@ -560,8 +556,8 @@ class _Looking extends StatelessWidget {
   const _Looking();
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 48,
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -570,7 +566,12 @@ class _Looking extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 3),
             ),
             const SizedBox(width: 12),
-            Text('Looking at your photos', style: context.text.labelLarge),
+            Flexible(
+              child: Text(
+                'Looking at your photos',
+                style: context.text.labelLarge,
+              ),
+            ),
           ],
         ),
       );

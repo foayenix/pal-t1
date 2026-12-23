@@ -188,6 +188,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               use: PhotoUse.equipment,
               onAgree: () {},
               onRefuse: () => setState(() => _byHand = true),
+              agreeLabel: 'Agree and scan',
               refuseLabel: 'Choose from a list instead',
             ),
           ],
@@ -507,20 +508,25 @@ class _Answer extends ConsumerWidget {
         style: context.text.bodySmall,
       ),
     );
-    List<Widget> message(String title, String text, {VoidCallback? retry}) => [
+    final list = ('Choose from the list', onChoose);
+    final again = ('Take another photo', onAgain);
+    final retry = ('Try again', onRetry);
+    List<Widget> message(
+      String title,
+      String text,
+      (String, VoidCallback) first, [
+      (String, VoidCallback)? second,
+    ]) =>
+        [
           Text(title, style: context.text.headlineSmall),
           const SizedBox(height: 6),
           Text(text, style: context.text.bodyMedium),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: retry ?? onAgain,
-            child: Text(retry == null ? 'Take another photo' : 'Try again'),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: onChoose,
-            child: const Text('Choose from the list'),
-          ),
+          FilledButton(onPressed: first.$2, child: Text(first.$1)),
+          if (second != null) ...[
+            const SizedBox(height: 10),
+            ElevatedButton(onPressed: second.$2, child: Text(second.$1)),
+          ],
         ];
 
     final problem = this.problem;
@@ -529,17 +535,20 @@ class _Answer extends ConsumerWidget {
         RecognitionProblem.limit => message(
             'That is it for today',
             'You reached today\'s limit for scans. The list still works.',
+            list,
           ),
         RecognitionProblem.offline => message(
             'No connection',
             'Check your internet and try again, or choose it from the list. '
                 'The list works without a connection.',
-            retry: onRetry,
+            retry,
+            list,
           ),
         RecognitionProblem.failed => message(
             'That did not work',
             'Try again, or choose it from the list.',
-            retry: onRetry,
+            retry,
+            list,
           ),
       };
     }
@@ -593,12 +602,16 @@ class _Answer extends ConsumerWidget {
           'Probably: ${result!.otherName}',
           'PAL has no instructions for this one yet. If something in the list '
               'works the same way, use that.',
+          list,
+          again,
         );
       case ScanMatch.none:
         return message(
           'No gym equipment found',
           'Step back until the whole machine is in the frame, and turn on the '
               'light when it is dark.',
+          again,
+          list,
         );
     }
   }
