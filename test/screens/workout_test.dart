@@ -48,9 +48,9 @@ void main() {
     expect(await tester.runAsync(services.workouts.active), isNull);
   });
 
-  // It does so for one frame when it closes at a busy moment:
-  // https://github.com/flutter/flutter/issues/193343
-  inEveryLook('an iPhone keyboard of minus a billion', (tester, look) async {
+  // It reports such heights for one frame when it closes or opens at a busy
+  // moment: https://github.com/flutter/flutter/issues/193343
+  inEveryLook('an iPhone keyboard a billion high', (tester, look) async {
     await tester.openPal(() => demo(now: now, weeks: 4, profile: look.person));
     await tester.go(find.text('Start workout'));
     await tester.go(find.byIcon(Icons.edit_outlined));
@@ -59,10 +59,12 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 450);
     await tester.pump();
     expect(tester.getCenter(save).dy, lessThan(low));
-    tester.view
-      ..viewInsets = const FakeViewPadding(bottom: -1e9)
-      ..padding = const FakeViewPadding(bottom: 1e9);
-    await tester.pump();
-    expect(tester.getCenter(save).dy, low);
+    for (final (inset, padding) in [(-1e9, 1e9), (1e9, 0.0)]) {
+      tester.view
+        ..viewInsets = FakeViewPadding(bottom: inset)
+        ..padding = FakeViewPadding(bottom: padding);
+      await tester.pump();
+      expect(tester.getCenter(save).dy, low);
+    }
   });
 }

@@ -60,7 +60,7 @@ class _PalAppState extends ConsumerState<PalApp> {
 
 /// Keeps lines short enough to read on a tablet or an unfolded phone, stops
 /// very large text before it pushes the buttons off the screen, and does not
-/// believe in keyboards of less than nothing.
+/// believe in impossible keyboards.
 class _Fit extends StatelessWidget {
   const _Fit({required this.child});
 
@@ -71,9 +71,10 @@ class _Fit extends StatelessWidget {
     final media = MediaQuery.of(context);
     final width = min(media.size.width, 640.0);
     final scaler = media.textScaler.clamp(maxScaleFactor: 2);
-    // An iPhone can report one for a moment, when its keyboard closes:
+    // An iPhone can report one for a moment, a billion pixels high or low:
     // https://github.com/flutter/flutter/issues/193343
-    final wrong = media.viewInsets.bottom < 0;
+    final keyboard = media.viewInsets.bottom;
+    final wrong = keyboard < 0 || keyboard > media.size.height;
     return ColoredBox(
       color: context.pal.background,
       child: Center(
