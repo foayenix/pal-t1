@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -67,33 +68,43 @@ class PalServices {
 
   static Future<PalServices> open() async {
     final support = await getApplicationSupportDirectory();
-    final db = await openAppDatabase(p.join(support.path, 'pal.db'));
+    // All at once: this is what the person waits for on every start.
+    final (db, library, drawings, privacy, cache) = await (
+      openAppDatabase(p.join(support.path, 'pal.db')),
+      _library(),
+      _text('assets/data/body_map.json').then(BodyDrawings.parse),
+      _text('assets/data/privacy.json').then(
+        (json) =>
+            PrivacyText.parse(json, publisher: palPublisher, email: palContact),
+      ),
+      getTemporaryDirectory(),
+    ).wait;
     final services = PalServices(
       db: db,
-      library: Library.parse(
-        exercisesJson: await rootBundle.loadString(
-          'assets/data/exercises.json',
-        ),
-        equipmentJson: await rootBundle.loadString(
-          'assets/data/equipment.json',
-        ),
-      ),
-      drawings: BodyDrawings.parse(
-        await rootBundle.loadString('assets/data/body_map.json'),
-      ),
-      privacy: PrivacyText.parse(
-        await rootBundle.loadString('assets/data/privacy.json'),
-        publisher: palPublisher,
-        email: palContact,
-      ),
+      library: library,
+      drawings: drawings,
+      privacy: privacy,
       photos: PhotoStore(Directory(p.join(support.path, 'photos'))),
-      cache: await getTemporaryDirectory(),
+      cache: cache,
       profile: await SettingsRepository(db).loadProfile(),
       apiUrl: palApiUrl,
     );
     unawaited(services.clearCopies());
     return services;
   }
+
+  static Future<Library> _library() async {
+    final (exercises, equipment) = await (
+      _text('assets/data/exercises.json'),
+      _text('assets/data/equipment.json'),
+    ).wait;
+    return Library.parse(exercisesJson: exercises, equipmentJson: equipment);
+  }
+
+  /// Unlike `loadString`, this does not start another thread for a file over
+  /// 50 kB, which takes longer than reading it.
+  static Future<String> _text(String asset) async =>
+      utf8.decode(Uint8List.sublistView(await rootBundle.load(asset)));
 
   /// Deletes the copies of photos and backups that other parts of the phone
   /// left behind. See [PhotoStore.deleteCopies].

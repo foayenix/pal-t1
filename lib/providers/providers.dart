@@ -195,10 +195,10 @@ final dayTargetsProvider = FutureProvider.family<List<Target>, String>((
 ) async {
   final plan = await ref.watch(planProvider.future);
   final items = plan?.dayById(dayId)?.items ?? const <PlanItem>[];
-  return [
+  return Future.wait([
     for (final item in items)
-      await ref.watch(targetProvider(PlanItemKey(item)).future),
-  ];
+      ref.watch(targetProvider(PlanItemKey(item)).future),
+  ]);
 });
 
 /// The workout to do next, or null without a plan.

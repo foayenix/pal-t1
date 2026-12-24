@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,11 +29,28 @@ class PalRoot extends StatefulWidget {
 class _PalRootState extends State<PalRoot> {
   PalServices? _services;
   bool _failed = false;
+  bool _shown = false;
 
   @override
   void initState() {
     super.initState();
+    // Keeps the launch screen up until there is something to show, instead of
+    // an empty page in between.
+    RendererBinding.instance.deferFirstFrame();
     unawaited(_open());
+  }
+
+  @override
+  void dispose() {
+    _show();
+    super.dispose();
+  }
+
+  /// Takes the launch screen away, once.
+  void _show() {
+    if (_shown) return;
+    _shown = true;
+    RendererBinding.instance.allowFirstFrame();
   }
 
   Future<void> _open() async {
@@ -49,6 +67,7 @@ class _PalRootState extends State<PalRoot> {
         ),
       );
       if (mounted) setState(() => _failed = true);
+      _show();
     }
   }
 
@@ -68,7 +87,7 @@ class _PalRootState extends State<PalRoot> {
         retry: (_, _) => null,
         child: BodyDrawingsScope(
           drawings: services.drawings,
-          child: const PalApp(),
+          child: PalApp(onReady: _show),
         ),
       );
     }

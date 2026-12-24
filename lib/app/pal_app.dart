@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -11,7 +12,10 @@ import 'problems.dart';
 import 'router.dart';
 
 class PalApp extends ConsumerStatefulWidget {
-  const PalApp({super.key});
+  const PalApp({super.key, required this.onReady});
+
+  /// Called when the first screen has everything it shows.
+  final VoidCallback onReady;
 
   @override
   ConsumerState<PalApp> createState() => _PalAppState();
@@ -21,6 +25,30 @@ class _PalAppState extends ConsumerState<PalApp> {
   late final _router = buildRouter(ref);
   late final _light = palTheme(Brightness.light);
   late final _dark = palTheme(Brightness.dark);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      if (ref.read(profileProvider).onboarded) {
+        final (next, _) = await (
+          ref.read(nextUpProvider.future),
+          ref.read(activeWorkoutProvider.future),
+        ).wait;
+        if (next != null && mounted) {
+          await ref.read(dayTargetsProvider(next.day.id).future);
+        }
+      }
+    } catch (_) {
+      // The screen that needs the data reports it.
+    } finally {
+      widget.onReady();
+    }
+  }
 
   @override
   void dispose() {
