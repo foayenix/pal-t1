@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,32 @@ Uint8List _picture({
   img.fill(image, color: img.ColorRgb8(200, 90, 40));
   edit?.call(image);
   return img.encodeJpg(image);
+}
+
+/// The colours of a photo taken with a newer phone (Display P3).
+final _wideColours = base64Decode(
+  'AAABpAAAAAAEAAAAbW50clJHQiBYWVogB+oAAQABAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAA'
+  'AAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+  'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJZGVzYwAAAPAAAAAgY3BydAAAARAAAAAkd3RwdAAA'
+  'ATQAAAAUclhZWgAAAUgAAAAUZ1hZWgAAAVwAAAAUYlhZWgAAAXAAAAAUclRSQwAAAYQAAAAg'
+  'Z1RSQwAAAYQAAAAgYlRSQwAAAYQAAAAgbWx1YwAAAAAAAAABAAAADGVuVVMAAAAEAAAAHABQ'
+  'ADNtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAE4AbwBuAGVYWVogAAAAAAAA9tYAAQAA'
+  'AADTLVhZWiAAAAAAAACD3wAAPb////+7WFlaIAAAAAAAAEq/AACxNwAACrlYWVogAAAAAAAA'
+  'KDgAABELAADIuXBhcmEAAAAAAAMAAAACZmYAAPKnAAANWQAAE9AAAApb',
+);
+
+/// The colour that a screen shows for the middle of a picture.
+Future<List<int>> _shown(Uint8List bytes) async {
+  final codec = await ui.instantiateImageCodec(bytes);
+  final image = (await codec.getNextFrame()).image;
+  final drawing = ui.PictureRecorder();
+  ui.Canvas(drawing).drawImage(
+    image,
+    ui.Offset(-image.width / 2, -image.height / 2),
+    ui.Paint(),
+  );
+  final screen = await drawing.endRecording().toImage(1, 1);
+  return (await screen.toByteData())!.buffer.asUint8List(0, 3);
 }
 
 void main() {
@@ -75,6 +102,34 @@ void main() {
       final upright = img.decodeJpg(shrinkPhoto(bytes, longest: 1024))!;
       expect(upright.width, 300);
       expect(upright.height, 400);
+    });
+
+    test('keep their colours', () async {
+      Uint8List photo(Uint8List profile) => _picture(
+        edit: (image) => image
+          ..exif.imageIfd.orientation = 6
+          ..iccProfile = img.IccProfile(
+            'colours',
+            img.IccProfileCompression.none,
+            profile,
+          ),
+      );
+      final wide = photo(_wideColours);
+      final before = await _shown(wide);
+      final after = await _shown(shrinkPhoto(wide, longest: 200));
+      for (var i = 0; i < 3; i++) {
+        expect(after[i], closeTo(before[i], 4));
+      }
+      // Without the profile, the same photo looks pale.
+      expect((await _shown(_picture())).first, lessThan(before.first - 10));
+
+      // Colours for print do not fit the copy, which is for a screen.
+      final forPrint = Uint8List.fromList(_wideColours)
+        ..setAll(16, ascii.encode('CMYK'));
+      for (final useless in [forPrint, Uint8List(3)]) {
+        final copy = shrinkPhoto(photo(useless), longest: 200);
+        expect(img.decodeJpg(copy)!.iccProfile, isNull);
+      }
     });
 
     test('a file that is not a picture is refused', () {

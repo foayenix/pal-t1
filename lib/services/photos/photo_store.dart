@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -13,7 +14,7 @@ class UnreadablePhoto implements Exception {
 }
 
 /// Turns a picture upright, makes it smaller and drops everything else in the
-/// file, such as the place it was taken.
+/// file but its colours, such as the place it was taken.
 Uint8List shrinkPhoto(
   Uint8List bytes, {
   required int longest,
@@ -39,9 +40,23 @@ Uint8List shrinkPhoto(
         );
   sized
     ..exif.clear()
-    ..iccProfile = null
+    ..iccProfile = _screenColours(decoded.iccProfile)
     ..textData = null;
   return img.encodeJpg(sized, quality: quality);
+}
+
+/// Newer phones take photos in more colours than older screens show, and note
+/// that in a profile. Without it, those photos look pale. Profiles for print
+/// or for grey pictures do not fit the copy.
+img.IccProfile? _screenColours(img.IccProfile? profile) {
+  if (profile == null) return null;
+  try {
+    final kind = latin1.decode(profile.decompressed().sublist(16, 20));
+    return kind == 'RGB ' ? profile : null;
+  } on Object {
+    // A damaged profile is no reason to refuse the photo.
+    return null;
+  }
 }
 
 /// A copy small enough to send for recognition, made off the main thread.
