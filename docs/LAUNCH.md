@@ -146,6 +146,7 @@ The app targets Android 16 (API level 36), which [Google requires since 31 Augus
 - [ ] **App privacy.** Photos or Videos, and Device ID. Purpose: App Functionality. Not linked to the person, not used for tracking. The file `ios/Runner/PrivacyInfo.xcprivacy` says the same. Photos count as collected because Anthropic can keep them for up to 30 days.
 - [ ] **AI consent.** Guideline 5.1.2(i): "You must clearly disclose where personal data will be shared with third parties, including with third-party AI, and obtain explicit permission before doing so." The app asks before the first photo and names Anthropic. Keep it that way when you change texts.
 - [ ] **Server on.** Reviewers test the scanner. It has to work during the review, so check the spend limit first.
+- [ ] **Folding iPhone.** On an iPhone Duo, apps made with Flutter can [start blank while it is unfolded](https://github.com/flutter/flutter/issues/195401) and [freeze in the lower half of a split screen](https://github.com/flutter/flutter/issues/195954). The version PAL uses has both problems. Look whether a newer one fixes them.
 - [ ] Listing and notes for the reviewer: [store/LISTING.md](../store/LISTING.md). App Store Connect shows which picture sizes it wants now.
 - [ ] Age rating questions, the privacy policy at `https://your-domain/privacy` and the support address `https://your-domain/support`.
 
