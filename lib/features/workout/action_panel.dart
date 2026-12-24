@@ -293,33 +293,44 @@ class _HoldTimerState extends ConsumerState<HoldTimer> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
-              Text(
-                ready ? 'Get into position' : 'Hold',
-                textAlign: TextAlign.center,
-                style: context.text.titleLarge,
-              ),
-              FittedBox(
-                child: Text(
-                  '$left',
-                  style: context.text.displayLarge?.copyWith(
-                    fontSize: 200,
-                    color: ready ? context.pal.soft : context.pal.ink,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      ready ? 'Get into position' : 'Hold',
+                      textAlign: TextAlign.center,
+                      style: context.text.titleLarge,
+                    ),
+                    // Big enough to read from the floor.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$left',
+                          textScaler: TextScaler.noScaling,
+                          style: context.text.displayLarge?.copyWith(
+                            fontSize: 260,
+                            color: ready ? context.pal.soft : context.pal.ink,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        minHeight: 8,
+                        value: ready
+                            ? 0
+                            : (elapsed / widget.seconds).clamp(0, 1).toDouble(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  minHeight: 8,
-                  value: ready
-                      ? 0
-                      : (elapsed / widget.seconds).clamp(0, 1).toDouble(),
-                ),
-              ),
-              const Spacer(),
               FilledButton(
                 onPressed: ready
                     ? null

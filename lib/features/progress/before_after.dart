@@ -26,6 +26,14 @@ class _BeforeAfterState extends ConsumerState<BeforeAfter> {
   void _moveTo(double part) =>
       setState(() => _line = part.clamp(0, 1).toDouble());
 
+  Widget _date(String text, Alignment corner) => Expanded(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: corner,
+      child: PhotoLabel(text),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
@@ -80,8 +88,18 @@ class _BeforeAfterState extends ConsumerState<BeforeAfter> {
                         child: const Icon(Icons.code, color: Color(0xFF121417)),
                       ),
                     ),
-                    Positioned(left: 12, bottom: 12, child: PhotoLabel(before)),
-                    Positioned(right: 12, bottom: 12, child: PhotoLabel(after)),
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          _date(before, Alignment.bottomLeft),
+                          _date(after, Alignment.bottomRight),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               );

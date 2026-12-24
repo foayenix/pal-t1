@@ -39,6 +39,11 @@ void main() {
     await seconds(6);
     await tester.waitFor(find.text('Save 3 photos'));
     await tester.shot('camera_review');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.work();
+    await tester.shot('camera_leave');
+    await tester.tap(find.text('Cancel'));
+    await tester.work();
     await tester.go(find.text('Save 3 photos'));
     await tester.waitFor(find.text('Lifts'));
     await tester.work(12);

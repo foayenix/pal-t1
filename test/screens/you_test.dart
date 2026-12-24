@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -72,7 +73,7 @@ void main() {
     expect(browser.opened, ['https://repdb.co']);
   });
 
-  inEveryLook('save a backup to a folder', (tester, look) async {
+  inEveryLook('save a backup and get it back', (tester, look) async {
     final picker = _FakePicker();
     FilePickerPlatform.instance = picker;
     final services = await tester.openPal(
@@ -85,13 +86,26 @@ void main() {
     await tester.shot('backup_saved');
 
     expect(picker.name, 'pal-backup-2027-03-09.zip');
-    final files = ZipDecoder()
-        .decodeBytes(picker.saved.takeBytes())
-        .files
-        .map((file) => file.name);
+    final backup = picker.saved.takeBytes();
+    final files = ZipDecoder().decodeBytes(backup).files.map((f) => f.name);
     expect(files, contains('pal.json'));
     // Two months, front and back, each with a small version.
     expect(files.where((name) => name.startsWith('photos/')), hasLength(8));
+    expect(services.cache.listSync(), isEmpty);
+
+    await tester.go(find.text('Restore a backup'));
+    await tester.shot('restore');
+    await tester.tap(find.text('Cancel'));
+    await tester.work();
+    await tester.go(find.text('Delete everything'));
+    await tester.tap(find.text('Delete everything').last);
+    await tester.waitFor(find.text('Point and Lift'));
+    // On a new phone.
+    picker.picked = File('${services.cache.path}/copy.zip')
+      ..writeAsBytesSync(backup);
+    await tester.go(find.text('Restore a backup'));
+    await tester.waitFor(find.text('Start workout'));
+    expect(await tester.runAsync(services.progress.photos), hasLength(4));
     expect(services.cache.listSync(), isEmpty);
   });
 
@@ -126,10 +140,26 @@ class _FakeBrowser extends UrlLauncherPlatform {
   }
 }
 
-/// Acts like Android's window for saving a file.
+/// Acts like Android's windows for saving and opening a file.
 class _FakePicker extends FilePickerPlatform {
   final saved = BytesBuilder();
   String? name;
+  File? picked;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => _PickedFile(picked!.uri);
 
   @override
   bool get supportsSaveFileFromStream => true;
@@ -151,4 +181,14 @@ class _FakePicker extends FilePickerPlatform {
     await data.forEach(saved.add);
     return Uri.parse('content://downloads/$fileName');
   }
+}
+
+final class _PickedFile extends PlatformFile {
+  _PickedFile(this.uri);
+
+  @override
+  final Uri uri;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

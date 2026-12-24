@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pal_app/services/vision/recognition_api.dart';
 
 import 'demo.dart';
@@ -110,5 +111,37 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Scan equipment'));
     await tester.work();
     await tester.shot('scan_no_server');
+  });
+
+  inEveryLook('a machine from the list, for the workout', (tester, look) async {
+    final services = await tester.openPal(
+      () => demo(now: now, weeks: 4, profile: look.person),
+    );
+    Future<List<String>> exercises() async => [
+      for (final logged in (await tester.runAsync(
+        services.workouts.active,
+      ))!.exercises)
+        logged.exerciseId,
+    ];
+    Future<void> choose(String name) async {
+      await tester.enterText(find.byType(TextField), name);
+      await tester.work();
+      await tester.go(find.text(name).last);
+    }
+
+    await tester.tap(find.bySemanticsLabel('Scan equipment'));
+    await tester.work();
+    await choose('Lat pulldown');
+    await tester.go(find.text('Start this workout'));
+    expect(find.text('Lat Pulldown'), findsOne);
+    final planned = await exercises();
+
+    await tester.go(find.text('Scan'));
+    await choose('Leg press');
+    await tester.shot('equipment_other_day');
+    await tester.go(find.text('Add it to this workout'));
+    expect(find.text('Leg Press'), findsOne);
+    expect(await exercises(), hasLength(planned.length + 1));
+    await tester.shot('equipment_added');
   });
 }

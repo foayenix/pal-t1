@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +88,23 @@ class _NumberFormState extends State<_NumberForm> {
     if (value != null) Navigator.pop(context, value);
   }
 
+  /// As large as the number still fits between the buttons.
+  TextStyle _digits(BuildContext context, double width) {
+    final style = context.text.displayLarge!;
+    final size = MediaQuery.textScalerOf(context).scale(style.fontSize!);
+    final line = TextPainter(
+      text: TextSpan(
+        text: _text.text,
+        style: style.copyWith(fontSize: size),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    // The cursor stands behind the last digit.
+    final fits = (width - 6) / max(line.width, 1);
+    line.dispose();
+    return style.copyWith(fontSize: size * min(fits, 1));
+  }
+
   @override
   void dispose() {
     _text.dispose();
@@ -105,30 +123,34 @@ class _NumberFormState extends State<_NumberForm> {
             onStep: () => _add(-1),
           ),
           Expanded(
-            child: TextField(
-              controller: _text,
-              textAlign: TextAlign.center,
-              style: context.text.displayLarge,
-              keyboardType: TextInputType.numberWithOptions(
-                decimal: widget.decimals,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(
-                  RegExp(widget.decimals ? '[0-9.,]' : '[0-9]'),
+            child: LayoutBuilder(
+              builder: (context, box) => MediaQuery.withNoTextScaling(
+                child: TextField(
+                  controller: _text,
+                  textAlign: TextAlign.center,
+                  style: _digits(context, box.maxWidth),
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: widget.decimals,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(widget.decimals ? '[0-9.,]' : '[0-9]'),
+                    ),
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  onTap: () => _text.selection = TextSelection(
+                    baseOffset: 0,
+                    extentOffset: _text.text.length,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) => _save(),
+                  decoration: const InputDecoration(
+                    filled: false,
+                    border: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ),
-                LengthLimitingTextInputFormatter(6),
-              ],
-              onTap: () => _text.selection = TextSelection(
-                baseOffset: 0,
-                extentOffset: _text.text.length,
-              ),
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _save(),
-              decoration: const InputDecoration(
-                filled: false,
-                border: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
               ),
             ),
           ),

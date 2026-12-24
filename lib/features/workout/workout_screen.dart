@@ -162,6 +162,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 style: context.text.titleMedium,
               ),
             ),
+            const SizedBox(width: 10),
             // Not part of the title for a screen reader.
             Semantics(
               container: true,

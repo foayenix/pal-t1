@@ -206,7 +206,16 @@ class _Thumbnail extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           StoredPhoto(photo, small: true),
-          Positioned(left: 6, bottom: 6, child: PhotoLabel(label)),
+          Positioned(
+            left: 6,
+            right: 6,
+            bottom: 6,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomLeft,
+              child: PhotoLabel(label),
+            ),
+          ),
           Material(
             type: MaterialType.transparency,
             child: InkWell(onTap: onTap),
