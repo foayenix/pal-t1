@@ -191,6 +191,10 @@ class _DetailsFormState extends State<_DetailsForm> {
       firstDate: DateTime(1990),
       lastDate: widget.now,
       helpText: 'When was it taken?',
+      // Larger days lose their second digit on a small phone:
+      // https://github.com/flutter/flutter/issues/194657
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!),
     );
     if (day == null) return;
     setState(

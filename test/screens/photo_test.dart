@@ -46,6 +46,13 @@ void main() {
     download.complete();
 
     await tester.waitFor(find.text('Photo 1 of 3'));
+    await tester.go(find.text('1 Mar 2026'));
+    await tester.shot('import_date');
+    final day = tester.renderObject<RenderBox>(find.text('22'));
+    expect(day.getMaxIntrinsicWidth(100), lessThanOrEqualTo(day.size.width));
+    await tester.go(find.text('22'));
+    await tester.go(find.text('OK'));
+    expect(find.text('22 Mar 2026'), findsOne);
     await tester.go(find.text('Add photo'));
     // The first photo has replaced the page the import started from.
     await tester.waitFor(find.text('Photo 2 of 3'));
@@ -55,7 +62,7 @@ void main() {
     await tester.go(find.text('Add photo'));
     await tester.waitFor(find.textContaining('2 of 3 photos added.'));
     await tester.shot('imported');
-    final both = [DateTime(2027, 1, 1, 8), DateTime(2026, 3, 1, 8)];
+    final both = [DateTime(2027, 1, 1, 8), DateTime(2026, 3, 22, 8)];
     expect(await dates(), both);
     await tester.pump(const Duration(seconds: 5));
 
