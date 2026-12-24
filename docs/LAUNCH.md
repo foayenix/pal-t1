@@ -90,7 +90,7 @@ sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer && sudo xc
 flutter pub get && open ios/Runner.xcworkspace
 ```
 
-4. Click Runner at the top of the list on the left, then Signing & Capabilities, and choose your team. If Xcode says that `com.pointandlift.app` is not available, type an id of your own.
+4. Click Runner at the top of the list on the left, then Signing & Capabilities, and choose your team. It may be behind a button called Set Up Signing. If Xcode says that `com.pointandlift.app` is not available, type an id of your own.
 5. Connect the phone, unlock it, tap Trust and choose it at the top of the Xcode window. Now the phone has a new switch: Settings > Privacy & Security > Developer Mode. Turn it on, restart, and confirm.
 6. Put the app on the phone. Without `--release` it would only open while a computer starts it.
 
