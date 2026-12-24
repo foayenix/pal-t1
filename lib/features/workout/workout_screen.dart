@@ -229,10 +229,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: _panel(workout, current),
-      ),
+      bottomNavigationBar: _panel(workout, current),
     );
   }
 
@@ -243,14 +240,17 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         color: context.pal.surface,
         border: Border(top: BorderSide(color: context.pal.line)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.4,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [const RestBar(), _action(workout, current, library)],
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.4,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [const RestBar(), _action(workout, current, library)],
+            ),
           ),
         ),
       ),

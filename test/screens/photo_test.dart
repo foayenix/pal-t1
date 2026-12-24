@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pal_app/features/progress/before_after.dart';
 
 import 'demo.dart';
@@ -100,6 +101,19 @@ void main() {
       hasLength(photos.length - 1),
     );
   });
+
+  testWidgets('an iPhone says nothing about Android', (tester) async {
+    await tester.openPal(() async {
+      final services = await demo(now: now, photoMonths: 3);
+      await services.photos.folder.delete(recursive: true);
+      return services;
+    });
+    await tester.tap(find.text('Progress'));
+    await tester.work(8);
+    expect(find.textContaining('did not come along'), findsOne);
+    expect(find.textContaining('Android'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   inEveryLook('photos that did not come along', (tester, look) async {
     final services = await tester.openPal(() async {

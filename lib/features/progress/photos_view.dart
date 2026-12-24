@@ -405,9 +405,12 @@ class _LostPhotos extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Remark(
-        '$photos did not come along to this phone. Android leaves photos out '
-        'of its own backup. If you saved a backup in PAL, restore it under '
-        'You.',
+        [
+          '$photos did not come along to this phone.',
+          if (Theme.of(context).platform == TargetPlatform.android)
+            'Android leaves photos out of its own backup.',
+          'If you saved a backup in PAL, restore it under You.',
+        ].join(' '),
         caution: true,
         action: TextButton(
           onPressed: () async {

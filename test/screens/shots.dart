@@ -17,7 +17,8 @@ import 'package:pal_app/services/pal_services.dart';
 
 import '../helpers.dart';
 
-/// A common phone in both themes, and a small phone with text twice as large.
+/// An iPhone with a notch in both themes, and a small phone with text twice as
+/// large.
 enum Look {
   light(Size(390, 844), 1, AppearanceMode.light),
   dark(Size(390, 844), 1, AppearanceMode.dark),
@@ -44,6 +45,13 @@ void inEveryLook(
       tester.view
         ..physicalSize = look.size * _ratio
         ..devicePixelRatio = _ratio;
+      if (look != Look.large) {
+        // The notch, and the bar at the bottom.
+        const edges = FakeViewPadding(top: 47 * _ratio, bottom: 34 * _ratio);
+        tester.view
+          ..padding = edges
+          ..viewPadding = edges;
+      }
       tester.platformDispatcher.textScaleFactorTestValue = look.text;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
