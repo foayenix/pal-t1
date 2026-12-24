@@ -220,7 +220,7 @@ class _Viewfinder extends StatelessWidget {
       return Stack(
         fit: StackFit.expand,
         children: [
-          CameraFill(camera: camera, onRetry: camera.start),
+          CameraFill(camera: camera, onRetry: camera.start, library: true),
           if (ready) ...[const ShutterShade(), const _Frame()],
           SafeArea(
             child: Column(

@@ -35,6 +35,7 @@ Future<void> saveBackup(BuildContext context, WidgetRef ref) async {
     if (saved == null) {
       await SharePlus.instance.share(
         ShareParams(
+          title: 'PAL backup',
           files: [XFile(file.path, mimeType: 'application/zip')],
           sharePositionOrigin: origin,
         ),

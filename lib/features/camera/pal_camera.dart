@@ -157,10 +157,18 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
 
 /// The live picture, filling its box like a photo that is cut to fit.
 class CameraFill extends StatelessWidget {
-  const CameraFill({super.key, required this.camera, required this.onRetry});
+  const CameraFill({
+    super.key,
+    required this.camera,
+    required this.onRetry,
+    this.library = false,
+  });
 
   final PalCamera camera;
   final VoidCallback onRetry;
+
+  /// Whether the screen also takes photos from the phone's library.
+  final bool library;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -206,12 +214,13 @@ class CameraFill extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                denied
-                    ? 'Allow it in your phone\'s settings, under PAL, and '
-                          'come back. You can also pick a photo you already '
-                          'have.'
-                    : 'Close other apps that use it and try again, or pick '
-                          'a photo you already have.',
+                [
+                  denied
+                      ? 'Allow it in your phone\'s settings, under PAL, and '
+                            'come back.'
+                      : 'Close other apps that use it and try again.',
+                  if (library) 'You can also pick a photo you already have.',
+                ].join(' '),
                 textAlign: TextAlign.center,
                 style: context.text.bodyMedium?.copyWith(color: Colors.white70),
               ),

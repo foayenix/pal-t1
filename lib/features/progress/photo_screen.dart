@@ -154,6 +154,7 @@ class _PhotoScreenState extends ConsumerState<PhotoScreen> {
     final box = context.findRenderObject()! as RenderBox;
     await SharePlus.instance.share(
       ShareParams(
+        title: 'Progress photo',
         files: [XFile(ref.read(servicesProvider).photos.file(photo.file).path)],
         sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
       ),
