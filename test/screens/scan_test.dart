@@ -88,6 +88,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Scan equipment'));
     await tester.work();
     await tester.go(find.text('Agree and scan'));
+    expect(find.textContaining('pick a photo'), findsOne);
     await tester.shot('scan_denied');
     await tester.tap(find.text('Photos'));
     await tester.waitFor(find.textContaining('could not open that photo'));

@@ -102,7 +102,10 @@ class ReportScreen extends ConsumerWidget {
                   _Numbers(
                     values: [
                       (duration(workout.duration), 'time'),
-                      ('${workout.setsDone}', 'sets'),
+                      (
+                        '${workout.setsDone}',
+                        workout.setsDone == 1 ? 'set' : 'sets',
+                      ),
                       if (lifted > 0)
                         (
                           '${thousands(lifted)} ${profile.unit.label}',

@@ -48,6 +48,18 @@ void main() {
     expect(copy.existsSync(), isFalse);
   });
 
+  inEveryLook('photos without the camera', (tester, look) async {
+    await FakeCamera.use(const PulldownScene(), problem: 'CameraAccessDenied');
+    await tester.openPal(() => demo(now: now, profile: look.person));
+    await tester.tap(find.text('Progress'));
+    await tester.work();
+    await tester.go(find.text('Take photos'));
+    await tester.waitFor(find.textContaining('Allow it in your phone'));
+    // Only the scanner has a button for that.
+    expect(find.textContaining('pick a photo'), findsNothing);
+    await tester.shot('camera_denied');
+  });
+
   testWidgets('a lens without a flash takes photos too', (tester) async {
     (await FakeCamera.use(const PulldownScene())).flash = false;
     await tester.runAsync(() async {

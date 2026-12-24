@@ -159,8 +159,8 @@ class _Proposal extends ConsumerWidget {
             Text(
               proposal.status == ProposalStatus.accepted
                   ? '${proposal.toSets} sets instead of ${proposal.fromSets}'
-                  : '${proposal.fromSets} sets now, ${proposal.toSets} from '
-                        'the next workout on',
+                  : '${plural(proposal.fromSets, 'set')} now, '
+                        '${proposal.toSets} from the next workout on',
               style: context.text.titleSmall,
             ),
             const SizedBox(height: 8),

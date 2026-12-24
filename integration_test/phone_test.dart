@@ -66,6 +66,7 @@ Future<void> firstDay(
   await tester.go(find.byTooltip('Overview'));
   await tester.go(find.text('Finish workout'));
   await tester.go(find.text('Finish'));
+  await tester.see(find.text('set'));
   await tester.picture('report');
   await tester.go(find.text('Done').last);
 
