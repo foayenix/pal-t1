@@ -1,4 +1,4 @@
-import { escape, page, type Publisher } from "./page.ts";
+import { escape, page, written, type Publisher } from "./page.ts";
 import policy from "./privacy.json" with { type: "json" };
 
 /** The privacy policy as a web page. App stores need a public address for it. */
@@ -15,10 +15,9 @@ export function privacyPage(publisher: Publisher, origin: string): string {
     description: "What PAL keeps on your phone, when a photo leaves it, and who gets to see it.",
     origin,
     publisher,
-    menu: "",
-    body: `<article class="wrap">
+    body: `<article class="text">
 <h1>Privacy policy of PAL, Point and Lift</h1>
-<p>Last changed on ${escape(policy.updated)}.</p>
+<p>Last changed on ${written(policy.updated, { day: "numeric", month: "long", year: "numeric" })}.</p>
 ${sections}
 </article>`,
   });

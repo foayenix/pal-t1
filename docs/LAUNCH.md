@@ -150,5 +150,5 @@ Never use a customer's progress photo in a listing or an ad without written perm
 2. When you change `assets/data/privacy.json`, set its `updated` date. The app then asks for permission again before the next photo is sent.
 3. Run `npm run sync` in `server/` after a change to `equipment.json` or `privacy.json`.
 4. When you change the steps of an exercise, check that its drawing still fits.
-5. The website quotes the app. When `test/screens/website_test.dart` fails, change the quote in `server/src/home.ts`. After a change to the workout or the equipment screen, take their pictures again: `flutter test tool/build_screenshots.dart --name website`.
+5. The website quotes the app. When `test/screens/website_test.dart` fails, run `flutter test tool/build_website.dart`, which writes down where the pin goes now, and change what else it names in `server/src/home.ts`. After a change to the equipment, camera, photo or check-in screen, take their pictures again: `flutter test tool/build_screenshots.dart --name website`.
 6. Run the tests, then build as in step 4.

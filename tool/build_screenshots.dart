@@ -49,17 +49,22 @@ const _pixels = 3.0;
 void main() {
   setUpAll(loadFonts);
 
-  // The website puts its own frame and words around these.
-  void bare(String file, Future<void> Function(WidgetTester tester) open) {
+  // The website puts its own words next to these. The camera's picture fills
+  // this height from side to side.
+  void bare(
+    String file,
+    Future<void> Function(WidgetTester tester) open, {
+    double height = 851,
+  }) {
     testWidgets('website: $file', (tester) async {
       tester.view
-        ..physicalSize = const Size(390, 844) * 2
+        ..physicalSize = Size(390, height) * 2
         ..devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       await open(tester);
       await tester.runAsync(() async {
         final screen = await _screen(tester);
-        File('server/public/img/$file.webp')
+        File('server/public/img/app-$file.webp')
           ..parent.createSync(recursive: true)
           ..writeAsBytesSync(
             img.encodeWebP(
@@ -73,17 +78,44 @@ void main() {
     });
   }
 
-  bare('machine', (tester) async {
+  // This height ends below the drawings, before the next title.
+  bare('machine', height: 820, (tester) async {
     await tester.openPal(() => demo(now: now, weeks: 26));
     final context = tester.element(find.byType(Scaffold).first);
     unawaited(GoRouter.of(context).push('/equipment/lat_pulldown'));
     await tester.waitFor(find.text('How to do it'));
   });
 
-  bare('workout', (tester) async {
-    await tester.openPal(() => demo(now: now, weeks: 26));
-    await tester.tap(find.text('Start workout'));
-    await tester.work();
+  Future<void> openProgress(WidgetTester tester, int months) async {
+    await FakeCamera.use(const MannequinScene(growth: 1));
+    await tester.openPal(
+      () => demo(
+        now: now,
+        weeks: months * 4,
+        photoMonths: months,
+        api: FakeApi(review: demoReview),
+      ),
+    );
+    await tester.tap(find.text('Progress'));
+    await tester.work(10);
+  }
+
+  bare('photos', (tester) => openProgress(tester, 11));
+
+  bare('camera', (tester) async {
+    await openProgress(tester, 5);
+    await tester.go(find.text('Take photos'));
+  });
+
+  bare('check-in', (tester) async {
+    await openProgress(tester, 5);
+    await tester.go(find.textContaining('Compare '));
+    await tester.work(8);
+    await tester.go(find.text('Let AI fill this in first'));
+    await tester.go(find.text('Agree and compare'));
+    await tester.waitFor(find.text('See what it means'));
+    await tester.go(find.text('See what it means'));
+    await tester.work(8);
   });
 
   for (final store in _Store.values) {

@@ -75,14 +75,14 @@ cd server && npm install && npm run check && npm test
 | `assets/exercises` | Drawings of the start and the end of 102 exercises. They are not PAL's own, see below |
 | `server` | The website, and the part that keeps the AI key off phones and asks Claude about photos. [server/README.md](server/README.md) explains both |
 | `store` | Pictures and texts for the store listing |
-| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons and the pictures for the stores and the website |
+| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons, and the pictures and answers for the stores and the website |
 
-To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the pictures for the stores and the website again.
+To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the pictures for the stores and the website again, and `flutter test tool/build_website.dart` writes down where the pin on the website goes. [server/README.md](server/README.md#the-website) says where the website's other pictures come from.
 
 ## Work by others
 
 - The body drawings come from [MuscleMap](https://github.com/melihcolpan/MuscleMap) by Melih Colpan, MIT licence.
-- The typeface is [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, SIL Open Font License.
+- The app's typeface is [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, the website's is [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy. Both have the SIL Open Font License.
 - [Exercise data by RepDB (repdb.co)](https://repdb.co): the drawings that show how to do an exercise, in other colours. The licence allows them inside apps, as long as this link stays here, on the website and in the app under You. It forbids passing them on as a data set and giving them to an image model.
 
-The licences are in `assets/licenses` and in the app under You, Licences. PAL contains no code, pictures or texts from [openGym](https://github.com/DuarteSantos8/openGym). Its licence (AGPL-3.0) would oblige PAL to publish all its code under the same terms, its exception for app stores covers only its own author, and its exercise animations belong to another company.
+The licences are in `assets/licenses` and in the app under You, Licences. Figtree's is in `server/public/fonts`. PAL contains no code, pictures or texts from [openGym](https://github.com/DuarteSantos8/openGym). Its licence (AGPL-3.0) would oblige PAL to publish all its code under the same terms, its exception for app stores covers only its own author, and its exercise animations belong to another company.

@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:pal_app/core/widgets/body_map.dart';
+import 'package:pal_app/models/check_in.dart';
 import 'package:pal_app/models/exercise.dart';
 import 'package:pal_app/models/muscle.dart';
 import 'package:pal_app/models/photo.dart';
@@ -41,6 +42,20 @@ const demoWeek = [
   DayFocus(4, [MuscleGroup.legs, MuscleGroup.glutes, MuscleGroup.core]),
   DayFocus(5, [MuscleGroup.chest, MuscleGroup.shoulders]),
 ];
+
+/// What the AI says about the demo person's photos.
+const demoReview = PhotoReview(
+  comparable: true,
+  tip: '',
+  changes: {
+    MuscleGroup.chest: Change.more,
+    MuscleGroup.back: Change.more,
+    MuscleGroup.shoulders: Change.same,
+    MuscleGroup.arms: Change.same,
+    MuscleGroup.legs: Change.more,
+    MuscleGroup.core: Change.unsure,
+  },
+);
 
 /// Opens services on a new database.
 ///

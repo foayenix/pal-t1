@@ -31,7 +31,7 @@ test("starts with Node and answers over HTTP", async () => {
     assert.match(await (await fetch(`${base}/privacy`)).text(), /Tester publishes PAL/);
     // Pages name this address, files of the website come along, others do not.
     assert.match(await (await fetch(base)).text(), new RegExp(`content="${base}/img/social.png"`));
-    const font = await fetch(`${base}/fonts/Barlow-400Regular.woff2?v=1`);
+    const font = await fetch(`${base}/fonts/Figtree.woff2?v=1`);
     assert.equal(font.headers.get("content-type"), "font/woff2");
     assert.ok((await font.arrayBuffer()).byteLength > 10_000);
     for (const path of ["/../package.json", "/%2e%2e/package.json", "/img/../../.env.example", "/fonts"]) {

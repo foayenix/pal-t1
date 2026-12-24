@@ -1,8 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pal_app/models/check_in.dart';
-import 'package:pal_app/models/muscle.dart';
-import 'package:pal_app/services/vision/recognition_api.dart';
 
 import 'demo.dart';
 import 'fake_camera.dart';
@@ -19,20 +16,7 @@ void main() {
         weeks: 20,
         photoMonths: 5,
         profile: look.person,
-        api: FakeApi(
-          review: const PhotoReview(
-            comparable: true,
-            tip: '',
-            changes: {
-              MuscleGroup.chest: Change.more,
-              MuscleGroup.back: Change.more,
-              MuscleGroup.shoulders: Change.same,
-              MuscleGroup.arms: Change.same,
-              MuscleGroup.legs: Change.more,
-              MuscleGroup.core: Change.unsure,
-            },
-          ),
-        ),
+        api: FakeApi(review: demoReview),
       ),
     );
     Future<int> sets() async =>

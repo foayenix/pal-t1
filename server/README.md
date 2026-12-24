@@ -40,15 +40,26 @@ To see the website, set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL` in `.env` too an
 
 | File | What is in it |
 | --- | --- |
-| `src/home.ts` | The words, and the answers of the four machines |
-| `src/gym.ts` | The drawn gym |
+| `src/home.ts` | The words, the week and the answers of the four machines |
+| `src/pulldown.json` | Where the pin goes for every answer, and the half year. The app's own rule writes it: `flutter test tool/build_website.dart` |
 | `src/page.ts` | Top, footer and what every page shares |
 | `public/site.css`, `public/site.js` | Looks and movement. The page also works without the script |
-| `public/img` | `machine.webp` and `workout.webp` are the app's real screens, from `flutter test tool/build_screenshots.dart --name website`. `then.svg` and `now.svg` come from `npm run pictures`. `social.png` is the top of the page at 1200 × 630, for links in chats |
+| `public/img` | The pictures, see below |
+
+[DESIGN.md](DESIGN.md) says what each colour, size and material is for. Read it before you change the looks.
+
+Every picture can be made again:
+
+| Picture | Where it comes from |
+| --- | --- |
+| `plates`, `rods`, `pin`, `knob`, `bar-…`, `machines` | `tool/build_steel.py` renders them with Blender from its own shapes. No model, photo or AI picture is in them |
+| `app-…` | The app's real screens: `flutter test tool/build_screenshots.dart --name website` |
+| `icon` | The app's icon |
+| `social.png` | The top of the page at 1200 × 630, without menu and button, for links in chats |
 
 It sets no cookies and loads nothing from anyone else. The privacy policy says so, so change that first if you add a visitor counter or a form.
 
-What the page quotes from the app is checked by the app's `test/screens/website_test.dart`.
+What the page quotes from the app is checked by the app's `test/screens/website_test.dart`, and the page against `pulldown.json` by `npm test`.
 
 ## Put it online
 

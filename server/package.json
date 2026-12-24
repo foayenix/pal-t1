@@ -12,7 +12,6 @@
     "check": "tsc",
     "test": "node --test test/*.test.ts",
     "sync": "node scripts/sync.ts",
-    "pictures": "node scripts/pictures.ts",
     "eval": "node scripts/eval.ts"
   },
   "dependencies": {

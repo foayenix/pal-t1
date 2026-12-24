@@ -5,6 +5,7 @@ import { describe, test } from "node:test";
 import { createApp, type AppOptions } from "../src/app.ts";
 import { appFrom } from "../src/config.ts";
 import { Limiter, MemoryCounter } from "../src/limits.ts";
+import pulldown from "../src/pulldown.json" with { type: "json" };
 
 const publisher = { name: "Tom & <b>Ann</b>", email: "hello@pal.test" };
 
@@ -17,6 +18,9 @@ function site(options: Partial<AppOptions> = { publisher }) {
 }
 
 const matches = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((match) => match[1]!);
+
+/** What people read, without the marks around it. */
+const words = (html: string) => html.replace(/<[^>]*>/g, "").replaceAll("\u00a0", " ").replaceAll("\u2019", "'").trim();
 
 describe("website", () => {
   test("stays off until the settings name a publisher", async () => {
@@ -79,7 +83,45 @@ describe("website", () => {
       const data = JSON.parse(readFileSync(new URL(`../../assets/data/${file}.json`, import.meta.url), "utf8"));
       return String((Array.isArray(data) ? data : data[file]).length);
     };
-    assert.deepEqual(matches(text, /<dt>(\d+)<\/dt>/g), [count("equipment"), count("exercises")]);
+    assert.match(text, new RegExp(`PAL knows ${count("equipment")} kinds of equipment and ${count("exercises")} exercises`));
+  });
+
+  test("has the app's answer for every choice, and starts with the one it shows", async () => {
+    const { text } = await site()("/");
+    const answers = JSON.parse(matches(text, / data-answers="([^"]*)"/g)[0]!.replaceAll("&quot;", '"').replaceAll("\u00a0", " "));
+    const last = pulldown.log.at(-2)!.kg;
+    assert.equal(Object.keys(answers).length, pulldown.answers.length);
+    for (const reps of matches(text, /name="reps" value="(\d+)"/g)) {
+      for (const felt of matches(text, /name="felt" value="(\w+)"/g)) {
+        const { kg, why } = pulldown.answers.find((answer) => answer.reps === Number(reps) && answer.felt === felt)!;
+        const say = kg > last ? "Move the pin to" : kg < last ? "Drop the pin to" : "Leave the pin at";
+        assert.deepEqual(answers[`${reps} ${felt}`], { say, kg, why });
+      }
+    }
+    const [reps, felt] = matches(text, /name="(?:reps|felt)" value="(\w+)" checked/g);
+    const { say, kg, why } = answers[`${reps} ${felt}`];
+    assert.equal(words(matches(text, /<h1>(.*)<\/h1>/g)[0]!), `${say} ${kg}.`);
+    assert.equal(words(matches(text, /<output for="try">(.*)<\/output>/g)[0]!), `${say} ${kg} kg. ${why}`);
+    // The pin sticks in the plate with that number.
+    const plate = Number(matches(text, /class="open" style="--at:(\d+)"/g)[0]);
+    assert.deepEqual(matches(text, /<li style="--i:(\d+)" class="on">/g), [String(plate)]);
+    assert.equal(matches(text, /<li style="--i:\d+"[^>]*>(\d+)<\/li>/g)[plate], String(kg));
+  });
+
+  test("tells the half year as it was", async () => {
+    const { text } = await site()("/");
+    const steps = pulldown.log.slice(1).map(({ date, kg }, i) => {
+      const before = pulldown.log[i]!;
+      return { kg: kg - before.kg, weeks: (Date.parse(date) - Date.parse(before.date)) / (7 * 24 * 60 * 60 * 1000) };
+    });
+    const count = ["none", "once", "twice", "three times", "four times", "five times"];
+    const up = count[steps.filter(({ kg }) => kg > 0).length];
+    const down = count[steps.filter(({ kg }) => kg < 0).length];
+    assert.match(text, new RegExp(`one dot for every Tuesday\\. PAL moved the pin up ${up} and down ${down},`));
+    assert.ok(pulldown.log.every(({ date }) => new Date(date).getUTCDay() === 2));
+    assert.ok(steps.every(({ weeks }) => Number.isInteger(weeks)));
+    assert.equal(steps.reduce((missing, { weeks }) => missing + weeks - 1, 0), 2);
+    assert.match(text, /Two Tuesdays are missing/);
   });
 
   test("looks for testers until the app is in a store", async () => {
