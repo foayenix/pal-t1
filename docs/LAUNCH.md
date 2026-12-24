@@ -75,10 +75,34 @@ Without `key.properties` the build is signed with a debug key, which Google Play
 
 ### iPhone
 
-You need a Mac with Xcode 26 or later. [Apple requires that version](https://developer.apple.com/news/upcoming-requirements/). **The iPhone project in this repository has never been compiled**, because that is only possible on a Mac. Expect to fix something small the first time.
+Only a Mac can build it. Xcode 27 [runs only on Macs with an Apple chip](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes), and it [needs](https://developer.apple.com/support/xcode/) macOS 26.6 or later and an iPhone with iOS 17 or later. After every change to the app, GitHub's Macs build it and walk through it on a simulated iPhone (`.github/workflows/iphone.yml`). They cannot sign it, and a simulated iPhone has no camera. So try it on your own phone first:
 
-1. Open `ios/Runner.xcworkspace` in Xcode, choose your team under Signing & Capabilities, and run it once on a phone.
-2. Build it for the store:
+1. Install Xcode from the App Store and open it once. When it asks for platforms, tick iOS. Add your Apple account under Xcode > Settings > Apple Accounts.
+2. Make this Xcode the one that other programs use:
+
+```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer && sudo xcodebuild -runFirstLaunch
+```
+
+3. In the folder of this repository, open the iPhone project:
+
+```bash
+flutter pub get && open ios/Runner.xcworkspace
+```
+
+4. Click Runner at the top of the list on the left, then Signing & Capabilities, and choose your team. If Xcode says that `com.pointandlift.app` is not available, type an id of your own.
+5. Connect the phone, unlock it, tap Trust and choose it at the top of the Xcode window. Now the phone has a new switch: Settings > Privacy & Security > Developer Mode. Turn it on, restart, and confirm.
+6. Put the app on the phone. Without `--release` it would only open while a computer starts it.
+
+```bash
+flutter run --release
+```
+
+The Mac asks whether `codesign` may use a key. Type the Mac's password and choose Always Allow. If the phone does not trust the app, allow it under Settings > General > VPN & Device Management.
+
+The same command installs an update, and what you recorded stays. With a free Apple account the app [stops opening after 7 days](https://developer.apple.com/support/compare-memberships/) until you install it again.
+
+For the store, build it like this. [Apple wants](https://developer.apple.com/news/upcoming-requirements/) Xcode 26 or later for it.
 
 ```bash
 flutter build ipa --dart-define-from-file=release.json
@@ -87,7 +111,7 @@ flutter build ipa --dart-define-from-file=release.json
 ### Try it on real phones
 
 - [ ] Scan opens the camera, asks for permission first, and names a machine.
-- [ ] The photo camera shows the outline, counts down and saves the photo.
+- [ ] The photo camera shows the outline, counts down and saves the photo. Try both lenses. The front one of an iPhone 17 or newer must show you upright.
 - [ ] Log a whole workout with one hand, in your gym. Lock the phone during a rest and unlock it again.
 - [ ] Save a backup, delete the app, install it again and restore the backup.
 - [ ] Turn on the largest text size and dark mode.
@@ -151,4 +175,5 @@ Never use a customer's progress photo in a listing or an ad without written perm
 3. Run `npm run sync` in `server/` after a change to `equipment.json` or `privacy.json`.
 4. When you change the steps of an exercise, check that its drawing still fits.
 5. The website quotes the app. When `test/screens/website_test.dart` fails, run `flutter test tool/build_website.dart`, which writes down where the pin goes now, and change what else it names in `server/src/home.ts`. After a change to the equipment, camera, photo or check-in screen, take their pictures again: `flutter test tool/build_screenshots.dart --name website`.
-6. Run the tests, then build as in step 4.
+6. When Flutter has [fixed the front camera of the iPhone 17](https://github.com/flutter/flutter/issues/196204), take `dependency_overrides` out of `pubspec.yaml`.
+7. Run the tests, then build as in step 4.

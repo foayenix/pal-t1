@@ -24,6 +24,8 @@ flutter pub get
 flutter run
 ```
 
+An iPhone takes a Mac and a few more steps. They are in [docs/LAUNCH.md](docs/LAUNCH.md#iphone).
+
 Without a server address, the scanner offers a list to pick from and the photo comparison is up to you. All the rest works. To use the camera answers, start the [server](server/README.md) and pass its address:
 
 ```bash
@@ -56,6 +58,14 @@ The tests in `test/screens` walk through the app in light, in dark and with larg
 flutter test --update-goldens test/screens
 ```
 
+On a Mac with Xcode, this walks through the first day with PAL on a simulated iPhone and saves a picture of every step in `build/walk`. GitHub does it after every change to the app.
+
+```bash
+tool/walk_iphone.sh
+```
+
+And the server:
+
 ```bash
 cd server && npm install && npm run check && npm test
 ```
@@ -74,8 +84,9 @@ cd server && npm install && npm run check && npm test
 | `assets/data` | 113 exercises, 47 pieces of equipment, the body drawing and the privacy policy |
 | `assets/exercises` | Drawings of the start and the end of 102 exercises. They are not PAL's own, see below |
 | `server` | The website, and the part that keeps the AI key off phones and asks Claude about photos. [server/README.md](server/README.md) explains both |
+| `integration_test` | The first day with PAL, for a simulated iPhone |
 | `store` | Pictures and texts for the store listing |
-| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons, and the pictures and answers for the stores and the website |
+| `tool` | Rebuilds the body drawing, the exercise drawings, the app icons, and the pictures and answers for the stores and the website. Walks through the app on a simulated iPhone |
 
 To change the logo, edit `MarkShape` in `lib/core/widgets/reticle.dart` and run `flutter test tool/build_icons.dart`. It redraws every icon. After a change to the screens, `flutter test tool/build_screenshots.dart` takes the pictures for the stores and the website again, and `flutter test tool/build_website.dart` writes down where the pin on the website goes. [server/README.md](server/README.md#the-website) says where the website's other pictures come from.
 
