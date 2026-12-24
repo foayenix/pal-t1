@@ -121,11 +121,17 @@ extension Hands on WidgetTester {
     }
   }
 
-  /// Asks whoever runs this for a picture of the whole phone, and stands still
-  /// for it.
+  /// Asks `tool/walk_iphone.sh` for a picture and stands still until it is
+  /// there. A simulated iPhone sees the files of its Mac.
   Future<void> picture(String name) async {
+    const folder = String.fromEnvironment('PICTURES');
+    final file = File('$folder/$name.png');
+    if (file.existsSync()) file.deleteSync();
     await wait(700);
     debugPrint('PICTURE $name');
-    await wait(1500);
+    for (var i = 0; i < 100 && folder.isNotEmpty; i++) {
+      await wait();
+      if (file.existsSync()) return;
+    }
   }
 }

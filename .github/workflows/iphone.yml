@@ -53,6 +53,27 @@ jobs:
           du -sh build/ios/iphoneos/Runner.app
           git status --short
       - run: tool/walk_iphone.sh build/walk
+      - name: Start PAL by its icon
+        run: |
+          flutter build ios --simulator --debug
+          phone=$(xcrun simctl create Icon "iPhone 17")
+          xcrun simctl bootstatus "$phone" -b > /dev/null
+          xcrun simctl install "$phone" build/ios/iphonesimulator/Runner.app
+          sleep 8
+          xcrun simctl io "$phone" screenshot build/walk/home_light.png
+          xcrun simctl launch "$phone" com.pointandlift.app
+          for i in 1 2 3 4; do
+            xcrun simctl io "$phone" screenshot "build/walk/start_$i.png"
+          done
+          sleep 15
+          xcrun simctl io "$phone" screenshot build/walk/started.png
+          xcrun simctl terminate "$phone" com.pointandlift.app
+          xcrun simctl ui "$phone" appearance dark
+          sleep 5
+          xcrun simctl io "$phone" screenshot build/walk/home_dark.png
+          xcrun simctl launch "$phone" com.pointandlift.app
+          sleep 15
+          xcrun simctl io "$phone" screenshot build/walk/started_dark.png
       - name: Pictures as text
         if: always()
         run: |

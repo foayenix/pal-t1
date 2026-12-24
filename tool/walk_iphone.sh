@@ -6,26 +6,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-out=${1:-build/walk}
-mkdir -p "$out"
+mkdir -p "${1:-build/walk}"
+out=$(cd "${1:-build/walk}" && pwd)
 phone=$(xcrun simctl create PAL "${2:-iPhone 17}")
 trap 'xcrun simctl delete "$phone"' EXIT
 xcrun simctl bootstatus "$phone" -b
 
-# With a server address the app opens the camera to scan. Nothing is sent.
-address=--dart-define=PAL_API_URL=https://example.com
-
-# Built on its own first, because Flutter gives up on a test that starts late.
-flutter build ios --simulator --debug "$address" \
-  --target integration_test/phone_test.dart
-flutter test integration_test --device-id "$phone" "$address" \
+# With a server address the app opens the camera to scan. Nothing is sent. The
+# first build takes longer than a test may, so there is no time limit.
+flutter test integration_test --device-id "$phone" --ignore-timeouts \
+  --dart-define=PAL_API_URL=https://example.com --dart-define=PICTURES="$out" \
   --reporter expanded 2>&1 |
   while IFS= read -r line; do
     printf '%s\n' "$line"
     case $line in
       *'PICTURE '*)
-        xcrun simctl io "$phone" screenshot "$out/${line##*PICTURE }.png" ||
-          echo "No picture of this step"
+        xcrun simctl io "$phone" screenshot "$out/${line##*PICTURE }.png" \
+          < /dev/null || echo "No picture of this step"
         ;;
     esac
   done
