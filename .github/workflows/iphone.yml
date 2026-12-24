@@ -26,21 +26,59 @@ env:
 
 jobs:
   iphone:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
+      - run: |
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep iPhone | tail -12
       - uses: actions/checkout@v7
       - name: Install Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter ~/flutter
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
+      - run: |
+          ls -R ios/Flutter/ephemeral | head -40
+          flutter doctor -v
       # The build for a phone and for the App Store, only without a signature.
       - run: flutter build ios --release --no-codesign
+      - run: |
+          du -sh build/ios/iphoneos/Runner.app
+          git status --short
       - run: tool/walk_iphone.sh build/walk
+      - name: Pictures as text
+        if: always()
+        run: |
+          mkdir -p /tmp/small
+          for file in build/walk/*.png; do
+            name=$(basename "$file" .png)
+            sips -Z 1000 -s format jpeg -s formatOptions 55 "$file" --out "/tmp/small/$name.jpg" > /dev/null
+            echo "BEGIN $name"
+            base64 -i "/tmp/small/$name.jpg" | fold -w 3000
+            echo
+            echo "END $name"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: iphone
+          name: iphone-${{ matrix.mac }}
           path: build/walk
           retention-days: 7
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for path in health ''; do
+            curl -sS -o body -w '%{http_code} %{url_effective} %{redirect_url}\n' "https://point-and-lift.vercel.app/$path"
+            head -c 300 body
+            echo
+          done
