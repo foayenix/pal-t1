@@ -30,6 +30,10 @@ class FakeCamera extends CameraPlatform {
   /// Acts out a camera that shows a picture but does not take one.
   bool stuck = false;
 
+  /// Whether the lens has a flash. An iPhone refuses to turn off one that is
+  /// not there.
+  bool flash = true;
+
   static Future<FakeCamera> use(CustomPainter scene, {String? problem}) async {
     final camera = FakeCamera(scene, problem: problem);
     CameraPlatform.instance = camera;
@@ -95,7 +99,9 @@ class FakeCamera extends CameraPlatform {
   ) async {}
 
   @override
-  Future<void> setFlashMode(int cameraId, FlashMode mode) async {}
+  Future<void> setFlashMode(int cameraId, FlashMode mode) async {
+    if (!flash) throw PlatformException(code: 'setFlashModeFailed');
+  }
 
   @override
   Future<XFile> takePicture(int cameraId) async {

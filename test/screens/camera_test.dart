@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:camera/camera.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pal_app/features/camera/pal_camera.dart';
 
 import 'demo.dart';
 import 'fake_camera.dart';
@@ -44,5 +46,17 @@ void main() {
 
     expect(await tester.runAsync(services.progress.photos), hasLength(3));
     expect(copy.existsSync(), isFalse);
+  });
+
+  testWidgets('a lens without a flash takes photos too', (tester) async {
+    (await FakeCamera.use(const PulldownScene())).flash = false;
+    await tester.runAsync(() async {
+      final camera = PalCamera(lens: CameraLensDirection.front);
+      while (camera.status == CameraStatus.starting) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(await camera.take(), isNotNull);
+      camera.dispose();
+    });
   });
 }

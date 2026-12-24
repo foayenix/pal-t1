@@ -123,12 +123,20 @@ class PalCamera extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  static Future<void> _turnOffFlash(CameraController camera) async {
+    try {
+      await camera.setFlashMode(FlashMode.off);
+    } on CameraException {
+      // This lens has none. An iPhone calls that an error.
+    }
+  }
+
   /// Takes a picture, or returns null when that did not work.
   Future<Uint8List?> take() async {
     final camera = controller;
     if (camera == null || camera.value.isTakingPicture) return null;
     try {
-      if (!torch) await camera.setFlashMode(FlashMode.off);
+      if (!torch) await _turnOffFlash(camera);
       final file = await camera.takePicture();
       return await file.readAsBytes();
     } on Exception {
