@@ -47,6 +47,11 @@ dev_dependencies:
   sqflite_common_ffi: ^2.4.8
   url_launcher_platform_interface: ^2.3.2
 
+# The next versions turn the front camera of an iPhone 17 by 90 degrees:
+# https://github.com/flutter/flutter/issues/196204
+dependency_overrides:
+  camera_avfoundation: 0.11.0+1
+
 flutter:
   uses-material-design: true
 
