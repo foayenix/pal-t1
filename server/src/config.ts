@@ -17,7 +17,7 @@ export function appFrom(env: Record<string, string | undefined>): App {
   return createApp({
     ask: env.ANTHROPIC_API_KEY ? createAsk({ model: env.PAL_MODEL || defaultModel }) : undefined,
     limiter: new Limiter(counter, limits, token),
-    publisher: name && email ? { name, email } : undefined,
+    publisher: name ? { name, email: email || undefined } : undefined,
     stores,
     log: console.log,
   });
