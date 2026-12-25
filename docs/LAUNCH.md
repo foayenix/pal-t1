@@ -17,7 +17,7 @@ Both are in `server/`. [server/README.md](../server/README.md) explains how to r
 
 The website comes first, because it finds the testers that step 5 asks for. It needs no AI key, so all it costs is the domain and the hosting.
 
-- [ ] Host `server/` on your domain and set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL`. The website is off until both are there.
+- [ ] Host `server/` on your domain and set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL`. The website is off until there is a publisher. Until there is an address, it takes no testers and search engines are told to leave it out.
 - [ ] Open it on a phone and on a computer. Send yourself a message with the button for testers.
 - [ ] Open `https://your-domain/privacy` and `https://your-domain/support`. The store forms ask for these addresses.
 

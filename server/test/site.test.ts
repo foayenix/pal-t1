@@ -134,6 +134,22 @@ describe("website", () => {
     assert.doesNotMatch(after.text, /tester|App Store"|before it is in the stores/);
   });
 
+  test("without an address it takes no testers, and search engines leave it out", async () => {
+    const get = site({ publisher: { name: "Tester" } });
+    for (const path of ["/", "/privacy", "/start"]) {
+      const { response, text } = await get(path);
+      assert.equal(response.status, path === "/start" ? 404 : 200, path);
+      assert.equal(response.headers.get("x-robots-tag"), "noindex");
+      assert.doesNotMatch(text, /mailto:|undefined|\{email\}|id="copy"/);
+    }
+    assert.match((await get("/")).text, /You cannot sign up yet/);
+    assert.match((await get("/privacy")).text, /Tester publishes PAL\. An address for questions follows/);
+    assert.equal((await site()("/")).response.headers.get("x-robots-tag"), null);
+
+    const page = await appFrom({ PAL_PUBLISHER: "Tester", PAL_CONTACT_EMAIL: "" })(new Request("https://pal.test/"), "203.0.113.9");
+    assert.equal(page.status, 200);
+  });
+
   test("a store address has to be one", () => {
     const env = { PAL_PUBLISHER: "Tester", PAL_CONTACT_EMAIL: "t@pal.test" };
     assert.throws(() => appFrom({ ...env, PAL_PLAY_URL: "javascript:alert(1)" }), /Not a web address/);

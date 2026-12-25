@@ -34,7 +34,7 @@ node --env-file=.env src/node.ts
 
 Build the app with `--dart-define=PAL_API_URL=https://your-server` to connect it.
 
-To see the website, set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL` in `.env` too and open `http://localhost:8787`. It is off until both are set.
+To see the website, set `PAL_PUBLISHER` and `PAL_CONTACT_EMAIL` in `.env` too and open `http://localhost:8787`. It is off until there is a publisher. Without an address it is a trial: nobody can sign up as a tester, and search engines are told to leave it out.
 
 ## The website
 

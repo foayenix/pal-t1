@@ -39,10 +39,10 @@ export function createApp({ ask, limiter, publisher, stores, log = () => {} }: A
     if (publisher) {
       // Hosts end the encryption before the request gets here.
       const origin = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? url.origin : `https://${url.host}`;
-      if (path === "/") return html(homePage({ publisher, stores, origin }));
-      if (path === "/privacy") return html(privacyPage(publisher, origin));
+      if (path === "/") return html(homePage({ publisher, stores, origin }), publisher);
+      if (path === "/privacy") return html(privacyPage(publisher, origin), publisher);
       if (path === "/support") return new Response(null, { status: 302, headers: { location: "/#questions" } });
-      if (request.method === "GET" && !path.startsWith("/v1/")) return html(notFoundPage(publisher, origin), 404);
+      if (request.method === "GET" && !path.startsWith("/v1/")) return html(notFoundPage(publisher, origin), publisher, 404);
     }
     if (path !== "/v1/equipment" && path !== "/v1/check-in") throw new Refused(404, "not_found");
     if (request.method !== "POST") throw new Refused(405, "use_post");
@@ -140,7 +140,7 @@ const pageRules = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-function html(text: string, status = 200): Response {
+function html(text: string, publisher: Publisher, status = 200): Response {
   return new Response(text, {
     status,
     headers: {
@@ -149,6 +149,7 @@ function html(text: string, status = 200): Response {
       "content-security-policy": pageRules,
       "referrer-policy": "strict-origin-when-cross-origin",
       "x-content-type-options": "nosniff",
+      ...(publisher.email ? {} : { "x-robots-tag": "noindex" }),
     },
   });
 }

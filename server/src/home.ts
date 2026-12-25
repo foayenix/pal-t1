@@ -307,6 +307,14 @@ function mailTo(email: string, subject: string, lines: string[]): string {
 }
 
 function testers({ email }: Publisher): string {
+  if (!email) {
+    return `<section class="get" id="get">
+<h2>Try it before it is in the stores</h2>
+<div>
+<p>Soon we will look for people who lift, have an Android phone and say so when something annoys them. You cannot sign up yet. How to do that will be here.</p>
+</div>
+</section>`;
+  }
   const join = mailTo(email, "I want to test Point and Lift", [
     "Hi, I would like to test Point and Lift.",
     "",
@@ -342,7 +350,7 @@ function download({ play, apple }: Stores): string {
 </section>`;
 }
 
-function questions(live: boolean, email: string): string {
+function questions(live: boolean, email?: string): string {
   const items: [string, string][] = [
     ...(live
       ? []
@@ -365,7 +373,9 @@ function questions(live: boolean, email: string): string {
       "Under You, tap Delete everything, or remove the app. We have no copy. A backup that you or your phone made stays until you delete it.",
     ],
     ["Is this medical advice?", "No. Ask your doctor first if you are pregnant, injured or have a health problem."],
-    ["Something else?", `Write to <a href="mailto:${escape(email)}">${escape(email)}</a>.`],
+    ...(email
+      ? ([["Something else?", `Write to <a href="mailto:${escape(email)}">${escape(email)}</a>.`]] as [string, string][])
+      : []),
   ];
   return `<section class="questions" id="questions">
 <h2>Questions</h2>

@@ -1,6 +1,7 @@
 /** What every page of the website shares. */
 
-export type Publisher = { name: string; email: string };
+/** Without an email address the site is a trial: it takes no testers, and search engines leave it out. */
+export type Publisher = { name: string; email?: string };
 
 export function escape(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -35,7 +36,7 @@ export type Page = {
 };
 
 export function page({ title, description, origin, publisher, menu = "", early = [], body }: Page): string {
-  const mail = escape(publisher.email);
+  const mail = publisher.email && escape(publisher.email);
   return typeset(`<!doctype html>
 <html lang="en">
 <head>
@@ -67,7 +68,7 @@ ${body}
 </main>
 <footer>
 <p><strong>PAL</strong> Point and Lift, by ${escape(publisher.name)}</p>
-<p class="links"><a href="/#questions">Questions</a> <a href="/privacy">Privacy policy</a> <a href="mailto:${mail}">${mail}</a></p>
+<p class="links"><a href="/#questions">Questions</a> <a href="/privacy">Privacy policy</a>${mail ? ` <a href="mailto:${mail}">${mail}</a>` : ""}</p>
 <p><a href="https://repdb.co" rel="nofollow">Exercise data by RepDB (repdb.co)</a>. The body in the app's drawings is from <a href="https://github.com/melihcolpan/MuscleMap" rel="nofollow">MuscleMap</a>. The typeface is <a href="/fonts/OFL.txt">Figtree</a>.</p>
 </footer>
 </body>
