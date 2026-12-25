@@ -1,0 +1,82 @@
+{
+  "updated": "2026-12-23",
+  "sections": [
+    {
+      "title": "In short",
+      "text": [
+        "PAL has no accounts, no ads and no tracking. What you record stays on your phone.",
+        "A photo leaves your phone only when you ask PAL to look at it, and only after you agreed to that."
+      ]
+    },
+    {
+      "title": "What stays on your phone",
+      "text": [
+        "Your answers about training, your plan, workouts, body weight, progress photos and check-ins are kept in PAL's own folder on your phone. Other apps cannot open it, and we cannot see it.",
+        "Progress photos do not go into your photo library. PAL removes the location from every photo it keeps.",
+        "If your phone backs up its apps, PAL can be part of that backup. On iPhone this includes your photos. On Android it leaves the photos out, because they do not fit. That backup belongs to your Apple or Google account. We have no access to it."
+      ]
+    },
+    {
+      "title": "When you scan equipment",
+      "text": [
+        "The photo goes to our server, which passes it on to Anthropic. Anthropic's AI, called Claude, says which equipment it sees. Try to keep other people out of the photo."
+      ]
+    },
+    {
+      "title": "When AI looks at your progress photos",
+      "text": [
+        "This is off until you agree, and it only happens when you tap the button. The photos of that check-in go the same way: to our server and on to Anthropic. The answer says in which muscle areas growth is visible, and nothing else.",
+        "You can do every check-in without AI, by comparing the photos yourself."
+      ]
+    },
+    {
+      "title": "What happens to a photo you send",
+      "text": [
+        "Our server passes the photo on and forgets it. It does not keep or log photos or answers.",
+        "Anthropic handles the photo for us. It says that it deletes what it receives within 30 days, unless the law or an investigation into misuse requires longer, and that it may not train its AI on it.",
+        "The server counts requests per day to prevent misuse. It uses a random number made by your copy of PAL and a scrambled form of your internet address, and removes both within two days. The company that hosts the server may keep short technical logs."
+      ]
+    },
+    {
+      "title": "What we do not do",
+      "text": [
+        "We do not sell data, show ads, build profiles, recognise faces or train AI with your photos."
+      ]
+    },
+    {
+      "title": "Your choices",
+      "text": [
+        "Under You, then Privacy, you can take back your permission to send photos at any time.",
+        "Under You you can also save everything into one file, or delete everything. Removing the app removes its data too.",
+        "We have no account and no copy of what you record in PAL, so there is nothing we could look up, correct or delete for you."
+      ]
+    },
+    {
+      "title": "Our website, and when you write to us",
+      "text": [
+        "Our website sets no cookies, counts no visitors and loads nothing from other companies. The company that hosts it may keep short technical logs.",
+        "When you write to us, we use your address and your message to answer you. When you ask to test PAL, we also put your address on the list of testers at Google Play, which is how you get the test version.",
+        "We delete your address and your messages when the test is over or your question is answered, or earlier when you ask us to."
+      ]
+    },
+    {
+      "title": "For adults",
+      "text": [
+        "PAL is made for people of 18 and older."
+      ]
+    },
+    {
+      "title": "Who is responsible",
+      "text": [
+        "{publisher} publishes PAL. For questions, write to {email}.",
+        "Our legal ground for passing on a photo is your permission. In the EU and the UK you can also complain to your data protection authority."
+      ]
+    },
+    {
+      "title": "Changes",
+      "text": [
+        "When this text changes, PAL asks for your permission again before the next photo is sent."
+      ]
+    }
+  ]
+}

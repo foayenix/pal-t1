@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The backgrounds of lib/core/theme/pal_theme.dart. -->
+<resources>
+    <color name="background">#F4F5F7</color>
+    <color name="icon_background">#121417</color>
+</resources>

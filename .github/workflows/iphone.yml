@@ -1,0 +1,47 @@
+name: iPhone
+
+# A Mac takes a while for this, so it only runs when the app changed.
+on:
+  push:
+    paths:
+      - .github/workflows/iphone.yml
+      - assets/**
+      - integration_test/**
+      - ios/**
+      - lib/**
+      - pubspec.lock
+      - pubspec.yaml
+      - tool/walk_iphone.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same as in check.yml.
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  iphone:
+    # This one has Xcode 26. GitHub's few Macs with Xcode 27 are called xcode-27.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter ~/flutter
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      # The build for a phone and for the App Store, only without a signature.
+      - run: flutter build ios --release --no-codesign
+      - run: tool/walk_iphone.sh build/walk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone
+          path: build/walk
+          retention-days: 7
