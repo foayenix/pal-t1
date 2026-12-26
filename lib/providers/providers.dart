@@ -13,6 +13,7 @@ import '../models/plan.dart';
 import '../models/profile.dart';
 import '../models/workout.dart';
 import '../services/pal_services.dart';
+import '../services/training/coach.dart';
 import '../services/training/schedule.dart';
 import '../services/training/strength.dart';
 import '../services/training/trainer.dart';
@@ -51,6 +52,20 @@ class ProfileNotifier extends Notifier<Profile> {
   Future<void> change(Profile Function(Profile profile) edit) async {
     state = edit(state);
     await ref.read(servicesProvider).settings.saveProfile(state);
+  }
+
+  /// Keeps something off Today for a number of [days].
+  Future<void> hush(String key, {required int days}) {
+    final now = ref.read(servicesProvider).now();
+    return change(
+      (p) => p.copyWith(
+        quiet: {
+          for (final entry in p.quiet.entries)
+            if (entry.value.isAfter(now)) entry.key: entry.value,
+          key: now.add(Duration(days: days)),
+        },
+      ),
+    );
   }
 }
 
@@ -219,6 +234,42 @@ final nextUpProvider = FutureProvider<NextUp?>((ref) async {
         : last.planDayId,
     lastAt: last?.startedAt,
   );
+});
+
+/// Keeps the coach quiet for the rest of a day in which someone has answered.
+/// More than one remark a day would be nagging.
+const coachHasSpoken = 'coach';
+
+/// The one thing the coach has to say today, or null.
+final coachProvider = FutureProvider<CoachNote?>((ref) async {
+  final (wanted, waved) = ref.watch(
+    profileProvider.select((p) => (p.coach, p.quiet)),
+  );
+  final today = ref.watch(todayProvider);
+  final next = await ref.watch(nextUpProvider.future);
+  final plan = await ref.watch(planProvider.future);
+  final quiet = {
+    for (final entry in waved.entries)
+      if (entry.value.isAfter(today)) entry.key,
+  };
+  if (!wanted || quiet.contains(coachHasSpoken)) return null;
+  if (plan == null || next == null) return null;
+  final (history, targets, weights) = await (
+    ref.watch(historyProvider.future),
+    ref.watch(dayTargetsProvider(next.day.id).future),
+    ref.watch(weightsProvider.future),
+  ).wait;
+  return Coach(
+    plan: plan,
+    library: ref.watch(libraryProvider),
+    workouts: history,
+    now: today,
+    bodyKg: weights.lastOrNull?.kg,
+    today: [
+      for (final (i, item) in next.day.items.indexed)
+        (item.exerciseId, targets[i]),
+    ],
+  ).note(quiet: quiet);
 });
 
 /// The workout that is going on, or null.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:pal_app/models/profile.dart';
 
 import 'demo.dart';
@@ -17,6 +18,21 @@ void main() {
     );
     await tester.shot('welcome');
     await tester.go(find.textContaining('18 or older'));
+    await tester.shot('setup_you');
+    await tester.enterText(find.byType(TextField), ' Sam ');
+    await tester.go(find.text('Kilograms'));
+    await tester.go(find.text('Height'));
+    await tester.shot('setup_height');
+    await tester.go(find.byTooltip('More, One centimetre'));
+    await tester.go(find.text('Save'));
+    await tester.go(find.text('Weight'));
+    await tester.enterText(find.byType(TextField).last, '81.4');
+    await tester.go(find.text('Save'));
+    await tester.reach(find.text('Height'));
+    expect(find.text('176 cm'), findsOne);
+    expect(find.text('81.4 kg'), findsOne);
+    await tester.shot('setup_you_done');
+    await tester.go(find.text('Continue'));
     await tester.shot('setup_goal');
     await tester.go(find.text('Continue'));
     await tester.go(find.text('Regular'));
@@ -36,6 +52,16 @@ void main() {
     await tester.shot('setup_preview');
     await tester.go(find.text('Use this plan'));
     await tester.shot('today_first');
+    expect(find.text('Hi Sam'), findsOne);
+    final saved = (await tester.runAsync(services.settings.loadProfile))!;
+    expect((saved.name, saved.heightCm), ('Sam', 176));
+    final weights = (await tester.runAsync(services.progress.weights))!;
+    expect(weights.single.kg, closeTo(81.4, .001));
+
+    // The offer to bring old workouts goes away for good.
+    expect(find.text('Bring them'), findsOne);
+    await tester.go(find.text('Not now'));
+    expect(find.text('Bring them'), findsNothing);
 
     final plan = (await tester.runAsync(services.plans.active))!;
     expect(plan.days, hasLength(4));

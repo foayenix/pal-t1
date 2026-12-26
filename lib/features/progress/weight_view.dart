@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
+import '../../core/utils/body.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/number_sheet.dart';
 import '../../core/widgets/trend_chart.dart';
 import '../../models/photo.dart';
 import '../../models/profile.dart';
 import '../../providers/providers.dart';
+import '../you/body_sheets.dart';
 
 /// Body weight over time. PAL shows it and draws no conclusions from it.
 class WeightView extends ConsumerWidget {
@@ -25,7 +26,7 @@ class WeightView extends ConsumerWidget {
       onPressed: () => _enter(
         context,
         ref,
-        last?.kg ?? 75,
+        last?.kg,
         unit,
         ref.read(servicesProvider).now(),
       ),
@@ -51,10 +52,7 @@ class WeightView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(pagePadding, 6, pagePadding, 36),
       children: [
-        Text(
-          '${number(unit.fromKg(last.kg))} ${unit.label}',
-          style: context.text.figure,
-        ),
+        Text(bodyWeightText(last.kg, unit), style: context.text.figure),
         const SizedBox(height: 4),
         Text(
           weights.length == 1
@@ -107,22 +105,19 @@ class WeightView extends ConsumerWidget {
   Future<void> _enter(
     BuildContext context,
     WidgetRef ref,
-    double kg,
+    double? kg,
     WeightUnit unit,
     DateTime date,
   ) async {
     final today = ref.read(todayProvider);
-    final value = await showNumberSheet(
+    final entered = await askWeight(
       context,
       title: 'Body weight, ${relativeDay(date, today).toLowerCase()}',
-      value: double.parse(unit.fromKg(kg).toStringAsFixed(1)),
-      step: unit == WeightUnit.kg ? .1 : .2,
-      unit: unit.label,
-      min: unit == WeightUnit.kg ? 25 : 55,
-      max: unit == WeightUnit.kg ? 350 : 770,
+      kg: kg,
+      unit: unit,
     );
-    if (value == null) return;
-    await ref.read(weightsProvider.notifier).save(date, unit.toKg(value));
+    if (entered == null) return;
+    await ref.read(weightsProvider.notifier).save(date, entered);
   }
 }
 
@@ -152,10 +147,7 @@ class _WeightRow extends StatelessWidget {
             style: context.text.bodyMedium,
           ),
         ),
-        Text(
-          '${number(unit.fromKg(entry.kg))} ${unit.label}',
-          style: context.text.column,
-        ),
+        Text(bodyWeightText(entry.kg, unit), style: context.text.column),
         const SizedBox(width: 4),
         IconButton(
           tooltip:

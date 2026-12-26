@@ -150,8 +150,12 @@ class _WorkoutRow extends StatelessWidget {
               children: [
                 Text(workout.name, style: context.text.titleMedium),
                 Text(
-                  '${plural(workout.setsDone, 'set')}, '
-                  '${duration(workout.duration)}',
+                  [
+                    plural(workout.setsDone, 'set'),
+                    // Another app may not have kept it.
+                    if (workout.duration > Duration.zero)
+                      duration(workout.duration),
+                  ].join(', '),
                   style: context.text.bodySmall,
                 ),
               ],

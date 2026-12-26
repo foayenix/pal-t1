@@ -9,6 +9,7 @@ Everything here runs on the phone. No AI picks weights, reps or sets.
 | Which exercises, sets and reps go in the week | The person's days, equipment, time and goal | `plan_builder.dart` |
 | What to lift next time | The training log | `progression.dart` |
 | Whether two days get in each other's way | The plan | `volume.dart` |
+| When to say something on Today | The training log and the plan | `coach.dart` |
 | Whether an area needs more sets | Photos and the training log together | `check_in_rules.dart` |
 
 ## What to lift next time
@@ -61,6 +62,30 @@ For strength, heavier weights work best: 80% or more of what you can lift once, 
 PAL warns when two days in a row train the same muscle directly with 3 or more sets each and 8 or more together. It offers an order with more rest if there is one. This is a rule of thumb.
 
 If you keep the order, PAL shares the week's sets between the two days. For "arms and shoulders" followed by "back and arms", the first day gets more triceps, because pressing already uses them. The second gets more biceps, because pulling already uses those.
+
+## When the coach speaks up
+
+The card on Today says one thing at a time, the first of these that applies. All of it is a rule of thumb.
+
+| What the log shows | What the coach says |
+| --- | --- |
+| At least 5 days and 2 planned days without a workout | Do the next workout and do not make up for the rest. Two exercises are enough |
+| PAL takes 10% off one or more lifts in this workout | This is the run-up, not a step back |
+| A lift in the plan without a better estimate for 6 weeks and 6 sessions | See below |
+| Less than 60% of the planned workouts in the last four weeks | Plan fewer days |
+| The last workout had a best ever estimate, 5% or more above the start | Keep going |
+
+A lift that stands still gets advice in this order. Fewer than 70% of the planned workouts: train more often first. Called easy twice in the last three workouts: take the weight that PAL asks for. Otherwise: trade it for a similar lift for six weeks, and look at sleep and food.
+
+A break of more than four weeks starts a lift over. So a best from before a break does not count as standing still. The coach says at most one thing a day. "Not now" keeps a remark away for two weeks, and the coach can be turned off under You.
+
+## Workouts from another app
+
+They count like workouts in PAL, so the first weights come from them. After more than four weeks away the 20% from the table above applies. A name that PAL does not know for sure is left out until the person says which exercise it is, because a wrong match would put a weight on another lift.
+
+## Height, weight and BMI
+
+They change nothing in the plan. BMI is shown because people ask for it, with a note that it cannot tell muscle from fat. Body weight is used for pull-ups, dips and the like, where the body is part of the load, and to show the main lifts as a multiple of it.
 
 ## What photos can and cannot change
 

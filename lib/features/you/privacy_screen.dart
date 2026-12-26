@@ -6,7 +6,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../providers/providers.dart';
 import '../camera/photo_consent.dart';
-import 'you_screen.dart';
+import '../../core/widgets/rows.dart';
 
 /// The permissions to send photos, and the whole privacy policy.
 class PrivacyScreen extends ConsumerWidget {

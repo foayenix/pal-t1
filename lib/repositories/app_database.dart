@@ -70,6 +70,10 @@ const _migrations = [
     'CREATE TABLE scans (id INTEGER PRIMARY KEY, scanned_at INTEGER NOT NULL, '
         'equipment TEXT NOT NULL)',
   ],
+  [
+    // The app that a workout from before PAL came from.
+    'ALTER TABLE workouts ADD COLUMN source TEXT',
+  ],
 ];
 
 DateTime dateFrom(Object? millis) =>

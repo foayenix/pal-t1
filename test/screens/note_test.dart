@@ -21,6 +21,7 @@ void main() {
     );
     await tester.go(find.textContaining('18 or older'));
     await tester.go(find.text('Continue'));
+    await tester.go(find.text('Continue'));
     await tester.go(find.text('Regular'));
     await tester.go(find.text('Continue'));
     await tester.go(find.text('Continue'));

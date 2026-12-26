@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
+import '../../core/utils/body.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/body_map.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/rows.dart';
 import '../../models/equipment.dart';
 import '../../models/muscle.dart';
 import '../../models/plan.dart';
@@ -14,9 +16,89 @@ import '../../services/training/plan_builder.dart';
 import '../../services/training/volume.dart';
 import '../../services/training/week_templates.dart';
 import '../plan/day_card.dart';
+import '../you/body_sheets.dart';
 import 'week_draft.dart';
 
 typedef ProfileEdit = void Function(Profile Function(Profile profile) edit);
+
+/// Who trains, and how the numbers and drawings should look.
+class YouStep extends StatelessWidget {
+  const YouStep({
+    super.key,
+    required this.profile,
+    required this.onEdit,
+    required this.bodyKg,
+    required this.onWeight,
+  });
+
+  final Profile profile;
+  final ProfileEdit onEdit;
+  final double? bodyKg;
+  final ValueChanged<double> onWeight;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        'Name, height and weight are up to you. They stay on this phone.',
+        style: context.text.bodyMedium?.copyWith(color: context.pal.soft),
+      ),
+      const SizedBox(height: 14),
+      NameField(
+        name: profile.name,
+        onChanged: (name) => onEdit((p) => p.copyWith(name: name)),
+      ),
+      const SizedBox(height: 12),
+      Segmented(
+        values: WeightUnit.values,
+        selected: profile.unit,
+        label: (unit) => switch (unit) {
+          WeightUnit.kg => 'Kilograms',
+          WeightUnit.lb => 'Pounds',
+        },
+        onChanged: (unit) => onEdit((p) => p.copyWith(unit: unit)),
+      ),
+      const SizedBox(height: 12),
+      RowGroup([
+        LinkRow(
+          title: 'Height',
+          value: profile.heightCm == null
+              ? 'Add'
+              : heightText(profile.heightCm!, profile.unit),
+          onTap: () async {
+            final cm = await askHeight(
+              context,
+              cm: profile.heightCm,
+              unit: profile.unit,
+            );
+            if (cm != null) {
+              onEdit((p) => p.copyWith(heightCm: () => cm == 0 ? null : cm));
+            }
+          },
+        ),
+        LinkRow(
+          title: 'Weight',
+          value: bodyKg == null ? 'Add' : bodyWeightText(bodyKg!, profile.unit),
+          onTap: () async {
+            final kg = await askWeight(
+              context,
+              title: 'Your weight',
+              kg: bodyKg,
+              unit: profile.unit,
+            );
+            if (kg != null) onWeight(kg);
+          },
+        ),
+      ]),
+      const SectionTitle('Body in the drawings', top: 26),
+      FigureChoice(
+        selected: profile.figure,
+        onChanged: (figure) => onEdit((p) => p.copyWith(figure: figure)),
+      ),
+    ],
+  );
+}
 
 class GoalStep extends StatelessWidget {
   const GoalStep({super.key, required this.profile, required this.onEdit});
@@ -34,36 +116,6 @@ class GoalStep extends StatelessWidget {
           selected: profile.goal == goal,
           onTap: () => onEdit((p) => p.copyWith(goal: goal)),
         ),
-    ],
-  );
-}
-
-class AboutStep extends StatelessWidget {
-  const AboutStep({super.key, required this.profile, required this.onEdit});
-
-  final Profile profile;
-  final ProfileEdit onEdit;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExperienceChoice(profile: profile, onEdit: onEdit),
-      const SectionTitle('Weights in', top: 18),
-      Segmented(
-        values: WeightUnit.values,
-        selected: profile.unit,
-        label: (unit) => switch (unit) {
-          WeightUnit.kg => 'Kilograms',
-          WeightUnit.lb => 'Pounds',
-        },
-        onChanged: (unit) => onEdit((p) => p.copyWith(unit: unit)),
-      ),
-      const SectionTitle('Body in the drawings', top: 26),
-      FigureChoice(
-        selected: profile.figure,
-        onChanged: (figure) => onEdit((p) => p.copyWith(figure: figure)),
-      ),
     ],
   );
 }

@@ -6,13 +6,16 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/pal_root.dart';
 import '../../core/build.dart';
 import '../../core/theme/pal_theme.dart';
+import '../../core/utils/body.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/rows.dart';
 import '../../models/exercise.dart';
 import '../../models/profile.dart';
 import '../../providers/providers.dart';
 import '../setup/steps.dart';
 import 'backup_actions.dart';
+import 'body_sheets.dart';
 
 /// The person's answers, their data and how PAL behaves.
 class YouScreen extends ConsumerWidget {
@@ -21,6 +24,9 @@ class YouScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final bodyKg = ref.watch(bodyWeightProvider);
+    final cm = profile.heightCm;
+    final bmi = bodyKg == null || cm == null ? null : bodyMassIndex(bodyKg, cm);
     void change(Profile Function(Profile profile) edit) =>
         ref.read(profileProvider.notifier).change(edit);
     return Scaffold(
@@ -33,9 +39,64 @@ class YouScreen extends ConsumerWidget {
               header: true,
               child: Text('You', style: context.text.headlineLarge),
             ),
-            const SectionTitle('Training', top: 22),
-            _Rows([
-              _Row(
+            const SizedBox(height: 18),
+            RowGroup([
+              LinkRow(
+                title: 'Name',
+                value: profile.name.isEmpty ? 'Add' : profile.name,
+                onTap: () async {
+                  final name = await askName(context, profile.name);
+                  if (name != null) change((p) => p.copyWith(name: name));
+                },
+              ),
+              LinkRow(
+                title: 'Height',
+                value: cm == null ? 'Add' : heightText(cm, profile.unit),
+                onTap: () async {
+                  final height = await askHeight(
+                    context,
+                    cm: cm,
+                    unit: profile.unit,
+                  );
+                  if (height != null) {
+                    change(
+                      (p) => p.copyWith(
+                        heightCm: () => height == 0 ? null : height,
+                      ),
+                    );
+                  }
+                },
+              ),
+              LinkRow(
+                title: 'Weight',
+                detail: 'Your chart is under Progress',
+                value: bodyKg == null
+                    ? 'Add'
+                    : bodyWeightText(bodyKg, profile.unit),
+                onTap: () async {
+                  final kg = await askWeight(
+                    context,
+                    title: 'Body weight, today',
+                    kg: bodyKg,
+                    unit: profile.unit,
+                  );
+                  if (kg != null) {
+                    await ref
+                        .read(weightsProvider.notifier)
+                        .save(ref.read(servicesProvider).now(), kg);
+                  }
+                },
+              ),
+              if (bmi != null)
+                LinkRow(
+                  title: 'BMI',
+                  value: number(bmi),
+                  onTap: () => explainBmi(context, bmi),
+                ),
+            ]),
+            const SectionTitle('Training'),
+            RowGroup([
+              LinkRow(
                 title: 'Goal',
                 value: profile.goal.label,
                 onTap: () => _change(
@@ -46,7 +107,7 @@ class YouScreen extends ConsumerWidget {
                       GoalStep(profile: profile, onEdit: edit),
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Experience',
                 value: profile.experience.label,
                 onTap: () => _change(
@@ -57,7 +118,7 @@ class YouScreen extends ConsumerWidget {
                       ExperienceChoice(profile: profile, onEdit: edit),
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Place',
                 value: profile.access == GymAccess.home
                     ? '${plural(profile.equipment.length, 'thing')} at hand'
@@ -70,7 +131,7 @@ class YouScreen extends ConsumerWidget {
                       PlaceStep(profile: profile, onEdit: edit),
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Workout length',
                 value: '${profile.minutes} min',
                 onTap: () => _change(
@@ -86,7 +147,7 @@ class YouScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Days and split',
                 onTap: () => context.push('/setup?from=days'),
               ),
@@ -105,8 +166,8 @@ class YouScreen extends ConsumerWidget {
                   : change((p) => p.copyWith(unit: unit, steps: const {})),
             ),
             const SizedBox(height: 10),
-            _Rows([
-              _Row(
+            RowGroup([
+              LinkRow(
                 title: 'Smallest jumps in your gym',
                 onTap: () => showPalSheet<void>(
                   context,
@@ -127,8 +188,8 @@ class YouScreen extends ConsumerWidget {
               onChanged: (mode) => change((p) => p.copyWith(appearance: mode)),
             ),
             const SizedBox(height: 10),
-            _Rows([
-              _Row(
+            RowGroup([
+              LinkRow(
                 title: 'Body drawing',
                 value: profile.figure == BodyFigure.male ? 'Male' : 'Female',
                 onTap: () => showPalSheet<void>(
@@ -152,6 +213,14 @@ class YouScreen extends ConsumerWidget {
                 onChanged: (on) => change((p) => p.copyWith(restTimer: on)),
               ),
               SwitchRow(
+                title: 'Coach',
+                detail:
+                    'Speaks up on Today when a lift stands still or you '
+                    'stay away',
+                value: profile.coach,
+                onChanged: (on) => change((p) => p.copyWith(coach: on)),
+              ),
+              SwitchRow(
                 title: 'Photo reminder',
                 detail: 'On Today, four weeks after your last photos',
                 value: profile.photoReminder,
@@ -159,10 +228,18 @@ class YouScreen extends ConsumerWidget {
               ),
             ]),
             const SectionTitle('Your data'),
-            _Rows([
-              _Row(title: 'Privacy', onTap: () => context.push('/you/privacy')),
+            RowGroup([
+              LinkRow(
+                title: 'Bring workouts from another app',
+                detail: 'From Strong, Hevy or FitNotes',
+                onTap: () => context.push('/you/import'),
+              ),
+              LinkRow(
+                title: 'Privacy',
+                onTap: () => context.push('/you/privacy'),
+              ),
               Builder(
-                builder: (context) => _Row(
+                builder: (context) => LinkRow(
                   title: 'Save a backup',
                   detail:
                       'Everything in one file, photos included. Anyone who '
@@ -170,24 +247,24 @@ class YouScreen extends ConsumerWidget {
                   onTap: () => saveBackup(context, ref),
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Restore a backup',
                 onTap: () => restoreBackup(context, ref, ask: true),
               ),
-              _Row(
+              LinkRow(
                 title: 'Delete everything',
                 danger: true,
                 onTap: () => _deleteEverything(context, ref),
               ),
             ]),
             const SectionTitle('About'),
-            _Rows([
-              _Row(
+            RowGroup([
+              LinkRow(
                 title: 'How PAL decides',
                 onTap: () => context.push('/you/how'),
               ),
               if (palContact.isNotEmpty)
-                _Row(
+                LinkRow(
                   title: 'Write to us',
                   onTap: () => launchUrl(
                     Uri(
@@ -198,7 +275,7 @@ class YouScreen extends ConsumerWidget {
                   ),
                 ),
               // RepDB's licence asks for this link, in these words.
-              _Row(
+              LinkRow(
                 title: 'Exercise data by RepDB (repdb.co)',
                 detail: 'The drawings that show how to do an exercise',
                 onTap: () => launchUrl(
@@ -206,7 +283,7 @@ class YouScreen extends ConsumerWidget {
                   mode: LaunchMode.externalApplication,
                 ),
               ),
-              _Row(
+              LinkRow(
                 title: 'Licences',
                 onTap: () => showLicensePage(
                   context: context,
@@ -394,131 +471,4 @@ class _Jumps extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Rows that belong together, with a line between them.
-class _Rows extends StatelessWidget {
-  const _Rows(this.rows);
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const Divider(indent: 16, endIndent: 16),
-          row,
-        ],
-      ],
-    ),
-  );
-}
-
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.title,
-    required this.onTap,
-    this.value,
-    this.detail,
-    this.danger = false,
-  });
-
-  final String title;
-  final String? value;
-  final String? detail;
-  final bool danger;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.pal;
-    final answer = value == null
-        ? null
-        : Text(value!, style: context.text.bodyMedium?.copyWith(color: c.soft));
-    final large = largeText(context);
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: context.text.titleMedium?.copyWith(
-                          color: danger ? c.danger : null,
-                        ),
-                      ),
-                      if (detail != null)
-                        Text(detail!, style: context.text.bodySmall),
-                      if (large && answer != null) answer,
-                    ],
-                  ),
-                ),
-                if (!large && answer != null)
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: answer,
-                    ),
-                  ),
-                if (!danger) Icon(Icons.chevron_right, color: c.faint),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Something that is on or off.
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.detail,
-  });
-
-  final String title;
-  final String? detail;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      onTap: () => onChanged(!value),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: context.text.titleMedium),
-                  if (detail != null)
-                    Text(detail!, style: context.text.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Switch(value: value, onChanged: onChanged),
-          ],
-        ),
-      ),
-    ),
-  );
 }

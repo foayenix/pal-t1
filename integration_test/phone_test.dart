@@ -39,6 +39,12 @@ Future<void> firstDay(
   await tester.picture('welcome');
 
   await tester.go(find.textContaining('18 or older'));
+  await tester.enterText(find.byType(TextField), 'Sam');
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.go(find.text('Height'));
+  await tester.go(find.text('Save'));
+  await tester.picture('you');
+  await tester.go(find.text('Continue'));
   await tester.go(find.text('Continue'));
   await tester.go(find.text('Regular'));
   await tester.go(find.text('Continue'));
@@ -51,6 +57,7 @@ Future<void> firstDay(
   await tester.go(find.text('Use this plan'));
   final start = find.textContaining(RegExp('Start workout|Start it today'));
   await tester.see(start);
+  await tester.see(find.text('Hi Sam'));
   await tester.picture('today');
 
   await tester.go(start);

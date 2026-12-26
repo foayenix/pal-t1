@@ -61,6 +61,8 @@ enum AppearanceMode { system, light, dark }
 /// The answers from the first screens and the settings.
 class Profile {
   const Profile({
+    this.name = '',
+    this.heightCm,
     this.goal = Goal.muscle,
     this.experience = Experience.beginner,
     this.unit = WeightUnit.kg,
@@ -72,6 +74,8 @@ class Profile {
     this.steps = const {},
     this.restTimer = true,
     this.photoReminder = true,
+    this.coach = true,
+    this.quiet = const {},
     this.onboarded = false,
     this.scanConsentAt,
     this.photoConsentAt,
@@ -82,6 +86,8 @@ class Profile {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(json[key] as int);
     return Profile(
+      name: json['name'] as String? ?? '',
+      heightCm: (json['heightCm'] as num?)?.toDouble(),
       goal: Goal.values.byName(json['goal'] as String),
       experience: Experience.values.byName(json['experience'] as String),
       unit: WeightUnit.values.byName(json['unit'] as String),
@@ -96,12 +102,24 @@ class Profile {
       },
       restTimer: json['restTimer'] as bool,
       photoReminder: json['photoReminder'] as bool? ?? true,
+      coach: json['coach'] as bool? ?? true,
+      quiet: {
+        for (final entry in (json['quiet'] as Map? ?? const {}).entries)
+          entry.key as String: DateTime.fromMillisecondsSinceEpoch(
+            entry.value as int,
+          ),
+      },
       onboarded: json['onboarded'] as bool,
       scanConsentAt: date('scanConsentAt'),
       photoConsentAt: date('photoConsentAt'),
     );
   }
 
+  /// What PAL calls the person, or empty.
+  final String name;
+
+  /// Null when it was not entered. Body weight has a log of its own.
+  final double? heightCm;
   final Goal goal;
   final Experience experience;
   final WeightUnit unit;
@@ -119,6 +137,12 @@ class Profile {
 
   /// Ask for new progress photos every four weeks.
   final bool photoReminder;
+
+  /// Whether the coach may say something on Today.
+  final bool coach;
+
+  /// What the person waved away on Today, and until when it stays away.
+  final Map<String, DateTime> quiet;
   final bool onboarded;
 
   /// When the person agreed to send equipment photos, or null.
@@ -142,6 +166,8 @@ class Profile {
   }
 
   Profile copyWith({
+    String? name,
+    double? Function()? heightCm,
     Goal? goal,
     Experience? experience,
     WeightUnit? unit,
@@ -153,10 +179,14 @@ class Profile {
     Map<LoadType, double>? steps,
     bool? restTimer,
     bool? photoReminder,
+    bool? coach,
+    Map<String, DateTime>? quiet,
     bool? onboarded,
     DateTime? Function()? scanConsentAt,
     DateTime? Function()? photoConsentAt,
   }) => Profile(
+    name: name ?? this.name,
+    heightCm: heightCm == null ? this.heightCm : heightCm(),
     goal: goal ?? this.goal,
     experience: experience ?? this.experience,
     unit: unit ?? this.unit,
@@ -168,6 +198,8 @@ class Profile {
     steps: steps ?? this.steps,
     restTimer: restTimer ?? this.restTimer,
     photoReminder: photoReminder ?? this.photoReminder,
+    coach: coach ?? this.coach,
+    quiet: quiet ?? this.quiet,
     onboarded: onboarded ?? this.onboarded,
     scanConsentAt: scanConsentAt == null ? this.scanConsentAt : scanConsentAt(),
     photoConsentAt: photoConsentAt == null
@@ -176,6 +208,8 @@ class Profile {
   );
 
   Map<String, dynamic> toJson() => {
+    'name': name,
+    'heightCm': heightCm,
     'goal': goal.name,
     'experience': experience.name,
     'unit': unit.name,
@@ -187,6 +221,11 @@ class Profile {
     'steps': {for (final entry in steps.entries) entry.key.id: entry.value},
     'restTimer': restTimer,
     'photoReminder': photoReminder,
+    'coach': coach,
+    'quiet': {
+      for (final entry in quiet.entries)
+        entry.key: entry.value.millisecondsSinceEpoch,
+    },
     'onboarded': onboarded,
     'scanConsentAt': scanConsentAt?.millisecondsSinceEpoch,
     'photoConsentAt': photoConsentAt?.millisecondsSinceEpoch,

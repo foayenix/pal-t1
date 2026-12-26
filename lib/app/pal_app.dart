@@ -40,7 +40,10 @@ class _PalAppState extends ConsumerState<PalApp> {
           ref.read(activeWorkoutProvider.future),
         ).wait;
         if (next != null && mounted) {
-          await ref.read(dayTargetsProvider(next.day.id).future);
+          await (
+            ref.read(dayTargetsProvider(next.day.id).future),
+            ref.read(coachProvider.future),
+          ).wait;
         }
       }
     } catch (_) {

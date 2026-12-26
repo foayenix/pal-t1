@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/workout.dart';
+import '../services/import/past_workouts.dart';
+import '../services/import/workout_file.dart';
 import 'app_database.dart';
 
 /// Workouts, from the first set to the history. Every change is written at
@@ -222,6 +224,88 @@ class WorkoutRepository {
     );
   });
 
+  /// Adds workouts from before PAL, and returns how many. One that starts in
+  /// the same minute as a workout in the log is that workout, and stays out.
+  Future<int> addPast(
+    List<PastWorkout> workouts,
+    GymApp app,
+  ) => _db.transaction((txn) async {
+    final known = {
+      for (final row in await txn.query('workouts', columns: ['started_at']))
+        _minute(dateFrom(row['started_at'])),
+    };
+    Future<int> next(String table) async =>
+        (Sqflite.firstIntValue(
+              await txn.rawQuery('SELECT MAX(id) FROM $table'),
+            ) ??
+            0) +
+        1;
+    // Asking SQLite for each id would take one call for every set.
+    var workoutId = await next('workouts');
+    var exerciseId = await next('workout_exercises');
+    final batch = txn.batch();
+    var added = 0;
+    for (final workout in workouts) {
+      if (!known.add(_minute(workout.startedAt))) continue;
+      batch.insert('workouts', {
+        'id': workoutId,
+        'name': workout.name,
+        'started_at': workout.startedAt.millisecondsSinceEpoch,
+        'finished_at': workout.finishedAt.millisecondsSinceEpoch,
+        'source': app.name,
+      });
+      for (final (position, (exercise, sets)) in workout.exercises.indexed) {
+        batch.insert('workout_exercises', {
+          'id': exerciseId,
+          'workout_id': workoutId,
+          'position': position,
+          'exercise': exercise,
+          'target': jsonEncode(pastTarget(sets, app).toJson()),
+        });
+        for (final (i, set) in sets.indexed) {
+          batch.insert('sets', {
+            'workout_exercise_id': exerciseId,
+            'position': i,
+            'weight_kg': set.weightKg,
+            'reps': set.reps,
+            'warmup': set.warmup ? 1 : 0,
+            'done_at': workout.finishedAt.millisecondsSinceEpoch,
+          });
+        }
+        exerciseId++;
+      }
+      workoutId++;
+      added++;
+    }
+    await batch.commit(noResult: true);
+    return added;
+  });
+
+  static int _minute(DateTime date) => date.millisecondsSinceEpoch ~/ 60000;
+
+  /// How many of [workouts] are in the log already.
+  Future<int> countKnown(List<PastWorkout> workouts) async {
+    final rows = await _db.query('workouts', columns: ['started_at']);
+    final known = {
+      for (final row in rows) _minute(dateFrom(row['started_at'])),
+    };
+    return workouts
+        .where((workout) => known.contains(_minute(workout.startedAt)))
+        .length;
+  }
+
+  /// How many workouts in the log came from another app.
+  Future<int> countPast() async =>
+      Sqflite.firstIntValue(
+        await _db.rawQuery(
+          'SELECT COUNT(*) FROM workouts WHERE source IS NOT NULL',
+        ),
+      ) ??
+      0;
+
+  Future<void> removePast() =>
+      _db.delete('workouts', where: 'source IS NOT NULL');
+
   Future<void> delete(int id) =>
       _db.delete('workouts', where: 'id = ?', whereArgs: [id]);
 
@@ -273,13 +357,15 @@ class WorkoutRepository {
 
   Future<List<Workout>> _load(List<Map<String, Object?>> rows) async {
     if (rows.isEmpty) return const [];
-    final ids = [for (final row in rows) row['id'] as int];
-    final exercises = await _db.query(
-      'workout_exercises',
-      where: 'workout_id IN (${_marks(ids)})',
-      whereArgs: ids,
-      orderBy: 'position, id',
-    );
+    final exercises = [
+      for (final ids in _parts([for (final row in rows) row['id'] as int]))
+        ...await _db.query(
+          'workout_exercises',
+          where: 'workout_id IN (${_marks(ids)})',
+          whereArgs: ids,
+          orderBy: 'position, id',
+        ),
+    ];
     final sets = await _setsFor([for (final e in exercises) e['id'] as int]);
     final byWorkout = <int, List<WorkoutExercise>>{};
     for (final row in exercises) {
@@ -312,9 +398,7 @@ class WorkoutRepository {
 
   Future<Map<int, List<LoggedSet>>> _setsFor(List<int> ids) async {
     final result = <int, List<LoggedSet>>{};
-    // SQLite limits how many values one query may carry.
-    for (var i = 0; i < ids.length; i += 500) {
-      final part = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+    for (final part in _parts(ids)) {
       final rows = await _db.query(
         'sets',
         where: 'workout_exercise_id IN (${_marks(part)})',
@@ -336,6 +420,13 @@ class WorkoutRepository {
       }
     }
     return result;
+  }
+
+  /// SQLite limits how many values one query may carry.
+  static Iterable<List<int>> _parts(List<int> ids) sync* {
+    for (var i = 0; i < ids.length; i += 500) {
+      yield ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+    }
   }
 
   static Effort? _effort(Object? name) =>

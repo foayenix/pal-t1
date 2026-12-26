@@ -74,7 +74,7 @@ class _ImportButtonState extends ConsumerState<ImportButton> {
             ),
           ),
           pose: pose,
-          date: dateTaken(bytes) ?? now,
+          date: _known(dateTaken(bytes), now),
           now: now,
           yes: 'Add photo',
           onSkip: files.length == 1 ? null : () => skip = true,
@@ -106,6 +106,10 @@ class _ImportButtonState extends ConsumerState<ImportButton> {
     );
   }
 
+  /// A camera whose clock runs ahead knows no more than one without.
+  static DateTime? _known(DateTime? date, DateTime now) =>
+      date == null || date.isAfter(now) ? null : date;
+
   @override
   Widget build(BuildContext context) {
     final onPressed = _waiting ? null : _import;
@@ -133,14 +137,15 @@ class _ImportButtonState extends ConsumerState<ImportButton> {
   }
 }
 
-/// Asks which pose a photo shows and when it was taken. With [onSkip] there is
+/// Asks which pose a photo shows and when it was taken. Without a [date] the
+/// person has to pick one: a wrong date is worse than a tap. With [onSkip] there is
 /// a button to leave the photo out.
 Future<PhotoDetails?> askPhotoDetails(
   BuildContext context, {
   required String title,
   required Widget picture,
   required Pose pose,
-  required DateTime date,
+  required DateTime? date,
   required DateTime now,
   required String yes,
   VoidCallback? onSkip,
@@ -169,7 +174,7 @@ class _DetailsForm extends StatefulWidget {
 
   final Widget picture;
   final Pose pose;
-  final DateTime date;
+  final DateTime? date;
   final DateTime now;
   final String yes;
   final VoidCallback? onSkip;
@@ -180,14 +185,12 @@ class _DetailsForm extends StatefulWidget {
 
 class _DetailsFormState extends State<_DetailsForm> {
   late Pose _pose = widget.pose;
-  late DateTime _date = widget.date.isAfter(widget.now)
-      ? widget.now
-      : widget.date;
+  late DateTime? _date = widget.date;
 
   Future<void> _pickDate() async {
     final day = await showDatePicker(
       context: context,
-      initialDate: _date,
+      initialDate: _date ?? widget.now,
       firstDate: DateTime(1990),
       lastDate: widget.now,
       helpText: 'When was it taken?',
@@ -197,15 +200,14 @@ class _DetailsFormState extends State<_DetailsForm> {
           MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!),
     );
     if (day == null) return;
-    setState(
-      () => _date = DateTime(
-        day.year,
-        day.month,
-        day.day,
-        _date.hour,
-        _date.minute,
-      ),
+    final date = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      _date?.hour ?? 12,
+      _date?.minute ?? 0,
     );
+    setState(() => _date = date.isAfter(widget.now) ? widget.now : date);
   }
 
   @override
@@ -235,11 +237,24 @@ class _DetailsFormState extends State<_DetailsForm> {
       ElevatedButton.icon(
         onPressed: _pickDate,
         icon: const Icon(Icons.calendar_today_outlined, size: 20),
-        label: Text(shortDate(_date)),
+        label: Text(
+          _date == null ? 'Pick the day it was taken' : shortDate(_date!),
+        ),
       ),
+      if (widget.date == null) ...[
+        const SizedBox(height: 8),
+        Text(
+          'This picture does not say when it was taken. Screenshots and '
+          'pictures from a chat lose that.',
+          textAlign: TextAlign.center,
+          style: context.text.bodySmall,
+        ),
+      ],
       const SizedBox(height: 18),
       FilledButton(
-        onPressed: () => Navigator.pop(context, (pose: _pose, date: _date)),
+        onPressed: _date == null
+            ? null
+            : () => Navigator.pop(context, (pose: _pose, date: _date!)),
         child: Text(widget.yes),
       ),
       if (widget.onSkip != null)

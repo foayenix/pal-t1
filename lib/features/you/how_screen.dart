@@ -74,6 +74,15 @@ class HowScreen extends ConsumerWidget {
             'biceps.',
       ),
       (
+        'The coach',
+        'It works by rules too, on your phone and without AI. It speaks up '
+            'when you miss two training days in a row, when a lift has not '
+            'moved for six weeks, or when you do less than 60% of your plan '
+            'for four weeks. First it looks at how often you trained, and only '
+            'then at the exercise. When a trade is worth trying is a rule of '
+            'thumb, not a result of research.',
+      ),
+      (
         'Photos',
         'Muscle grows slowly. In ten weeks of training, beginners gained about '
             '10% in the size of their thigh muscle, which is hard to see. So '

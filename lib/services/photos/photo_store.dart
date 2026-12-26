@@ -87,7 +87,7 @@ class PhotoStore {
   /// The kinds of files [deleteCopies] looks for.
   static const _copies = {
     '.jpg', '.jpeg', '.png', '.heic', '.heif', '.webp', '.gif', //
-    '.bmp', '.tif', '.tiff', '.dng', '.avif', '.zip',
+    '.bmp', '.tif', '.tiff', '.dng', '.avif', '.zip', '.csv',
   };
 
   File file(String name) => File(p.join(folder.path, name));
@@ -111,7 +111,7 @@ class PhotoStore {
     }
   }
 
-  /// Deletes the copies of photos and backups that the camera, the pickers and
+  /// Deletes the copies of photos, backups and old logs that the camera, the pickers and
   /// the share sheet leave in a [temporary] folder of the app. A photo that was
   /// deleted in PAL must not live on there.
   Future<void> deleteCopies(Directory temporary) async {

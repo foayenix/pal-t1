@@ -18,6 +18,7 @@ import '../features/today/today_screen.dart';
 import '../features/workout/report_screen.dart';
 import '../features/workout/workout_screen.dart';
 import '../features/you/how_screen.dart';
+import '../features/you/import_screen.dart';
 import '../features/you/privacy_screen.dart';
 import '../features/you/you_screen.dart';
 import '../providers/providers.dart';
@@ -67,7 +68,7 @@ GoRouter buildRouter(WidgetRef ref) {
         (state) => SetupScreen(
           from:
               SetupStep.values.asNameMap()[state.uri.queryParameters['from']] ??
-              SetupStep.goal,
+              SetupStep.you,
         ),
       ),
       full(
@@ -113,6 +114,7 @@ GoRouter buildRouter(WidgetRef ref) {
         (state) => ExerciseScreen(id: state.pathParameters['id']!),
       ),
       full('/you/privacy', (_) => const PrivacyScreen()),
+      full('/you/import', (_) => const ImportScreen()),
       full('/you/how', (_) => const HowScreen()),
     ],
   );

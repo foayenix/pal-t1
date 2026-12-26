@@ -15,6 +15,7 @@ import '../../services/training/plan_builder.dart';
 import '../../services/training/schedule.dart';
 import '../../services/training/volume.dart';
 import '../exercise/exercise_row.dart';
+import 'coach_card.dart';
 import 'week_strip.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -47,6 +48,7 @@ class TodayScreen extends ConsumerWidget {
                   _Week(plan: plan),
                   const SizedBox(height: 12),
                   if (active == null) ...[
+                    const CoachCard(),
                     _DayExercises(day: next.day),
                     const _PhotoReminder(),
                   ] else
@@ -71,7 +73,9 @@ class _Heading extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(libraryProvider);
-    final figure = ref.watch(profileProvider.select((p) => p.figure));
+    final (figure, name) = ref.watch(
+      profileProvider.select((p) => (p.figure, p.name)),
+    );
     final today = ref.watch(todayProvider);
     final running = active;
     final items = next.day.items;
@@ -96,6 +100,11 @@ class _Heading extends ConsumerWidget {
       text: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (name.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text('Hi $name', style: context.text.titleMedium),
+            ),
           Text(
             when,
             style: context.text.titleSmall?.copyWith(

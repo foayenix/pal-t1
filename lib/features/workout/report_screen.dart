@@ -101,7 +101,9 @@ class ReportScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _Numbers(
                     values: [
-                      (duration(workout.duration), 'time'),
+                      // Another app may not have kept it.
+                      if (workout.duration > Duration.zero)
+                        (duration(workout.duration), 'time'),
                       (
                         '${workout.setsDone}',
                         workout.setsDone == 1 ? 'set' : 'sets',

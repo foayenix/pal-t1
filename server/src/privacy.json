@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-26",
   "sections": [
     {
       "title": "In short",
@@ -11,7 +11,8 @@
     {
       "title": "What stays on your phone",
       "text": [
-        "Your answers about training, your plan, workouts, body weight, progress photos and check-ins are kept in PAL's own folder on your phone. Other apps cannot open it, and we cannot see it.",
+        "Your name and height if you enter them, your answers about training, your plan, workouts, body weight, progress photos and check-ins are kept in PAL's own folder on your phone. Other apps cannot open it, and we cannot see it.",
+        "Workouts that you bring from another app are read on your phone too. The file goes nowhere else.",
         "Progress photos do not go into your photo library. PAL removes the location from every photo it keeps.",
         "If your phone backs up its apps, PAL can be part of that backup. On iPhone this includes your photos. On Android it leaves the photos out, because they do not fit. That backup belongs to your Apple or Google account. We have no access to it."
       ]

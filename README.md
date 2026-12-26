@@ -6,6 +6,8 @@ A gym app for Android and iPhone. It plans your week, tells you what to lift nex
 
 - **Plans your week.** You say which days you train and what each day is for, such as Monday arms and shoulders, Tuesday back and arms. PAL picks the exercises, sets, reps and rests for your equipment and your time. It knows which lifts are compound and which muscles each one trains. It warns you when two days get in each other's way.
 - **Adapts from your log.** After every workout it works out the next weight and reps, and says why.
+- **Speaks up.** A coach on the first page says something when a lift has not moved for six weeks, when you stay away, or when your plan has more days than you do. It works by rules on the phone, without AI.
+- **Takes your old log.** It reads the CSV files that Strong, Hevy and FitNotes export, so the first weights are your real ones.
 - **Explains equipment.** Take a photo of a machine and PAL names it, shows how to use it, and says how it fits into today's workout: part of it, a swap for something, or better on another day.
 - **Shows your growth.** Take photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year.
 - **Checks your plan.** After four weeks you can compare photos, by yourself or with AI. After eight, and together with your log, they can suggest more sets for an area that stays behind. Photos never change your weights, because a photo cannot show how strong you are.

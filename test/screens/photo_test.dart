@@ -81,6 +81,30 @@ void main() {
     expect(import, findsOne);
   });
 
+  inEveryLook('an old photo without a date', (tester, look) async {
+    final services = await tester.openPal(
+      () => demo(now: now, profile: look.person),
+    );
+    ImagePickerPlatform.instance = FakeLibrary([
+      (await tester.runAsync(() => paintedJpeg(const MannequinScene())))!,
+    ]);
+    await tester.tap(find.text('Progress'));
+    await tester.work(8);
+    await tester.go(find.text('Add photos you already have'));
+    await tester.waitFor(find.text('Pick the day it was taken'));
+    await tester.shot('import_no_date');
+    // Never today without asking.
+    await tester.go(find.text('Add photo'));
+    expect(await tester.runAsync(services.progress.photos), isEmpty);
+    await tester.go(find.text('Pick the day it was taken'));
+    await tester.go(find.text('2'));
+    await tester.go(find.text('OK'));
+    await tester.go(find.text('Add photo'));
+    await tester.waitFor(find.textContaining('1 photo added.'));
+    final photos = (await tester.runAsync(services.progress.photos))!;
+    expect(photos.single.takenAt, DateTime(2027, 3, 2, 12));
+  });
+
   inEveryLook('one photo', (tester, look) async {
     final services = await tester.openPal(
       () => demo(now: now, photoMonths: 3, profile: look.person),

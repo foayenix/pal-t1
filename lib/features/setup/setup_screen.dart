@@ -13,6 +13,7 @@ import 'steps.dart';
 import 'week_draft.dart';
 
 enum SetupStep {
+  you('Who is training?'),
   goal('What are you training for?'),
   about('How long have you been lifting?'),
   place('Where do you train?'),
@@ -28,7 +29,7 @@ enum SetupStep {
 /// The questions that make a plan. Someone who has a plan starts at a later
 /// step to change it.
 class SetupScreen extends ConsumerStatefulWidget {
-  const SetupScreen({super.key, this.from = SetupStep.goal});
+  const SetupScreen({super.key, this.from = SetupStep.you});
 
   final SetupStep from;
 
@@ -41,6 +42,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   late WeekDraft _week;
   late SetupStep _step = widget.from;
   Plan? _plan;
+
+  /// Goes into the weight log at the end, if the person entered one.
+  double? _bodyKg;
 
   /// Until the person picks days, the suggestion follows their experience.
   bool _pickedDays = false;
@@ -116,6 +120,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         .read(profileProvider.notifier)
         .change(
           (saved) => saved.copyWith(
+            name: _profile.name,
+            heightCm: () => _profile.heightCm,
             goal: _profile.goal,
             experience: _profile.experience,
             unit: _profile.unit,
@@ -126,6 +132,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             onboarded: true,
           ),
         );
+    if (_bodyKg case final kg?) {
+      await ref
+          .read(weightsProvider.notifier)
+          .save(ref.read(servicesProvider).now(), kg);
+    }
     if (mounted) context.go(first ? '/today' : '/plan');
   }
 
@@ -222,8 +233,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Widget _body() => switch (_step) {
+    SetupStep.you => YouStep(
+      profile: _profile,
+      onEdit: _edit,
+      bodyKg: _bodyKg,
+      onWeight: (kg) => setState(() => _bodyKg = kg),
+    ),
     SetupStep.goal => GoalStep(profile: _profile, onEdit: _edit),
-    SetupStep.about => AboutStep(profile: _profile, onEdit: _edit),
+    SetupStep.about => ExperienceChoice(profile: _profile, onEdit: _edit),
     SetupStep.place => PlaceStep(profile: _profile, onEdit: _edit),
     SetupStep.days => DaysStep(
       weekdays: _week.weekdays,

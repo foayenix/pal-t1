@@ -44,7 +44,11 @@ class LiftsView extends ConsumerWidget {
           i == 0 ? const SizedBox(height: 8) : const Divider(),
       itemBuilder: (context, i) => i == 0
           ? _Summary(lifts: lifts, changes: changes)
-          : _LiftRow(lift: lifts[i - 1], unit: unit),
+          : _LiftRow(
+              lift: lifts[i - 1],
+              unit: unit,
+              bodyKg: ref.watch(bodyWeightProvider),
+            ),
     );
   }
 }
@@ -93,10 +97,25 @@ class _Summary extends ConsumerWidget {
 }
 
 class _LiftRow extends StatelessWidget {
-  const _LiftRow({required this.lift, required this.unit});
+  const _LiftRow({
+    required this.lift,
+    required this.unit,
+    required this.bodyKg,
+  });
 
   final LiftProgress lift;
   final WeightUnit unit;
+
+  /// Null when the person entered no weight.
+  final double? bodyKg;
+
+  /// "1.2 times your weight", for the big lifts. Unlike BMI it says something
+  /// about strength.
+  String get _timesBody {
+    final body = bodyKg;
+    if (body == null || !lift.exercise.main) return '';
+    return ', ${number(lift.values.last / body)} times your weight';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +141,7 @@ class _LiftRow extends StatelessWidget {
                   Text(
                     lift.estimated && plain
                         ? 'About ${unit.fromKg(lift.values.last).round()} '
-                              '${unit.label} once'
+                              '${unit.label} once$_timesBody'
                         : 'Last: ${setText(lift.exercise, lift.best, unit)}',
                     style: context.text.bodySmall,
                   ),
