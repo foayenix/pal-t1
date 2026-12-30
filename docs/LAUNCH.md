@@ -113,7 +113,7 @@ flutter build ipa --dart-define-from-file=release.json
 - [ ] Scan opens the camera, asks for permission first, and names a machine.
 - [ ] The photo camera shows the outline, counts down and saves the photo. Try both lenses. The front one of an iPhone 17 or newer must show you upright.
 - [ ] Log a whole workout with one hand, in your gym. Lock the phone during a rest and unlock it again.
-- [ ] Turn on reminders for a few minutes from now on a training day and lock the phone. The reminder comes, on Android up to some minutes late, and a tap opens Today. Do the same on Android after a restart of the phone. Some Android phones stop apps in the background and swallow reminders until PAL is left out of battery saving.
+- [ ] Turn on reminders for a few minutes from now on a training day and lock the phone. The reminder comes, on Android up to an hour late, and a tap opens Today. Do the same on Android after a restart of the phone. Some Android phones stop apps in the background and swallow reminders until PAL is left out of battery saving.
 - [ ] Save a backup, delete the app, install it again and restore the backup.
 - [ ] Turn on the largest text size and dark mode.
 - [ ] Turn on flight mode. Everything but the scanner and the AI comparison must work.

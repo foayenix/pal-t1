@@ -90,7 +90,7 @@ Off until someone turns it on. A phone shows a reminder without asking PAL wheth
 | One | The same workout on the next training day, with nothing to make up. If that is more than a day away, also on the day after the missed one |
 | Two or more | How long it has been, and to do only the first two exercises |
 
-The fifth says that it is the last, and then PAL is quiet until someone opens it. A day that is trained stays quiet, also when the workout was not from the plan. Without another choice the time is an hour before most of the last ten workouts, or 17:00 as long as there are fewer than three.
+The fifth says that it is the last, and then PAL is quiet until someone opens it. A day that is trained stays quiet, also when the workout was not from the plan. Without another choice the time is an hour before most of the last ten workouts, or 17:00 as long as there are fewer than three. An iPhone is on time. Android can be up to an hour late, because it bundles such things to save battery.
 
 ## Workouts from another app
 

@@ -102,17 +102,18 @@ class PhoneReminders extends Reminders {
         title: reminder.title,
         body: reminder.text,
         scheduledDate: at,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'training',
             'Training reminders',
             channelDescription: 'On training days, and after a missed one',
-            styleInformation: BigTextStyleInformation(''),
+            // The whole text, also when it does not fit one line.
+            styleInformation: BigTextStyleInformation(reminder.text),
           ),
-          iOS: DarwinNotificationDetails(threadIdentifier: 'training'),
+          iOS: const DarwinNotificationDetails(threadIdentifier: 'training'),
         ),
-        // Android asks for a special permission to be on time to the minute.
-        // A few minutes do not matter here.
+        // Android may be up to an hour late with these. To be on time it wants
+        // a permission that people have to find in the settings.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }

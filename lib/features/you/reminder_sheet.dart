@@ -93,6 +93,14 @@ class _Reminders extends ConsumerWidget {
           'answer PAL stops until you open it again.',
           style: context.text.bodySmall,
         ),
+        if (Theme.of(context).platform == TargetPlatform.android) ...[
+          const SizedBox(height: 8),
+          Text(
+            'To save battery, Android can be up to an hour late. Pick a time '
+            'well before you train.',
+            style: context.text.bodySmall,
+          ),
+        ],
       ],
     );
   }
