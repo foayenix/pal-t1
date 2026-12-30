@@ -42,6 +42,7 @@ void main() {
     await tester.shot('setup_place');
     await tester.go(find.text('A gym'));
     await tester.go(find.text('Continue'));
+    await tester.go(find.text('Remind me on these days'));
     await tester.shot('setup_days');
     await tester.go(find.text('Continue'));
     await tester.shot('setup_split');
@@ -55,6 +56,7 @@ void main() {
     expect(find.text('Hi Sam'), findsOne);
     final saved = (await tester.runAsync(services.settings.loadProfile))!;
     expect((saved.name, saved.heightCm), ('Sam', 176));
+    expect(saved.remindAt, 17 * 60);
     final weights = (await tester.runAsync(services.progress.weights))!;
     expect(weights.single.kg, closeTo(81.4, .001));
 

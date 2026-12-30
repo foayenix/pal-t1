@@ -19,6 +19,7 @@ void main() {
   late DateTime now;
   late ProviderContainer container;
   late Directory folder;
+  late FakeReminders phone;
 
   setUp(() async {
     now = DateTime(2026, 3, 2, 18); // a Monday
@@ -37,6 +38,7 @@ void main() {
       photos: PhotoStore(Directory('${folder.path}/photos')),
       cache: Directory('${folder.path}/cache'),
       profile: gymProfile,
+      reminders: phone = FakeReminders(),
       now: () => now,
     );
     container = ProviderContainer(
@@ -168,6 +170,49 @@ void main() {
     expect(changed.days.first.items.last.sets, item.sets + 2);
     final answered = (await container.read(checkInsProvider.future)).single;
     expect(answered.proposals.single.status, ProposalStatus.accepted);
+  });
+
+  group('reminders', () {
+    Future<List<(int, int, String)>> set() async => [
+      for (final reminder in await container.read(remindersProvider.future))
+        (reminder.at.day, reminder.at.hour, reminder.title),
+    ];
+
+    test('are off until someone wants them', () async {
+      expect(await set(), isEmpty);
+      expect(phone.asked, isFalse);
+    });
+
+    test('follow the time, the log and the phone', () async {
+      await phone.ask();
+      final profile = container.read(profileProvider.notifier);
+      await profile.change((p) => p.copyWith(remindAt: () => 19 * 60));
+      final [first, second] = (await container.read(planProvider.future))!.days;
+      expect((await set()).first, (2, 19, '${first.name} today'));
+      await profile.change((p) => p.copyWith(remindAt: () => 17 * 60));
+      expect((await set()).first.$1, 3, reason: 'five has passed today');
+      await profile.change((p) => p.copyWith(remindAt: () => 19 * 60));
+
+      // Whoever trains now needs no reminder of it, and no false one later.
+      final log = container.read(activeWorkoutProvider.notifier);
+      await log.start(first);
+      expect((await set()).first, (3, 19, '${second.name} today'));
+      await log.discard();
+      expect((await set()).first, (2, 19, '${first.name} today'));
+
+      await log.start(first);
+      final exercise = (await active()).exercises.first;
+      await log.setDone(exercise.sets.first, done: true);
+      final id = (await log.finish())!;
+      expect((await set()).first, (3, 19, '${second.name} today'));
+      await container.read(servicesProvider).workouts.delete(id);
+      container.read(logVersionProvider.notifier).bump();
+      expect((await set()).first, (2, 19, '${first.name} today'));
+
+      phone.agrees = false;
+      container.read(todayProvider.notifier).refresh();
+      expect(await set(), isEmpty);
+    });
   });
 
   test('permission counts only for the current privacy text', () {

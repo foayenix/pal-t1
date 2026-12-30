@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/pal_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../providers/providers.dart';
+import '../../services/reminders/reminder_plan.dart';
 import '../../services/training/check_in_rules.dart';
 import '../../services/training/volume.dart';
 
@@ -81,6 +82,14 @@ class HowScreen extends ConsumerWidget {
             'for four weeks. First it looks at how often you trained, and only '
             'then at the exercise. When a trade is worth trying is a rule of '
             'thumb, not a result of research.',
+      ),
+      (
+        'Reminders',
+        'Your phone holds up to $maxReminders at a time, and PAL writes them '
+            'again whenever you open it or finish a workout. A training day '
+            'you miss moves on to the next one, so there is nothing to make '
+            'up. After two missed days the reminder asks for two exercises '
+            'only: a short workout is easier to start.',
       ),
       (
         'Photos',

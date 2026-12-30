@@ -113,6 +113,7 @@ flutter build ipa --dart-define-from-file=release.json
 - [ ] Scan opens the camera, asks for permission first, and names a machine.
 - [ ] The photo camera shows the outline, counts down and saves the photo. Try both lenses. The front one of an iPhone 17 or newer must show you upright.
 - [ ] Log a whole workout with one hand, in your gym. Lock the phone during a rest and unlock it again.
+- [ ] Turn on reminders for a few minutes from now on a training day and lock the phone. The reminder comes, on Android up to some minutes late, and a tap opens Today. Do the same on Android after a restart of the phone. Some Android phones stop apps in the background and swallow reminders until PAL is left out of battery saving.
 - [ ] Save a backup, delete the app, install it again and restore the backup.
 - [ ] Turn on the largest text size and dark mode.
 - [ ] Turn on flight mode. Everything but the scanner and the AI comparison must work.
@@ -167,7 +168,7 @@ Never use a customer's progress photo in a listing or an ad without written perm
 - **Misuse of the server.** The daily limits stop ordinary overuse. Someone determined can fake installs and use up the day's requests. Play Integrity and App Attest would stop that.
 - **Exercise drawings.** 102 of the 113 exercises have them. They are RepDB's free set, made with the help of AI, and some pictures in that set are wrong. The ones in PAL were compared with its steps one by one, but not by a trainer, so ask one to look through them. The licence wants the RepDB link under You to stay. RepDB also [sells](https://repdb.co/pricing) moving versions, without that link.
 - **Money.** The app is free and has no payment in it. Each scan costs you something, so decide how that gets paid before you advertise.
-- **Not built:** accounts and sync between phones, reminders, videos of the movements, iPad, other languages than English.
+- **Not built:** accounts and sync between phones, videos of the movements, iPad, other languages than English.
 
 ## Sending an update
 

@@ -19,6 +19,7 @@ import '../repositories/settings_repository.dart';
 import '../repositories/workout_repository.dart';
 import 'backup/backup_service.dart';
 import 'photos/photo_store.dart';
+import 'reminders/reminders.dart';
 import 'vision/recognition_api.dart';
 
 /// Everything the screens need from outside themselves, opened once at start.
@@ -31,6 +32,7 @@ class PalServices {
     required this.photos,
     required this.cache,
     required this.profile,
+    required this.reminders,
     String apiUrl = '',
     RecognitionApi? api,
     this.now = DateTime.now,
@@ -58,6 +60,7 @@ class PalServices {
   final PhotoStore photos;
   final BackupService backup;
   late final RecognitionApi api;
+  final Reminders reminders;
 
   /// Where a backup is written before it goes where the person wants it.
   final Directory cache;
@@ -87,6 +90,7 @@ class PalServices {
       photos: PhotoStore(Directory(p.join(support.path, 'photos'))),
       cache: cache,
       profile: await SettingsRepository(db).loadProfile(),
+      reminders: PhoneReminders(),
       apiUrl: palApiUrl,
     );
     unawaited(services.clearCopies());
@@ -130,6 +134,7 @@ class PalServices {
       photos = old.photos,
       backup = old.backup,
       cache = old.cache,
+      reminders = old.reminders,
       now = old.now {
     api = old.api;
   }

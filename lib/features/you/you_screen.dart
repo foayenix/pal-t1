@@ -16,6 +16,7 @@ import '../../providers/providers.dart';
 import '../setup/steps.dart';
 import 'backup_actions.dart';
 import 'body_sheets.dart';
+import 'reminder_sheet.dart';
 
 /// The person's answers, their data and how PAL behaves.
 class YouScreen extends ConsumerWidget {
@@ -219,6 +220,16 @@ class YouScreen extends ConsumerWidget {
                     'stay away',
                 value: profile.coach,
                 onChanged: (on) => change((p) => p.copyWith(coach: on)),
+              ),
+              LinkRow(
+                title: 'Training reminders',
+                value: switch (profile.remindAt) {
+                  null => 'Off',
+                  _ when ref.watch(remindersAllowedProvider).value == false =>
+                    'Blocked',
+                  final minutes => clockTime(context, minutes),
+                },
+                onTap: () => showReminderSheet(context),
               ),
               SwitchRow(
                 title: 'Photo reminder',

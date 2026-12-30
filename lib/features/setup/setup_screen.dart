@@ -7,6 +7,7 @@ import '../../core/widgets/common.dart';
 import '../../models/plan.dart';
 import '../../models/profile.dart';
 import '../../providers/providers.dart';
+import '../../services/reminders/reminder_plan.dart';
 import '../../services/training/plan_builder.dart';
 import '../../services/training/week_templates.dart';
 import 'steps.dart';
@@ -89,6 +90,24 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     }
   });
 
+  Future<void> _remind(bool on) async {
+    if (!on) return _edit((p) => p.copyWith(remindAt: () => null));
+    final reminders = ref.read(servicesProvider).reminders;
+    final history = await ref.read(historyProvider.future);
+    final allowed = await reminders.ask();
+    if (!mounted) return;
+    if (!allowed) {
+      showNote(
+        context,
+        'Your phone blocks reminders from PAL. You can change that later '
+        'under You.',
+      );
+      return;
+    }
+    ref.invalidate(remindersAllowedProvider);
+    _edit((p) => p.copyWith(remindAt: () => usualReminderTime(history)));
+  }
+
   String? get _blocked => switch (_step) {
     SetupStep.place
         when _profile.access == GymAccess.home && _profile.equipment.isEmpty =>
@@ -129,6 +148,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             access: _profile.access,
             equipment: _profile.equipment,
             minutes: _profile.minutes,
+            remindAt: () => _profile.remindAt,
             onboarded: true,
           ),
         );
@@ -250,6 +270,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         _week = _week.on(days);
       }),
       onMinutes: (minutes) => _edit((p) => p.copyWith(minutes: minutes)),
+      remindAt: _profile.remindAt,
+      onRemind: _remind,
     ),
     SetupStep.split => SplitStep(
       week: _week,

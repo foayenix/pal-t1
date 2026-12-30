@@ -8,16 +8,52 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pal_app/app/pal_root.dart';
 import 'package:pal_app/services/pal_services.dart';
+import 'package:pal_app/services/reminders/reminder_plan.dart';
+import 'package:pal_app/services/reminders/reminders.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('the phone keeps and shows reminders', (tester) async {
+    final phone = PhoneReminders();
+    expect(await phone.allowed(), isFalse, reason: 'nobody was asked yet');
+    // Only a person can answer the usual question. An iPhone also has a quiet
+    // permission, which it gives without asking.
+    await FlutterLocalNotificationsPlugin()
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()!
+        .requestPermissions(alert: true, provisional: true);
+    Reminder reminder(String title, Duration wait) => Reminder(
+      at: DateTime.now().add(wait),
+      title: title,
+      text: 'From the test',
+    );
+    await phone.replace([reminder('Old', const Duration(hours: 1))]);
+    expect(await phone.waiting(), ['Old']);
+    await phone.replace([
+      reminder('Too late', const Duration(minutes: -1)),
+      reminder('Soon', const Duration(seconds: 3)),
+      reminder('Later', const Duration(days: 2)),
+    ]);
+    expect(await phone.waiting(), unorderedEquals(['Soon', 'Later']));
+    for (var i = 0; i < 100 && (await phone.shown()).isEmpty; i++) {
+      await tester.wait();
+    }
+    expect(await phone.shown(), ['Soon']);
+    expect(await phone.waiting(), ['Later']);
+    await phone.replace(const []);
+    expect(await phone.waiting(), isEmpty);
+    expect(await phone.shown(), isEmpty);
+  }, skip: !Platform.isIOS);
 
   testWidgets('the first day with PAL', (tester) async {
     await firstDay(tester, PalServices.open);

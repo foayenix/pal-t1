@@ -75,6 +75,7 @@ class Profile {
     this.restTimer = true,
     this.photoReminder = true,
     this.coach = true,
+    this.remindAt,
     this.quiet = const {},
     this.onboarded = false,
     this.scanConsentAt,
@@ -103,6 +104,7 @@ class Profile {
       restTimer: json['restTimer'] as bool,
       photoReminder: json['photoReminder'] as bool? ?? true,
       coach: json['coach'] as bool? ?? true,
+      remindAt: json['remindAt'] as int?,
       quiet: {
         for (final entry in (json['quiet'] as Map? ?? const {}).entries)
           entry.key as String: DateTime.fromMillisecondsSinceEpoch(
@@ -140,6 +142,10 @@ class Profile {
 
   /// Whether the coach may say something on Today.
   final bool coach;
+
+  /// When the phone reminds of a training day, in minutes after midnight. Null
+  /// is never.
+  final int? remindAt;
 
   /// What the person waved away on Today, and until when it stays away.
   final Map<String, DateTime> quiet;
@@ -180,6 +186,7 @@ class Profile {
     bool? restTimer,
     bool? photoReminder,
     bool? coach,
+    int? Function()? remindAt,
     Map<String, DateTime>? quiet,
     bool? onboarded,
     DateTime? Function()? scanConsentAt,
@@ -199,6 +206,7 @@ class Profile {
     restTimer: restTimer ?? this.restTimer,
     photoReminder: photoReminder ?? this.photoReminder,
     coach: coach ?? this.coach,
+    remindAt: remindAt == null ? this.remindAt : remindAt(),
     quiet: quiet ?? this.quiet,
     onboarded: onboarded ?? this.onboarded,
     scanConsentAt: scanConsentAt == null ? this.scanConsentAt : scanConsentAt(),
@@ -222,6 +230,7 @@ class Profile {
     'restTimer': restTimer,
     'photoReminder': photoReminder,
     'coach': coach,
+    'remindAt': remindAt,
     'quiet': {
       for (final entry in quiet.entries)
         entry.key: entry.value.millisecondsSinceEpoch,

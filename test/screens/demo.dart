@@ -18,6 +18,7 @@ import 'package:pal_app/models/profile.dart';
 import 'package:pal_app/models/workout.dart';
 import 'package:pal_app/services/pal_services.dart';
 import 'package:pal_app/services/photos/photo_store.dart';
+import 'package:pal_app/services/reminders/reminders.dart';
 import 'package:pal_app/services/training/plan_builder.dart';
 import 'package:pal_app/services/training/trainer.dart';
 import 'package:pal_app/services/vision/recognition_api.dart';
@@ -70,6 +71,7 @@ Future<PalServices> demo({
   List<DayFocus> week = demoWeek,
   Profile? profile,
   RecognitionApi? api,
+  Reminders? reminders,
 }) async {
   final folder = await Directory.systemTemp.createTemp('pal_demo');
   final cache = await Directory('${folder.path}/cache').create();
@@ -82,6 +84,7 @@ Future<PalServices> demo({
     photos: PhotoStore(Directory('${folder.path}/photos')),
     cache: cache,
     profile: person,
+    reminders: reminders ?? FakeReminders(),
     api: api,
     now: () => now,
   );

@@ -30,6 +30,10 @@ dependencies:
   file_picker: ^13.6.3
   share_plus: ^13.3.1
 
+  # Reminders. The phone shows them, no server does.
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+
   # Everything else
   http: ^1.7.0
   url_launcher: ^6.3.3

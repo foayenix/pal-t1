@@ -8,6 +8,7 @@ import '../../models/exercise.dart';
 import '../../providers/providers.dart';
 import '../../services/training/coach.dart';
 import '../exercise/swap_sheet.dart';
+import '../you/reminder_sheet.dart';
 
 /// What the coach has to say, above the workout it is about. Someone without
 /// a log gets the offer to bring one along instead.
@@ -38,7 +39,7 @@ class CoachCard extends ConsumerWidget {
       );
     }
     final note = ref.watch(coachProvider).value;
-    if (note == null) return const SizedBox.shrink();
+    if (note == null) return const _ReminderOffer();
     final (action, onAction) = switch (note) {
       CoachNote(topic: CoachTopic.fewer) => (
         'Change my days',
@@ -94,6 +95,37 @@ class CoachCard extends ConsumerWidget {
         '${choice.exercise.name} takes its place in your plan.',
       );
     }
+  }
+}
+
+/// Asks once whether the phone should remind, after the first workout. Never
+/// right after another remark.
+class _ReminderOffer extends ConsumerWidget {
+  const _ReminderOffer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (off, quiet) = ref.watch(
+      profileProvider.select((p) => (p.remindAt == null, p.quiet)),
+    );
+    final today = ref.watch(todayProvider);
+    if (!off ||
+        quiet.containsKey(reminderOffer) ||
+        ref.watch(coachProvider).isLoading ||
+        (quiet[coachHasSpoken]?.isAfter(today) ?? false)) {
+      return const SizedBox.shrink();
+    }
+    return _Card(
+      title: 'Want a nudge on training days?',
+      text: 'Your phone reminds you, and again when you miss one.',
+      action: 'Remind me',
+      onAction: () async {
+        await turnOnReminders(ref);
+        if (context.mounted) await showReminderSheet(context);
+      },
+      onDismiss: () =>
+          ref.read(profileProvider.notifier).hush(reminderOffer, days: 3650),
+    );
   }
 }
 

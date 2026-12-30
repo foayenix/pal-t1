@@ -37,6 +37,22 @@ void main() {
       '$_android/drawable/ic_mark_plain.xml',
       _vector(unit, corners: Colors.white, plate: Colors.white),
     );
+    // Android shows a reminder's icon in one colour and leaves no room around
+    // it.
+    _write(
+      '$_android/drawable/ic_notification.xml',
+      _vector(unit, corners: Colors.white, plate: Colors.white)
+          .replaceFirst('width="108dp"', 'width="24dp"')
+          .replaceFirst('height="108dp"', 'height="24dp"')
+          .replaceFirst('viewportWidth="108"', 'viewportWidth="52"')
+          .replaceFirst('viewportHeight="108"', 'viewportHeight="52"')
+          .replaceFirst(
+            '    <path',
+            '    <group android:translateX="-28" '
+                'android:translateY="-28">\n    <path',
+          )
+          .replaceFirst('</vector>', '    </group>\n</vector>'),
+    );
     _write(
       '$_android/drawable/ic_splash.xml',
       _vector(unit, corners: _light.ink, plate: _light.accent),

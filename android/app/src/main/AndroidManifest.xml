@@ -4,6 +4,10 @@
     <!-- To send a photo to PAL's server, after the person agreed to that. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android forgets the reminders when the phone restarts. This lets PAL
+         set them again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- The camera plugin lists these for sound and for files outside the
          app. PAL records no sound and keeps its photos in its own folder. -->
     <uses-permission
@@ -55,6 +59,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Shows the reminders, and sets them again after a restart. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Flutter needs this to register its plugins. -->
         <meta-data
             android:name="flutterEmbedding"

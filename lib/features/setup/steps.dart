@@ -17,6 +17,7 @@ import '../../services/training/volume.dart';
 import '../../services/training/week_templates.dart';
 import '../plan/day_card.dart';
 import '../you/body_sheets.dart';
+import '../you/reminder_sheet.dart';
 import 'week_draft.dart';
 
 typedef ProfileEdit = void Function(Profile Function(Profile profile) edit);
@@ -316,12 +317,18 @@ class DaysStep extends StatelessWidget {
     required this.minutes,
     required this.onDays,
     required this.onMinutes,
+    required this.remindAt,
+    required this.onRemind,
   });
 
   final List<int> weekdays;
   final int minutes;
   final ValueChanged<List<int>> onDays;
   final ValueChanged<int> onMinutes;
+
+  /// When the phone reminds of these days, or null.
+  final int? remindAt;
+  final ValueChanged<bool> onRemind;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -355,6 +362,18 @@ class DaysStep extends StatelessWidget {
         label: (value) => '$value min',
         onChanged: onMinutes,
       ),
+      const SizedBox(height: 22),
+      RowGroup([
+        SwitchRow(
+          title: 'Remind me on these days',
+          detail: remindAt == null
+              ? 'And again when I miss one'
+              : 'At ${clockTime(context, remindAt!)}. You can change the time '
+                    'under You.',
+          value: remindAt != null,
+          onChanged: onRemind,
+        ),
+      ]),
     ],
   );
 

@@ -21,6 +21,9 @@ Say which days you train and what each day is for, such as arms and shoulders on
 IT KNOWS WHAT TO LIFT NEXT
 Log your sets with one hand. After every workout the app works out the next weight and the next reps from what you did, and says why. If you get stuck or have been away, it takes some weight off so you can build back up.
 
+A NUDGE WHEN YOU WANT ONE
+Turn on reminders and your phone tells you on training days what is next, at a time you pick. Miss a day and it reminds you again, with nothing to make up.
+
 SEE YOUR YEAR
 Take progress photos from the same spot, with an outline to line up with. Slide between then and now, or play the whole year. Next to it you see how your lifts and your weight changed.
 

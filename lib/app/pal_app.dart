@@ -50,7 +50,25 @@ class _PalAppState extends ConsumerState<PalApp> {
       // The screen that needs the data reports it.
     } finally {
       widget.onReady();
+      if (mounted) _remind();
     }
+  }
+
+  /// Keeps the phone's reminders in line with the plan and the log. Starts
+  /// after the first page, which does not need it.
+  void _remind() {
+    final reminders = ref.read(servicesProvider).reminders;
+    reminders.onTap = () {
+      // Whoever is in the middle of a workout stays there.
+      if (mounted && ref.read(activeWorkoutProvider).value == null) {
+        _router.go('/today');
+      }
+    };
+    ref.listenManual(remindersProvider, fireImmediately: true, (_, next) {
+      if (next case AsyncData(:final value) when !next.isLoading) {
+        unawaited(reminders.replace(value));
+      }
+    });
   }
 
   @override

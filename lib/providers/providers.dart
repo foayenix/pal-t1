@@ -13,6 +13,7 @@ import '../models/plan.dart';
 import '../models/profile.dart';
 import '../models/workout.dart';
 import '../services/pal_services.dart';
+import '../services/reminders/reminder_plan.dart';
 import '../services/training/coach.dart';
 import '../services/training/schedule.dart';
 import '../services/training/strength.dart';
@@ -36,7 +37,11 @@ class Today extends Notifier<DateTime> {
 
   DateTime _day() => dayOf(ref.read(servicesProvider).now());
 
-  void refresh() => state = _day();
+  /// For when the person comes back to PAL.
+  void refresh() {
+    state = _day();
+    ref.invalidate(remindersAllowedProvider);
+  }
 }
 
 // --- Profile and plan ---
@@ -475,6 +480,66 @@ class RestNotifier extends Notifier<RestState?> {
     _timer?.cancel();
     state = null;
   }
+}
+
+// --- Reminders ---
+
+/// Set once someone has said no to reminders, so that Today does not offer them
+/// again.
+const reminderOffer = 'reminders';
+
+/// Whether the phone lets PAL show reminders. The person can change that in the
+/// phone's settings, so this is asked again whenever they come back.
+final remindersAllowedProvider = FutureProvider<bool>(
+  (ref) => ref.watch(servicesProvider).reminders.allowed(),
+);
+
+/// What the phone should say next if nobody opens PAL.
+final remindersProvider = FutureProvider<List<Reminder>>((ref) async {
+  final minutes = ref.watch(profileProvider.select((p) => p.remindAt));
+  if (minutes == null) return const [];
+  ref.watch(todayProvider);
+  // A workout that starts or ends matters here, a set that is done does not.
+  ref.watch(
+    activeWorkoutProvider.select((w) => (w.value?.id, w.value?.startedAt)),
+  );
+  final (allowed, plan, history, open) = await (
+    ref.watch(remindersAllowedProvider.future),
+    ref.watch(planProvider.future),
+    ref.watch(historyProvider.future),
+    ref.read(activeWorkoutProvider.future),
+  ).wait;
+  if (!allowed || plan == null) return const [];
+  final last = history
+      .where((workout) => workout.planDayId != null)
+      .firstOrNull;
+  // Someone in the middle of a workout needs no reminder of it.
+  final openDay = open?.planDayId;
+  final lastAt = openDay == null ? last?.startedAt : open?.startedAt;
+  return upcomingReminders(
+    plan,
+    now: ref.read(servicesProvider).now(),
+    minutes: minutes,
+    lastDayId: lastAt == null || lastAt.isBefore(plan.createdAt)
+        ? null
+        : openDay ?? last?.planDayId,
+    lastDayAt: lastAt,
+    trainedAt: open?.startedAt ?? history.firstOrNull?.startedAt,
+  );
+});
+
+/// Turns reminders on, at the time that fits the log. The phone may ask the
+/// person first. Returns whether it lets PAL show them.
+Future<bool> turnOnReminders(WidgetRef ref) async {
+  final services = ref.read(servicesProvider);
+  final profile = ref.read(profileProvider.notifier);
+  final history = await ref.read(historyProvider.future);
+  final allowed = await services.reminders.ask();
+  await profile.change(
+    (p) => p.copyWith(remindAt: () => p.remindAt ?? usualReminderTime(history)),
+  );
+  if (ref.context.mounted) ref.invalidate(remindersAllowedProvider);
+  return allowed;
 }
 
 // --- Photos, body weight and check-ins ---
