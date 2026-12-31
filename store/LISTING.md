@@ -79,6 +79,38 @@ workout,log,tracker,strength,muscle,exercise,machine,scanner,progress,photo,sets
 No login is needed. The scan button is the orange one in the middle. It asks for permission before the first photo is sent and names the company that receives it (Anthropic). You can scan any photo of gym equipment from the photo library, and every scan can also be done from a list. AI photo comparison appears under Progress, Photos, once there are photos from two days that are at least four weeks apart. Photos can be added from the library with their own dates.
 ```
 
+## TestFlight
+
+For the first test, while the scanner is off. When `PAL_API_URL` is set in `release.json`, add that people can scan a machine.
+
+**Beta app description**
+
+```
+Point and Lift plans your training week and tells you what to lift next. Say which days you train, log your sets, and it works out the next weight and reps from what you did and says why. You can take progress photos, look up how a machine works, and bring your workouts from Strong, Hevy or FitNotes. No account, and what you record stays on your phone.
+```
+
+**What to test**
+
+```
+Set up your week and log a real workout in your gym. Tell us:
+- where you got stuck or did not know what to tap
+- when a suggested weight was too heavy or too light, and for which exercise
+- whether the reminder came at the time you picked
+
+Take a picture of the screen and share it from TestFlight, or write to us.
+Recognising a machine from a photo is not switched on yet. The orange button opens a list instead.
+```
+
+**Feedback email:** the address for PAL
+
+**Privacy policy:** `https://your-domain/privacy`
+
+**Notes for the review**
+
+```
+No login is needed. Tap "I'm 18 or older, start", answer the questions, and tap Start workout on the Today tab. The orange button in the middle opens a list of gym equipment. Recognising equipment from a photo is switched off in this build, so no photo leaves the phone.
+```
+
 ## About the pictures
 
 `flutter test tool/build_screenshots.dart` makes them from the real screens. The training data in them is made up, and the progress photo is a drawing. Photos of a real person would show the app better. Use them only with that person's written permission.

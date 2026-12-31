@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:material_ui/material_ui.dart' show SizedBox, TextField;
 import 'package:pal_app/models/profile.dart';
 
 import 'demo.dart';
+import 'fake_camera.dart';
 import 'shots.dart';
 
 void main() {
@@ -78,5 +79,18 @@ void main() {
     await tester.shot('plan_day');
     await tester.go(find.textContaining('Compound'));
     await tester.shot('plan_exercise');
+  });
+
+  testWidgets('the start only promises a scanner that is there', (
+    tester,
+  ) async {
+    await tester.openPal(() => demo(now: now, onboarded: false));
+    expect(find.textContaining('Point at a machine'), findsNothing);
+    expect(find.textContaining('Look up a machine'), findsOne);
+    await tester.pumpWidget(const SizedBox());
+    await tester.openPal(
+      () => demo(now: now, onboarded: false, api: FakeApi()),
+    );
+    expect(find.textContaining('Point at a machine'), findsOne);
   });
 }

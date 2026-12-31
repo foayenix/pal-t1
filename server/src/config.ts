@@ -13,7 +13,7 @@ export function appFrom(env: Record<string, string | undefined>): App {
     install: count(env.PAL_DAILY_PER_INSTALL, 40),
   };
   const { PAL_PUBLISHER: name, PAL_CONTACT_EMAIL: email } = env;
-  const stores = { play: link(env.PAL_PLAY_URL), apple: link(env.PAL_APP_STORE_URL) };
+  const stores = { play: link(env.PAL_PLAY_URL), apple: link(env.PAL_APP_STORE_URL), testflight: link(env.PAL_TESTFLIGHT_URL) };
   return createApp({
     ask: env.ANTHROPIC_API_KEY ? createAsk({ model: env.PAL_MODEL || defaultModel }) : undefined,
     limiter: new Limiter(counter, limits, token),

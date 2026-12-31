@@ -6,7 +6,7 @@ Do it in this order. Steps 1 to 3 decide things that everything after them needs
 
 ## 1. Decide these first
 
-- [ ] **Domain and app id.** They are one decision. Get a domain for the website first, then turn it around for the app id: `example.com` becomes `com.example.pal`. The id is `com.pointandlift.app` now, as a placeholder, and neither store lets you change it after the first upload. It stands in `android/app/build.gradle.kts` (twice), in the folder and first line of `MainActivity.kt`, and in `ios/Runner.xcodeproj/project.pbxproj`.
+- [ ] **App id.** It is `com.pointandlift.app`, and neither store lets you change it after the first upload. It can stay: people only see it in the web address of the Google Play page. An id is usually a domain turned around, so if you plan to buy one, decide now. It stands in `android/app/build.gradle.kts` (twice), in the folder and first line of `MainActivity.kt`, and in `ios/Runner.xcodeproj/project.pbxproj`.
 - [ ] **Name.** Search the stores and the trademark registers of the countries you start in for "PAL" and "Point and Lift". "PAL" is a common name, so use "Point and Lift" in the listing.
 - [ ] **Publisher.** A name and an email address that you are willing to show in public. Both go on the website and into the privacy policy. Testers write to that address.
 - [ ] **Developer accounts.** Google Play and Apple each need one. If you open a personal account with Google, read step 5 now, because it adds at least two weeks.
@@ -44,11 +44,13 @@ Run it on your own computer, so that the API key stays there.
 
 ## 4. Build the app
 
-Put your addresses in one file, so no build goes out without them. None of them is a secret.
+`release.json` holds what goes into every build for a store. None of it is a secret, and all of it can be read in the app.
 
-```bash
-cp release.example.json release.json
-```
+| Setting | What it does |
+| --- | --- |
+| `PAL_PUBLISHER` | The name in the privacy policy |
+| `PAL_CONTACT` | The address in the privacy policy and behind "Write to us" under You. Fill it in before anyone outside your team gets the app |
+| `PAL_API_URL` | The server from step 2. Leave it empty until its `/health` says `"recognition": true`. Without it people pick a machine from a list and the app says so. With it and without a key on the server, every scan fails |
 
 ### Android
 
@@ -75,7 +77,7 @@ Without `key.properties` the build is signed with a debug key, which Google Play
 
 ### iPhone
 
-Only a Mac can build it. Xcode 27 [runs only on Macs with an Apple chip](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes), and it [needs](https://developer.apple.com/support/xcode/) macOS 26.6 or later and an iPhone with iOS 17 or later. After every change to the app, GitHub's Macs build it and walk through it on a simulated iPhone (`.github/workflows/iphone.yml`). They cannot sign it, and a simulated iPhone has no camera. So try it on your own phone first:
+Only a Mac can build it. Xcode 27 [runs only on Macs with an Apple chip](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes), and it [needs](https://developer.apple.com/support/xcode/) macOS 26.6 or later and an iPhone with iOS 17 or later. After every change to the app, GitHub's Macs build it and walk through it on a simulated iPhone (`.github/workflows/iphone.yml`). They do not sign it, and a simulated iPhone has no camera. So try it on your own phone first:
 
 1. Install Xcode from the App Store and open it once. When it asks for platforms, tick iOS. Add your Apple account under Xcode > Settings > Apple Accounts.
 2. Make this Xcode the one that other programs use:
@@ -102,11 +104,30 @@ The Mac asks whether `codesign` may use a key. Type the Mac's password and choos
 
 The same command installs an update, and what you recorded stays. With a free Apple account the app [stops opening after 7 days](https://developer.apple.com/support/compare-memberships/) until you install it again.
 
-For the store, build it like this. [Apple wants](https://developer.apple.com/news/upcoming-requirements/) Xcode 26 or later for it.
+### TestFlight
+
+This gives the app to other people without a cable. It needs the paid Apple Developer membership. Start with yourself, then add people you know, then share a link.
+
+1. **Make the app at Apple, once.** In [App Store Connect](https://appstoreconnect.apple.com/apps) press +, then New App: iOS, the name from [store/LISTING.md](../store/LISTING.md), English, the app id `com.pointandlift.app`, and as SKU any text, such as `pal`. If the id is not in the list, install PAL on your phone with the cable first, or add it under [Identifiers](https://developer.apple.com/account/resources/identifiers/list).
+2. **Send a build.** On the Mac, in the folder of this repository:
 
 ```bash
-flutter build ipa --dart-define-from-file=release.json
+tool/testflight.sh
 ```
+
+It builds PAL, shows what is in it, and sends nothing until you type `upload`. [Apple wants](https://developer.apple.com/news/upcoming-requirements/) Xcode 26 or later. Every run gets a higher build number by itself.
+
+3. **Test it yourself.** Under TestFlight, make an internal group and add yourself. [Up to 100 people](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers) with access to your App Store Connect account can be in it. Install TestFlight on the phone and open the invitation. The version from the cable has the same id, so save a backup in PAL before you install over it.
+4. **Then let others in.** Make an external group. It takes [up to 10,000 people](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/), and Apple reviews the first build. The texts for the form are in [store/LISTING.md](../store/LISTING.md#testflight). Testers can answer to the feedback address, so use the one for PAL.
+5. **Share the link.** An external group can have a [public link](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers) with a limit on how many can join. Set it as `PAL_TESTFLIGHT_URL` on the server and the website sends iPhone testers there.
+
+- [ ] Before step 4: `PAL_CONTACT` is filled in, and `https://your-domain/privacy` shows the same date as the privacy policy in the app.
+- [ ] A build stops working [after 90 days](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/). Send a new one before that. What people recorded stays.
+- [ ] Start with 5 to 10 people who really train, and ask each of them after the first workout and after two weeks. Ask where they got stuck, and look whether they came back.
+
+GitHub does not send builds. It would need a key that can sign and upload in your name, and this repository is public.
+
+The same build can go to the App Store later, see step 6.
 
 ### Try it on real phones
 
@@ -172,7 +193,7 @@ Never use a customer's progress photo in a listing or an ad without written perm
 
 ## Sending an update
 
-1. Raise `version` in `pubspec.yaml` and `palVersion` in `lib/core/build.dart`. A test checks that they match. The number after the `+` must go up with every upload.
+1. Raise `version` in `pubspec.yaml` and `palVersion` in `lib/core/build.dart`. A test checks that they match. The number after the `+` must go up with every upload to Google Play. `tool/testflight.sh` makes its own.
 2. When you change `assets/data/privacy.json`, set its `updated` date. The app then asks for permission again before the next photo is sent.
 3. Run `npm run sync` in `server/` after a change to `equipment.json` or `privacy.json`.
 4. When you change the steps of an exercise, check that its drawing still fits.

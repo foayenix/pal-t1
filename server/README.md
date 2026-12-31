@@ -11,7 +11,7 @@ It keeps no photos, answers or accounts. It logs one line per request, without a
 | --- | --- |
 | `POST /v1/equipment` | Names the gym equipment in one photo |
 | `POST /v1/check-in` | Says in which muscle areas growth is visible between photos of the same pose |
-| `GET /` | The website. It looks for testers, or offers the app once `PAL_PLAY_URL` or `PAL_APP_STORE_URL` is set |
+| `GET /` | The website. It looks for testers, on iPhone with the link in `PAL_TESTFLIGHT_URL`, or offers the app once `PAL_PLAY_URL` or `PAL_APP_STORE_URL` is set |
 | `GET /privacy` | The privacy policy. App stores need this address |
 | `GET /support` | Leads to the questions on the website. The App Store needs this address |
 | `GET /health` | Says whether the server runs and has a key |

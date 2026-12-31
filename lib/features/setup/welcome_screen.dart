@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/pal_theme.dart';
 import '../../core/widgets/reticle.dart';
+import '../../providers/providers.dart';
 import '../you/backup_actions.dart';
 
 class WelcomeScreen extends ConsumerWidget {
@@ -40,9 +41,14 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'A plan for your week that tells you when to add '
-                        'weight. Point at a machine to learn how to use it, and '
-                        'at yourself to see what changed.',
+                        // No promise that a build without a server can't keep.
+                        ref.watch(servicesProvider).api.available
+                            ? 'A plan for your week that tells you when to add '
+                                  'weight. Point at a machine to learn how to '
+                                  'use it, and at yourself to see what changed.'
+                            : 'A plan for your week that tells you when to add '
+                                  'weight. Look up a machine to learn how to '
+                                  'use it, and take photos to see what changed.',
                         style: context.text.bodyLarge,
                       ),
                       const SizedBox(height: 28),

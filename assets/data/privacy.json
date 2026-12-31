@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "sections": [
     {
       "title": "In short",
@@ -58,6 +58,7 @@
       "text": [
         "Our website sets no cookies, counts no visitors and loads nothing from other companies. The company that hosts it may keep short technical logs.",
         "When you write to us, we use your address and your message to answer you. When you ask to test PAL, we also put your address on the list of testers at Google Play, which is how you get the test version.",
+        "When you test PAL on an iPhone, Apple gives you the test version through its TestFlight app. Apple then shows us how often you opened PAL, when it crashed, on which kind of phone, and what you send us from TestFlight, such as a message and a picture of your screen. Look at that picture before you send it.",
         "We delete your address and your messages when the test is over or your question is answered, or earlier when you ask us to."
       ]
     },

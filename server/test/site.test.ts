@@ -134,6 +134,23 @@ describe("website", () => {
     assert.doesNotMatch(after.text, /tester|App Store"|before it is in the stores/);
   });
 
+  test("sends iPhone testers to TestFlight until the app is in a store", async () => {
+    const testflight = "https://testflight.apple.com/join/test?a=1&b=2";
+    const { text } = await site({ publisher, stores: { testflight } })("/");
+    assert.match(text, /href="https:\/\/testflight\.apple\.com\/join\/test\?a=1&amp;b=2">Test it on your iPhone/);
+    assert.match(text, /On Android\? <a href="mailto:hello@pal\.test/);
+    assert.doesNotMatch(text, /iPhone comes later|have an Android phone/);
+    const quiet = await site({ publisher: { name: "Tester" }, stores: { testflight } })("/");
+    assert.match(quiet.text, /Test it on your iPhone/);
+    assert.doesNotMatch(quiet.text, /mailto:|undefined|You cannot sign up yet/);
+    const live = await site({ publisher, stores: { testflight, apple: "https://apps.apple.com/app/id1" } })("/");
+    assert.doesNotMatch(live.text, /testflight/i);
+
+    const env = { PAL_PUBLISHER: "Tester", PAL_TESTFLIGHT_URL: testflight };
+    const page = await appFrom(env)(new Request("https://pal.test/"), "203.0.113.9");
+    assert.match(await page.text(), /testflight\.apple\.com/);
+  });
+
   test("without an address it takes no testers, and search engines leave it out", async () => {
     const get = site({ publisher: { name: "Tester" } });
     for (const path of ["/", "/privacy", "/start"]) {

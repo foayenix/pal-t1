@@ -1,8 +1,8 @@
 import { escape, page, written, type Publisher } from "./page.ts";
 import pulldown from "./pulldown.json" with { type: "json" };
 
-/** Where people get the app. Without any, the page looks for testers. */
-export type Stores = { play?: string; apple?: string };
+/** Where people get the app. Without a store the page looks for testers, on iPhone with the public link from TestFlight. */
+export type Stores = { play?: string; apple?: string; testflight?: string };
 
 type Site = { publisher: Publisher; stores?: Stores; origin: string };
 
@@ -306,8 +306,33 @@ function mailTo(email: string, subject: string, lines: string[]): string {
   return escape(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`);
 }
 
-function testers({ email }: Publisher): string {
-  if (!email) {
+function testers({ email }: Publisher, testflight?: string): string {
+  const join =
+    email &&
+    mailTo(email, "I want to test Point and Lift", [
+      "Hi, I would like to test Point and Lift.",
+      "",
+      "The Google account on my phone, if it is not the address I write from:",
+      "",
+      "My phone:",
+      "",
+    ]);
+  if (testflight) {
+    return `<section class="get" id="get">
+<h2>Try it before it is in the stores</h2>
+<div>
+<p>We are looking for people who lift, have an iPhone and say so when something annoys them. The test costs nothing. You have to be 18&nbsp;or&nbsp;older.</p>
+<p class="acts"><a class="button" href="${escape(testflight)}">Test it on your iPhone</a></p>
+</div>
+<ol>
+<li><strong>Tap the button on your iPhone.</strong> It leads to TestFlight, Apple&rsquo;s free app for test versions.</li>
+<li><strong>Install Point and Lift there.</strong> New versions arrive in TestFlight too.</li>
+<li><strong>Train with it.</strong> When something goes wrong, take a picture of the screen and send it to us from TestFlight.</li>
+</ol>
+<p class="small">On Android? ${join ? `<a href="${join}">Write to us</a> from the Google account on your phone.` : "That test comes later."}</p>
+</section>`;
+  }
+  if (!email || !join) {
     return `<section class="get" id="get">
 <h2>Try it before it is in the stores</h2>
 <div>
@@ -315,14 +340,6 @@ function testers({ email }: Publisher): string {
 </div>
 </section>`;
   }
-  const join = mailTo(email, "I want to test Point and Lift", [
-    "Hi, I would like to test Point and Lift.",
-    "",
-    "The Google account on my phone, if it is not the address I write from:",
-    "",
-    "My phone:",
-    "",
-  ]);
   const later = mailTo(email, "Tell me when Point and Lift is on iPhone", ["Please write to me when the iPhone version is there."]);
   return `<section class="get" id="get">
 <h2>Try it before it is in the stores</h2>
@@ -350,12 +367,12 @@ function download({ play, apple }: Stores): string {
 </section>`;
 }
 
-function questions(live: boolean, email?: string): string {
+function questions(live: boolean, email?: string, testflight?: string): string {
   const items: [string, string][] = [
     ...(live
       ? []
       : ([
-          ["When will it be in the stores?", "After the test, on Google Play first. iPhone comes later."],
+          ["When will it be in the stores?", testflight ? "After the test." : "After the test, on Google Play first. iPhone comes later."],
         ] as [string, string][])),
     [
       "Can the scanner get a machine wrong?",
@@ -402,8 +419,8 @@ export function homePage({ publisher, stores = {}, origin }: Site): string {
       halfYear(),
       year,
       privacy,
-      live ? download(stores) : testers(publisher),
-      questions(live, publisher.email),
+      live ? download(stores) : testers(publisher, stores.testflight),
+      questions(live, publisher.email, stores.testflight),
     ].join("\n"),
   });
 }
