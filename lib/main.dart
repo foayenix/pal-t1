@@ -1,22 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-// TODO: Uncomment when Firebase is configured
-// import 'package:firebase_core/firebase_core.dart';
-// import 'firebase_options.dart';
+import 'dart:async';
 
-import 'app/app.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() async {
+import 'app/pal_root.dart';
+import 'app/problems.dart';
+import 'core/licences.dart';
+import 'services/pal_services.dart';
+
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // TODO: Initialize Firebase when configured
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
-
-  runApp(
-    const ProviderScope(
-      child: PalApp(),
-    ),
+  watchForProblems();
+  registerLicences();
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
   );
+  runApp(const PalRoot(open: PalServices.open));
 }

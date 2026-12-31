@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Google's backup holds 25 MB per app and gives up on
+     an app that has more, so the photos stay out and the log is safe. A move
+     from phone to phone takes everything. The privacy policy says the same. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="file"
+            path="photos/" />
+    </cloud-backup>
+    <device-transfer />
+</data-extraction-rules>

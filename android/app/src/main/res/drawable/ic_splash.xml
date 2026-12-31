@@ -1,0 +1,17 @@
+<!-- Made by tool/build_icons.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M30.10,43.14 V36.62 A6.52,6.52 0 0 1 36.62,30.10 H43.14 M64.86,30.10 H71.38 A6.52,6.52 0 0 1 77.90,36.62 V43.14 M77.90,64.86 V71.38 A6.52,6.52 0 0 1 71.38,77.90 H64.86 M43.14,77.90 H36.62 A6.52,6.52 0 0 1 30.10,71.38 V64.86"
+        android:strokeColor="#121417"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.80" />
+    <path
+        android:fillColor="#FF5A1F"
+        android:fillType="evenOdd"
+        android:pathData="M38.25,54 a15.75,15.75 0 1 0 31.50,0 a15.75,15.75 0 1 0 -31.50,0 Z M42.16,54 a11.84,11.84 0 1 0 23.68,0 a11.84,11.84 0 1 0 -23.68,0 Z M43.57,54 a10.43,10.43 0 1 0 20.86,0 a10.43,10.43 0 1 0 -20.86,0 Z M49.93,54 a4.07,4.07 0 1 0 8.15,0 a4.07,4.07 0 1 0 -8.15,0 Z" />
+</vector>
